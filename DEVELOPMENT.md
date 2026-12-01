@@ -225,3 +225,149 @@ and heartbeat RPCs, and durable term/vote state.
 
 Add the replicated Raft log, majority commitment, follower catch-up, and route
 database mutations through the elected leader.
+
+## 2026-12-01 — Studio preview design foundation
+
+### Objective
+
+Create an initial browser-based NexusDB Studio for the endpoints that exist in
+the current node API, while keeping displayed state tied to real API responses.
+
+### Completed
+
+- Added a Vite + React + TypeScript frontend with a compact database-tool layout,
+  dark and light themes, and responsive screen navigation.
+- Added live Overview, SQL Query Workspace, read-only Data Explorer, local
+  Raft state, API-backed query metrics, recent events, and connection settings.
+- Wired status, schema, history, events, and Prometheus counters to the current
+  REST API. Query execution uses `POST /query`; results can be viewed as a table
+  or JSON and exported as CSV.
+- Added frontend startup and scope documentation, including the explicit CORS
+  origin required by the local Vite server.
+- Updated README status to identify Studio as an early preview rather than a
+  complete cluster management product.
+
+### Validation
+
+- `npm install` completed; npm audit reported 0 vulnerabilities.
+- `npm run build` passed with TypeScript checking and Vite 8.4.0 production
+  bundling (1577 modules transformed).
+- The available Node.js runtime is v24.14.0; Vite's installed package declares
+  support for Node.js `^20.19.0 || >=22.12.0`.
+- Go backend tests were not rerun for this frontend-only checkpoint.
+
+### Limits and decisions
+
+- This is an early preview. The screens only report data exposed by one local
+  node; peer count and election role do not establish replication or cluster
+  health. Replicated logs and quorum writes remain unimplemented.
+- CPU, memory, disk, latency distributions, and cluster-wide metrics are not
+  available from the current API and are intentionally not fabricated.
+- The API has no authentication. Keep the node and Studio preview on loopback.
+- Opened the Vite app in the browser and visually inspected its disconnected
+  state; the Node API was not running, so connected-state workflows were not
+  manually exercised.
+
+### Next step
+
+Continue the staged database roadmap by implementing replicated log entries,
+quorum commitment, and follower catch-up; then expand Studio against those
+verified API capabilities.
+
+## 2026-12-01 — Milestone 6: replicated log and quorum writes
+
+### Objective
+
+Replicate individual persistent key mutations through the repository's custom
+Raft engine, apply them only after majority commitment, and recover committed
+state after process restarts.
+
+### Completed
+
+- Added a durable per-node command log with conflict suffix repair and synced
+  atomic replacement. Added commit and applied indexes to persistent Raft state.
+- Added log-aware RequestVote checks, AppendEntries prefix matching, follower
+  catch-up, current-term majority commitment, and ordered state-machine apply.
+- Added `storage.ReplicatedStore` and routed the query executor's Set/Delete
+  operations through the leader proposer in the node command.
+- Added local `/status` fields for commit, applied, and last log indexes, and
+  HTTP 409/503 responses for non-leader and no-quorum write errors.
+- Updated the Studio consensus view, architecture and REST docs, and added the
+  milestone learning guide.
+
+### Validation
+
+- `go fmt ./...` completed successfully.
+- `go test ./...` passed, including concurrent replicated DDL, SQL
+  INSERT/UPDATE/DELETE, no-quorum non-application, follower restart/catch-up,
+  and committed-data recovery on all three node WALs.
+- `go test -count=5 ./internal/raft` passed.
+- `go vet ./...` passed.
+- `go test -race ./...` could not build `runtime/cgo`: `cc1.exe: sorry,
+  unimplemented: 64-bit mode not compiled in`.
+- Frontend production build was re-run after updating the consensus screen.
+
+### Limits and decisions
+
+- A log entry is one key Set or Delete. Multi-key SQL statements remain
+  sequential and can partially commit; they are not transactions.
+- Writes sent to a follower fail instead of being forwarded. Reads use local
+  state and can be stale; linearizable reads are not implemented.
+- After a lost-quorum error, an uncommitted entry can remain in the leader's
+  log and may be committed later, so the outcome can be uncertain.
+- `raft.log` is an uncompacted JSON array rewritten atomically on append or
+  conflict repair. Snapshots, log compaction, and disk growth controls remain
+  outstanding.
+- Static membership is required. Raft RPC has no authentication or TLS.
+
+### Next step
+
+Implement a majority-confirmed read barrier, then design snapshots and log
+compaction before scaling the replicated log beyond small learning clusters.
+
+## 2026-12-01 — Milestone 7: linearizable leader reads
+
+### Objective
+
+Prevent stale reads from followers and from an isolated former leader by
+requiring a majority-confirmed current-term barrier before the executor reads
+local state for a SQL statement.
+
+### Completed
+
+- Added a `noop` Raft command that advances the log without changing database
+  state. The leader commits it through a majority and applies the log prefix.
+- Added `Node.ReadBarrier` and exposed it through the replicated storage
+  adapter. The SQL executor invokes it once before each SQL statement,
+  including write validation that inspects local state.
+- SQL requests on followers fail with HTTP 409; barriers without quorum fail
+  with HTTP 503. The Studio Raft panel reports the current commit/apply
+  indexes.
+- Updated Raft, architecture, REST, and learning documentation.
+
+### Validation
+
+- `go fmt ./...` completed successfully.
+- `go test ./...` passed, including barrier count/error propagation,
+  leader-only reads, read-barrier quorum loss and recovery, and `/schema`
+  HTTP 409/503 mapping.
+- `go vet ./...` passed.
+- `go test -count=5 ./internal/raft` passed after increasing the integration
+  test's election timing margins to avoid scheduler-induced election churn.
+- `npm run build` passed; `npm audit` reported 0 vulnerabilities.
+- `go test -race ./...` remains unavailable because the Windows C compiler
+  cannot build `runtime/cgo` in 64-bit mode.
+
+### Limits and decisions
+
+- This conservative barrier appends one no-op per SQL statement; workloads
+  incur replicated log and disk overhead before every query or mutation.
+- Reads on followers are unavailable even if their local commit index is
+  current. There is no lease or follower ReadIndex optimization.
+- Multi-key SQL mutations remain non-transactional. Snapshots and log
+  compaction are still required to control storage growth.
+
+### Next step
+
+Design and implement checksummed Raft log framing and snapshot/compaction with
+restart recovery, install-snapshot catch-up, and bounded disk use.

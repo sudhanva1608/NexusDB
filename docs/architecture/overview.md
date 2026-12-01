@@ -5,8 +5,9 @@
 NexusDB is designed as a small, understandable distributed database. Current
 milestones implement an in-memory key-value state machine, a local checksummed
 write-ahead log, a limited SQL-like query pipeline, a local REST/CLI node, and
-custom Raft leader election over TCP. Replicated log commitment and the Studio
-client are still future work.
+custom Raft elections with majority-committed per-key mutations over TCP. An
+early Studio client is available. Linearizable reads, snapshots, and log
+compaction remain future work.
 
 ```mermaid
 flowchart LR
@@ -28,8 +29,8 @@ flowchart LR
 - `internal/wal` encodes durable mutations and replays them during restart.
 - `internal/lexer`, `internal/parser`, `internal/ast`, `internal/planner`, and
   `internal/executor` implement the current query processing pipeline.
-- `internal/raft` owns elections and empty AppendEntries heartbeats; replicated
-  log and commit decisions remain future work.
+- `internal/raft` owns elections, durable command-log replication, and
+  majority-commit decisions. Snapshotting and log compaction remain future work.
 - `internal/transport` will carry peer RPCs between independent processes.
 - `internal/api` will expose query and operational endpoints to clients.
 - `frontend` will display data returned by the running API; it will not invent
@@ -68,21 +69,39 @@ WAL. The SQL-like language is not full SQL and unsupported syntax is rejected.
 The complete current grammar is documented in
 [`query-language.md`](query-language.md).
 
-## Current Raft election engine
+## Current Raft replication engine
 
-Each `raft.Node` listens on its own TCP address and stores `currentTerm` and
-`votedFor` in `raft.state` under that node's data directory. The node uses
-`net/rpc` with Gob-encoded RequestVote and empty AppendEntries heartbeat RPCs.
-Election timeouts are randomized within a configured range. A candidate
-persists its new term and self-vote before requesting votes, and a voter
-persists its grant before replying. A majority of the configured membership is
-required to become leader. Higher-term messages cause a node to step down.
+Each `raft.Node` listens on its own TCP address and stores term, vote, commit
+index, and applied index in `raft.state`; its uncompacted command log is stored
+in `raft.log`. Both files are atomically replaced after syncing a temporary
+file. The current log format rewrites the full JSON log for each append or
+suffix repair, so it is intended for learning and small datasets, not high
+write volume. A candidate includes its last log index and term in RequestVote;
+voters reject candidates with stale logs.
 
-This milestone does not replicate log entries or route database writes through
-the leader. A displayed Raft leader is therefore an election result only; it
-does not yet imply write consistency or availability guarantees.
+The leader appends each primitive key `set` or `delete` to its local log before
+sending AppendEntries. Followers check the previous index and term, repair
+conflicting uncommitted suffixes, persist incoming entries, and only then
+acknowledge them. The leader advances commit index after a majority has stored
+an entry from its current term, persists that index, and applies committed
+commands to the local persistent WAL. Followers apply entries up through the
+leader's reported commit index. On startup, committed commands that were not
+marked applied are replayed; Set and Delete are idempotent in the current
+state machine.
 
-## Planned request path
+The storage adapter routes SQL executor key mutations through the proposer and
+all SQL statements through a linearizable barrier. The barrier commits a no-op
+in the current term through a majority before the executor inspects local
+state; this also protects write validation and multi-key update scans. Reads
+on a follower fail rather than return a potentially stale value, and operations
+without quorum are unavailable. Writes submitted to a follower fail with a
+not-leader error; there is no forwarding. If quorum is lost, the client can
+receive an error while its uncommitted command remains in the log; that
+command may be committed later. Multi-key UPDATE, DELETE, and DROP remain
+sequential and are not atomic as a group. Snapshots and log compaction are not
+implemented, and Raft RPC has no authentication or TLS.
+
+## Current mutation path
 
 ```mermaid
 sequenceDiagram
@@ -92,13 +111,14 @@ sequenceDiagram
   participant F as Raft followers
   participant S as State machine
   C->>A: SQL-like query
-  A->>R: validated command
+  A->>R: key mutation from SQL executor
   R->>F: append log entry
   F-->>R: durable acknowledgements
-  R->>S: apply committed entry
-  R-->>A: result and commit index
+  R->>S: apply after majority commit
+  R-->>A: mutation result
   A-->>C: structured response
 ```
 
-This request path is planned. It becomes valid only after consensus and
-storage milestones are implemented and tested.
+One SQL statement may issue several independently committed key mutations.
+This path therefore provides per-key majority commitment and linearizable
+leader reads, not SQL transaction atomicity.

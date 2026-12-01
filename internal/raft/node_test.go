@@ -73,6 +73,53 @@ func TestVoteRejectsUnknownCandidateAndAppendStepsDown(t *testing.T) {
 	}
 }
 
+func TestRequestVoteRejectsCandidateWithStaleLog(t *testing.T) {
+	dir := t.TempDir()
+	if err := saveLog(dir, []LogEntry{{Index: 1, Term: 3, Command: Command{Operation: "set", Key: "k", Value: []byte("v")}}}); err != nil {
+		t.Fatal(err)
+	}
+	node, err := New(testConfig("n1", freeAddress(t), dir, map[string]string{"n2": freeAddress(t)}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := node.requestVoteHandler(RequestVoteRequest{Term: 4, CandidateID: "n2", LastLogIndex: 0, LastLogTerm: 0})
+	if err != nil || response.VoteGranted {
+		t.Fatalf("stale candidate vote = %#v, %v; want denial", response, err)
+	}
+	if status := node.Status(); status.Term != 4 || status.VotedFor != "" {
+		t.Fatalf("stale candidate changed state unexpectedly: %#v", status)
+	}
+}
+
+func TestAppendEntriesRepairsConflictingUncommittedSuffix(t *testing.T) {
+	dir := t.TempDir()
+	initial := []LogEntry{
+		{Index: 1, Term: 1, Command: Command{Operation: "set", Key: "a", Value: []byte("one")}},
+		{Index: 2, Term: 1, Command: Command{Operation: "set", Key: "b", Value: []byte("old")}},
+	}
+	if err := saveLog(dir, initial); err != nil {
+		t.Fatal(err)
+	}
+	node, err := New(testConfig("n1", freeAddress(t), dir, map[string]string{"n2": freeAddress(t)}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	response, err := node.appendEntriesHandler(AppendEntriesRequest{
+		Term: 2, LeaderID: "n2", PrevLogIndex: 1, PrevLogTerm: 1,
+		Entries: []LogEntry{{Index: 2, Term: 2, Command: Command{Operation: "set", Key: "b", Value: []byte("new")}}},
+	})
+	if err != nil || !response.Success || response.MatchIndex != 2 {
+		t.Fatalf("AppendEntries repair = %#v, %v", response, err)
+	}
+	if len(node.log) != 2 || node.log[1].Term != 2 || string(node.log[1].Command.Value) != "new" {
+		t.Fatalf("repaired log = %#v", node.log)
+	}
+	recovered, err := loadLog(dir)
+	if err != nil || len(recovered) != 2 || recovered[1].Term != 2 || string(recovered[1].Command.Value) != "new" {
+		t.Fatalf("persisted repaired log = %#v, %v", recovered, err)
+	}
+}
+
 func TestSingleNodeElectsItselfAndPersistsTerm(t *testing.T) {
 	dir := t.TempDir()
 	address := freeAddress(t)

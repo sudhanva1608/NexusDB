@@ -53,7 +53,19 @@ func main() {
 		slog.Error("open database", "error", err)
 		os.Exit(1)
 	}
-	raftNode, err := raft.New(raft.Config{ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers})
+	raftNode, err := raft.New(raft.Config{ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers, Apply: func(command raft.Command) error {
+		switch command.Operation {
+		case "set":
+			return store.Set(command.Key, command.Value)
+		case "delete":
+			_, err := store.Delete(command.Key)
+			return err
+		case "noop":
+			return nil
+		default:
+			return fmt.Errorf("unsupported replicated operation %q", command.Operation)
+		}
+	}})
 	if err != nil {
 		_ = store.Close()
 		slog.Error("configure Raft", "error", err)
@@ -64,11 +76,18 @@ func main() {
 		slog.Error("start Raft", "error", err)
 		os.Exit(1)
 	}
-	engine := executor.New(store)
+	replicatedStore, err := storage.NewReplicated(store, raftNode)
+	if err != nil {
+		_ = raftNode.Stop()
+		_ = store.Close()
+		slog.Error("configure replicated storage", "error", err)
+		os.Exit(1)
+	}
+	engine := executor.New(replicatedStore)
 	origins := splitOrigins(corsOrigins)
 	service := api.New(engine, api.Options{NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
 		status := raftNode.Status()
-		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount}
+		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount, CommitIndex: status.CommitIndex, LastLogIndex: status.LastLogIndex, LastApplied: status.LastApplied}
 	}})
 	server := service.HTTPServer()
 	serverErr := make(chan error, 1)

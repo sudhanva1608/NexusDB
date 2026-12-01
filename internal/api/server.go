@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/nexusdb/nexusdb/internal/executor"
+	"github.com/nexusdb/nexusdb/internal/raft"
 )
 
 const maxQueryBytes = 1 << 20
@@ -27,11 +28,14 @@ type Options struct {
 }
 
 type ConsensusStatus struct {
-	Role      string `json:"raft_role"`
-	Term      uint64 `json:"raft_term"`
-	VotedFor  string `json:"raft_voted_for,omitempty"`
-	LeaderID  string `json:"raft_leader_id,omitempty"`
-	PeerCount int    `json:"raft_peer_count"`
+	Role         string `json:"raft_role"`
+	Term         uint64 `json:"raft_term"`
+	VotedFor     string `json:"raft_voted_for,omitempty"`
+	LeaderID     string `json:"raft_leader_id,omitempty"`
+	PeerCount    int    `json:"raft_peer_count"`
+	CommitIndex  uint64 `json:"raft_commit_index"`
+	LastLogIndex uint64 `json:"raft_last_log_index"`
+	LastApplied  uint64 `json:"raft_last_applied"`
 }
 
 type Server struct {
@@ -64,16 +68,19 @@ type Event struct {
 }
 
 type Status struct {
-	NodeID        string `json:"node_id"`
-	State         string `json:"state"`
-	ListenAddress string `json:"listen_address"`
-	DataDir       string `json:"data_dir"`
-	Consensus     string `json:"consensus"`
-	RaftRole      string `json:"raft_role,omitempty"`
-	RaftTerm      uint64 `json:"raft_term,omitempty"`
-	RaftVotedFor  string `json:"raft_voted_for,omitempty"`
-	RaftLeaderID  string `json:"raft_leader_id,omitempty"`
-	RaftPeerCount int    `json:"raft_peer_count,omitempty"`
+	NodeID           string `json:"node_id"`
+	State            string `json:"state"`
+	ListenAddress    string `json:"listen_address"`
+	DataDir          string `json:"data_dir"`
+	Consensus        string `json:"consensus"`
+	RaftRole         string `json:"raft_role,omitempty"`
+	RaftTerm         uint64 `json:"raft_term,omitempty"`
+	RaftVotedFor     string `json:"raft_voted_for,omitempty"`
+	RaftLeaderID     string `json:"raft_leader_id,omitempty"`
+	RaftPeerCount    int    `json:"raft_peer_count,omitempty"`
+	RaftCommitIndex  uint64 `json:"raft_commit_index"`
+	RaftLastLogIndex uint64 `json:"raft_last_log_index"`
+	RaftLastApplied  uint64 `json:"raft_last_applied"`
 }
 
 func New(engine *executor.Executor, options Options) *Server {
@@ -149,7 +156,7 @@ func (s *Server) query(w http.ResponseWriter, r *http.Request) {
 		s.errors.Add(1)
 		record.Error = err.Error()
 		s.appendHistory(record, Event{At: record.At, Type: "query.error", Message: err.Error()})
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeError(w, queryErrorStatus(err), err.Error())
 		return
 	}
 	s.appendHistory(record, Event{At: record.At, Type: "query.completed", Message: fmt.Sprintf("query completed in %s", duration)})
@@ -169,10 +176,20 @@ func (s *Server) schema(w http.ResponseWriter, r *http.Request) {
 	}
 	result, err := s.engine.Execute(query)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		writeError(w, queryErrorStatus(err), err.Error())
 		return
 	}
 	writeJSON(w, http.StatusOK, result)
+}
+
+func queryErrorStatus(err error) int {
+	if errors.Is(err, raft.ErrNotLeader) {
+		return http.StatusConflict
+	}
+	if errors.Is(err, raft.ErrNoQuorum) {
+		return http.StatusServiceUnavailable
+	}
+	return http.StatusBadRequest
 }
 
 func (s *Server) status(w http.ResponseWriter, r *http.Request) {
@@ -188,6 +205,9 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 		status.RaftVotedFor = consensus.VotedFor
 		status.RaftLeaderID = consensus.LeaderID
 		status.RaftPeerCount = consensus.PeerCount
+		status.RaftCommitIndex = consensus.CommitIndex
+		status.RaftLastLogIndex = consensus.LastLogIndex
+		status.RaftLastApplied = consensus.LastApplied
 	}
 	writeJSON(w, http.StatusOK, status)
 }

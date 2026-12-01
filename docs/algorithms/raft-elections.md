@@ -1,66 +1,82 @@
-# Raft election and heartbeat implementation
+# Raft elections, replicated writes, and read barriers
 
 ## Scope
 
-`internal/raft` currently implements follower, candidate, and leader roles,
-randomized elections, RequestVote RPCs, empty AppendEntries heartbeats, and
-persistent `currentTerm`/`votedFor`. It does not yet implement the Raft log,
-majority commitment, snapshots, or a linearizable read protocol. The role shown
-by `/status` is not a claim that query writes are replicated.
+`internal/raft` implements custom elections, TCP RequestVote and AppendEntries
+RPCs, a durable command log, majority commit for individual key mutations,
+follower suffix repair, recovery into the local WAL, and a majority-confirmed
+leader read barrier. It does not implement snapshots, log compaction, dynamic
+membership, RPC authentication, or TLS. It uses Go's standard `net/rpc`, not
+an external Raft library.
 
-## Election lifecycle
+## Election and log freshness
 
-```mermaid
-stateDiagram-v2
-  [*] --> Follower
-  Follower --> Candidate: election timeout
-  Candidate --> Leader: votes exceed majority
-  Candidate --> Follower: higher term or heartbeat
-  Leader --> Follower: higher term RPC
-  Leader --> Leader: send empty AppendEntries heartbeats
-```
+Election timeouts are randomized within a configured range. At timeout, a node
+increments and persists its term and self-vote before requesting votes. Each
+request includes the candidate's last log index and term. Voters persist a
+granted vote and reject candidates whose logs are less up to date. A node
+becomes leader only after a majority of the static configured membership votes
+for it. A higher term causes immediate stepdown.
 
-Each follower resets its randomized election timer when it grants a vote or
-accepts a valid heartbeat. At timeout, it increments its term, votes for
-itself, persists that state, then requests votes from configured peers over
-TCP. It becomes leader only after it receives votes from a majority of the
-configured membership. A one-node configuration elects itself after the first
-timeout.
+## Replication and commitment
 
-## Persistent state
+The leader assigns each command a consecutive log index and its current term,
+then durably saves the updated log before sending AppendEntries. Each request
+includes the previous index and term, missing suffix entries, and the leader's
+commit index. Followers reject a prefix mismatch with a conflict index, replace
+only conflicting uncommitted suffixes, and save new entries before
+acknowledging them. The leader backs up `nextIndex` and retries to catch a
+follower up.
 
-Each node writes JSON to `<data-dir>/raft.state`. Updates are written to a
-temporary file, synced, closed, then renamed into place. The node persists a
-new term before campaigning, and a vote before granting it. A malformed state
-file prevents startup rather than silently resetting the term or vote. Each
-cluster member must use its own data directory.
+The leader counts its own durable copy and each peer's matched index. It commits
+the highest current-term entry stored on a majority, persists the commit index,
+then applies commands in order to its local persistent state machine. A later
+AppendEntries carries the new commit index so followers apply the same
+commands. A `noop` command advances the Raft log but does not modify application
+data.
 
-## RPCs
+Each data command is one key `set` or `delete`. SQL statements that touch
+multiple keys still commit each key independently, so a multi-row UPDATE,
+DELETE, or DROP can partially apply. Writes sent to a follower fail with a
+not-leader error and are not forwarded. A write that times out or loses quorum
+may have an uncertain outcome: an uncommitted entry may later be committed by
+a new majority.
 
-- `Raft.RequestVote` carries a term and candidate ID. A node grants at most one
-  vote per term and only to a configured peer.
-- `Raft.AppendEntries` currently carries a term and leader ID only. It is used
-  as a heartbeat and causes followers to reset their election timeout. Log
-  matching fields and entries arrive in the replication milestone.
+## Linearizable leader reads
 
-RPC calls use TCP dial deadlines. The implementation is a custom protocol
-using Go's standard `net/rpc`; it does not depend on a Raft library.
+Before each SQL operation, the executor asks the replicated store for a
+barrier. It also precedes writes because validation and multi-key updates
+inspect local state. The Raft node appends a current-term no-op and waits until
+it is committed through a majority and applied locally. The successful
+majority response confirms this node is still the leader and that the local
+state machine includes prior committed entries. Reads then execute against
+that state; writes append data commands afterward. Operations on followers or
+without quorum fail with not-leader or no-quorum. The protocol is conservative
+and appends one no-op per SQL statement.
 
-## Membership and safety limits
+## Persistence and recovery
 
-Membership is a static peer map passed on each process command line. Every
-node must be configured with the same IDs and addresses. The majority is
-`floor(cluster_size/2) + 1`. Without a majority, a candidate cannot become
-leader. Since write commitment does not exist yet, this milestone only proves
-leader-election behavior, not data safety under partitions.
+`<data-dir>/raft.state` stores `currentTerm`, `votedFor`, `commitIndex`, and
+`lastApplied`. `<data-dir>/raft.log` stores the current JSON entry array. Both
+are written through synced temporary files and atomic replacement. The full
+JSON array is rewritten on append and suffix repair, and is intended for small
+learning clusters. `PersistentStore` separately syncs applied commands to
+`nexus.wal`. If the process stops after applying to the WAL but before saving
+`lastApplied`, startup can safely reapply Set/Delete. On startup, committed
+entries beyond `lastApplied` are replayed before the node starts listening.
 
-The RPC listener has no authentication or TLS. Local-only binds are enforced by
-the node command unless `--allow-remote` is explicitly supplied. Remote use is
-unsafe on untrusted networks.
+## Membership and limits
+
+Membership is static and supplied through `--peers`; each node must use the
+same IDs and addresses. The node API listens on loopback by default. Raft RPC
+has no authentication or TLS, so remote use is unsafe on untrusted networks.
+There are no snapshots, log compaction, cluster-wide health checks, or
+transactional multi-key SQL writes.
 
 ## Testing
 
-The tests exercise one-vote-per-term behavior, stale and unknown candidates,
-higher-term stepdown, persisted vote recovery, single-node election,
-three-node election, and failover after stopping the leader. The multi-node
-test uses independent Raft nodes communicating through real TCP listeners.
+`internal/raft` tests exercise voting and stale-log rejection, suffix repair,
+single-node election, three-node election and failover, concurrent replicated
+DDL, INSERT/UPDATE/DELETE application, majority loss, follower catch-up,
+read-barrier quorum behavior, and recovery of committed data from each node's
+WAL and Raft state.

@@ -1,6 +1,6 @@
 // Package executor validates and runs parsed query AST nodes over a key-value
-// store. It is deliberately independent of the Raft layer; distributed writes
-// will be routed through consensus in a later milestone.
+// store. Optional store capabilities provide Raft read barriers and replicated
+// mutations without coupling the query engine to the consensus package.
 package executor
 
 import (
@@ -61,6 +61,14 @@ func (e *Executor) ExecuteStatement(statement ast.Statement) (Result, error) {
 	plan, err := planner.Build(statement)
 	if err != nil {
 		return Result{}, err
+	}
+	// The executor also reads local state while validating or applying writes
+	// (for example, duplicate-key checks and UPDATE scans). Establish the same
+	// committed prefix before every SQL statement in a replicated deployment.
+	if barrier, ok := e.store.(interface{ ReadBarrier() error }); ok {
+		if err := barrier.ReadBarrier(); err != nil {
+			return Result{}, err
+		}
 	}
 	switch plan.Operation {
 	case planner.CreateTable:

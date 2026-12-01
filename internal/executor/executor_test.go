@@ -2,12 +2,47 @@ package executor
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"sync"
 	"testing"
 
 	"github.com/nexusdb/nexusdb/internal/storage"
 )
+
+type barrierStore struct {
+	Store
+	barriers int
+	err      error
+}
+
+func (s *barrierStore) ReadBarrier() error {
+	s.barriers++
+	return s.err
+}
+
+func TestStatementsUseLinearizableBarrierOnce(t *testing.T) {
+	store := &barrierStore{Store: storage.New()}
+	engine := New(store)
+	if _, err := engine.Execute("CREATE TABLE t (id INT PRIMARY KEY)"); err != nil {
+		t.Fatal(err)
+	}
+	if store.barriers != 1 {
+		t.Fatalf("write executed %d read barriers; want 1", store.barriers)
+	}
+	for _, query := range []string{"SHOW TABLES", "DESCRIBE t", "SELECT * FROM t"} {
+		if _, err := engine.Execute(query); err != nil {
+			t.Fatalf("Execute(%q): %v", query, err)
+		}
+	}
+	if store.barriers != 4 {
+		t.Fatalf("read queries used %d total barriers; want exactly 4", store.barriers)
+	}
+	store.err = errors.New("read quorum unavailable")
+	if _, err := engine.Execute("SELECT * FROM t"); err == nil || err.Error() != "read quorum unavailable" {
+		t.Fatalf("SELECT with failed barrier error = %v", err)
+	}
+}
 
 func TestSQLLikeLifecycle(t *testing.T) {
 	engine := New(storage.New())

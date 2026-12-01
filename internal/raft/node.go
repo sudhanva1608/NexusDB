@@ -1,5 +1,4 @@
-// Package raft implements NexusDB's Raft election and heartbeat protocol.
-// Log replication and commitment are added in the next milestone.
+// Package raft implements NexusDB's custom Raft election and log protocol.
 package raft
 
 import (
@@ -30,39 +29,52 @@ type Config struct {
 	ElectionTimeoutMax time.Duration
 	HeartbeatInterval  time.Duration
 	RPCTimeout         time.Duration
+	Apply              func(Command) error
 }
 
 type Status struct {
-	ID        string `json:"id"`
-	Role      Role   `json:"role"`
-	Term      uint64 `json:"term"`
-	VotedFor  string `json:"voted_for,omitempty"`
-	LeaderID  string `json:"leader_id,omitempty"`
-	PeerCount int    `json:"peer_count"`
-	LastError string `json:"last_error,omitempty"`
+	ID           string `json:"id"`
+	Role         Role   `json:"role"`
+	Term         uint64 `json:"term"`
+	VotedFor     string `json:"voted_for,omitempty"`
+	LeaderID     string `json:"leader_id,omitempty"`
+	PeerCount    int    `json:"peer_count"`
+	CommitIndex  uint64 `json:"commit_index"`
+	LastLogIndex uint64 `json:"last_log_index"`
+	LastApplied  uint64 `json:"last_applied"`
+	LastError    string `json:"last_error,omitempty"`
 }
 
 type RequestVoteRequest struct {
-	Term        uint64
-	CandidateID string
+	Term         uint64
+	CandidateID  string
+	LastLogIndex uint64
+	LastLogTerm  uint64
 }
 type RequestVoteResponse struct {
 	Term        uint64
 	VoteGranted bool
 }
 type AppendEntriesRequest struct {
-	Term     uint64
-	LeaderID string
+	Term         uint64
+	LeaderID     string
+	PrevLogIndex uint64
+	PrevLogTerm  uint64
+	Entries      []LogEntry
+	LeaderCommit uint64
 }
 type AppendEntriesResponse struct {
-	Term    uint64
-	Success bool
+	Term          uint64
+	Success       bool
+	MatchIndex    uint64
+	ConflictIndex uint64
 }
 
 type Node struct {
 	cfg           Config
 	mu            sync.Mutex
 	state         persistentState
+	log           []LogEntry
 	role          Role
 	leaderID      string
 	votes         int
@@ -73,9 +85,17 @@ type Node struct {
 	started       bool
 	stopped       bool
 	wg            sync.WaitGroup
+	proposalMu    sync.Mutex
+	replicateMu   map[string]*sync.Mutex
+	nextIndex     map[string]uint64
+	matchIndex    map[string]uint64
 }
 
-var ErrAlreadyStarted = errors.New("raft: node is already started")
+var (
+	ErrAlreadyStarted = errors.New("raft: node is already started")
+	ErrNotLeader      = errors.New("raft: node is not the leader")
+	ErrNoQuorum       = errors.New("raft: command was not committed by a majority")
+)
 
 func New(cfg Config) (*Node, error) {
 	if cfg.ID == "" {
@@ -134,10 +154,30 @@ func New(cfg Config) (*Node, error) {
 			return nil, fmt.Errorf("raft: persisted vote references unknown member %q", state.VotedFor)
 		}
 	}
-	return &Node{cfg: cfg, state: state, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{})}, nil
+	log, err := loadLog(cfg.DataDir)
+	if err != nil {
+		return nil, err
+	}
+	if state.CommitIndex > uint64(len(log)) || state.LastApplied > state.CommitIndex {
+		return nil, errors.New("raft: persistent commit state is ahead of the log")
+	}
+	if state.CommitIndex != 0 && cfg.Apply == nil {
+		return nil, errors.New("raft: committed log recovery requires an apply function")
+	}
+	replicateMu := make(map[string]*sync.Mutex, len(peers))
+	for id := range peers {
+		replicateMu[id] = &sync.Mutex{}
+	}
+	return &Node{cfg: cfg, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
 }
 
 func (n *Node) Start() error {
+	n.mu.Lock()
+	if err := n.applyCommittedLocked(); err != nil {
+		n.mu.Unlock()
+		return err
+	}
+	n.mu.Unlock()
 	n.mu.Lock()
 	if n.started {
 		n.mu.Unlock()
@@ -192,7 +232,7 @@ func (n *Node) Stop() error {
 func (n *Node) Status() Status {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	return Status{ID: n.cfg.ID, Role: n.role, Term: n.state.CurrentTerm, VotedFor: n.state.VotedFor, LeaderID: n.leaderID, PeerCount: len(n.cfg.Peers), LastError: n.lastError}
+	return Status{ID: n.cfg.ID, Role: n.role, Term: n.state.CurrentTerm, VotedFor: n.state.VotedFor, LeaderID: n.leaderID, PeerCount: len(n.cfg.Peers), CommitIndex: n.state.CommitIndex, LastLogIndex: uint64(len(n.log)), LastApplied: n.state.LastApplied, LastError: n.lastError}
 }
 
 func (n *Node) Address() string {
@@ -202,6 +242,159 @@ func (n *Node) Address() string {
 		return n.cfg.ListenAddress
 	}
 	return n.listener.Addr().String()
+}
+
+// Propose appends a state-machine command and returns only after a majority has
+// durably stored it and the local state machine has applied it. A timeout or
+// lost majority can leave the command's outcome uncertain; a later leader may
+// commit the entry.
+func (n *Node) Propose(command Command) error {
+	if !validCommand(command) {
+		return errors.New("raft: invalid state-machine command")
+	}
+	if n.cfg.Apply == nil {
+		return errors.New("raft: state-machine apply function is not configured")
+	}
+	n.proposalMu.Lock()
+	defer n.proposalMu.Unlock()
+
+	n.mu.Lock()
+	if n.role != Leader {
+		n.mu.Unlock()
+		return ErrNotLeader
+	}
+	if n.stopped {
+		n.mu.Unlock()
+		return errors.New("raft: node is stopped")
+	}
+	entry := LogEntry{Index: uint64(len(n.log)) + 1, Term: n.state.CurrentTerm, Command: cloneCommand(command)}
+	n.log = append(n.log, entry)
+	if err := saveLog(n.cfg.DataDir, n.log); err != nil {
+		n.log = n.log[:len(n.log)-1]
+		n.lastError = err.Error()
+		n.mu.Unlock()
+		return err
+	}
+	n.matchIndex[n.cfg.ID] = entry.Index
+	term := n.state.CurrentTerm
+	peerIDs := n.sortedPeerIDsLocked()
+	if err := n.advanceCommitLocked(); err != nil {
+		n.lastError = err.Error()
+		n.mu.Unlock()
+		return err
+	}
+	n.mu.Unlock()
+
+	var wg sync.WaitGroup
+	for _, peerID := range peerIDs {
+		wg.Add(1)
+		go func(id string) { defer wg.Done(); n.replicateToPeer(id, term) }(peerID)
+	}
+	wg.Wait()
+
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.role != Leader || n.state.CurrentTerm != term {
+		return ErrNotLeader
+	}
+	if n.state.CommitIndex < entry.Index {
+		return ErrNoQuorum
+	}
+	if n.state.LastApplied < entry.Index {
+		if n.lastError != "" {
+			return errors.New(n.lastError)
+		}
+		return errors.New("raft: committed command has not been applied")
+	}
+	return nil
+}
+
+// ReadBarrier confirms leadership with a current-term committed log entry. A
+// successful proposal has been stored on a majority, and its local apply is
+// complete before this method returns; callers can then safely read local
+// state at least through that point.
+func (n *Node) ReadBarrier() error {
+	return n.Propose(Command{Operation: "noop"})
+}
+
+func (n *Node) lastLogLocked() (uint64, uint64) {
+	if len(n.log) == 0 {
+		return 0, 0
+	}
+	entry := n.log[len(n.log)-1]
+	return entry.Index, entry.Term
+}
+
+func (n *Node) advanceCommitLocked() error {
+	lastIndex := uint64(len(n.log))
+	for index := lastIndex; index > n.state.CommitIndex; index-- {
+		if n.log[index-1].Term != n.state.CurrentTerm {
+			continue
+		}
+		replicated := 1
+		for peerID := range n.cfg.Peers {
+			if n.matchIndex[peerID] >= index {
+				replicated++
+			}
+		}
+		if n.hasMajority(replicated) {
+			previousCommit := n.state.CommitIndex
+			n.state.CommitIndex = index
+			if err := saveState(n.cfg.DataDir, n.state); err != nil {
+				n.state.CommitIndex = previousCommit
+				return err
+			}
+			return n.applyCommittedLocked()
+		}
+	}
+	return nil
+}
+
+func (n *Node) applyCommittedLocked() error {
+	for n.state.LastApplied < n.state.CommitIndex {
+		index := n.state.LastApplied + 1
+		if index == 0 || index > uint64(len(n.log)) {
+			return fmt.Errorf("raft: committed index %d is outside the log", index)
+		}
+		if n.cfg.Apply == nil {
+			return errors.New("raft: committed log recovery requires an apply function")
+		}
+		command := cloneCommand(n.log[index-1].Command)
+		var err error
+		if command.Operation != "noop" {
+			err = n.cfg.Apply(command)
+		}
+		if err != nil {
+			return fmt.Errorf("raft: apply committed index %d: %w", index, err)
+		}
+		n.state.LastApplied = index
+		if err := saveState(n.cfg.DataDir, n.state); err != nil {
+			return err
+		}
+	}
+	n.lastError = ""
+	return nil
+}
+
+func cloneCommand(command Command) Command {
+	command.Value = append([]byte(nil), command.Value...)
+	return command
+}
+
+func cloneEntries(entries []LogEntry) []LogEntry {
+	copyOfEntries := make([]LogEntry, len(entries))
+	for i, entry := range entries {
+		copyOfEntries[i] = entry
+		copyOfEntries[i].Command = cloneCommand(entry.Command)
+	}
+	return copyOfEntries
+}
+
+func minUint64(a, b uint64) uint64 {
+	if a < b {
+		return a
+	}
+	return b
 }
 
 func (n *Node) acceptLoop(server *rpc.Server) {
@@ -293,6 +486,7 @@ func (n *Node) startElection() {
 	n.role = Candidate
 	n.leaderID = ""
 	n.votes = 1
+	lastIndex, lastTerm := n.lastLogLocked()
 	if err := saveState(n.cfg.DataDir, n.state); err != nil {
 		n.role = Follower
 		n.lastError = err.Error()
@@ -309,16 +503,16 @@ func (n *Node) startElection() {
 		return
 	}
 	for _, peerID := range peerIDs {
-		go n.requestVote(peerID, term)
+		go n.requestVote(peerID, term, lastIndex, lastTerm)
 	}
 }
 
-func (n *Node) requestVote(peerID string, term uint64) {
+func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64) {
 	n.mu.Lock()
 	address := n.cfg.Peers[peerID]
 	n.mu.Unlock()
 	var response RequestVoteResponse
-	err := rpcCall(address, "Raft.RequestVote", RequestVoteRequest{Term: term, CandidateID: n.cfg.ID}, &response, n.cfg.RPCTimeout)
+	err := rpcCall(address, "Raft.RequestVote", RequestVoteRequest{Term: term, CandidateID: n.cfg.ID, LastLogIndex: lastLogIndex, LastLogTerm: lastLogTerm}, &response, n.cfg.RPCTimeout)
 	if err != nil {
 		return
 	}
@@ -353,6 +547,11 @@ func (n *Node) becomeLeader(term uint64) {
 	n.role = Leader
 	n.leaderID = n.cfg.ID
 	n.lastError = ""
+	lastIndex := uint64(len(n.log))
+	for peerID := range n.cfg.Peers {
+		n.nextIndex[peerID] = lastIndex + 1
+		n.matchIndex[peerID] = 0
+	}
 	n.mu.Unlock()
 	n.signalElectionReset()
 	n.broadcastHeartbeat(term)
@@ -367,33 +566,89 @@ func (n *Node) broadcastHeartbeat(term uint64) {
 	peerIDs := n.sortedPeerIDsLocked()
 	n.mu.Unlock()
 	for _, peerID := range peerIDs {
-		go n.sendHeartbeat(peerID, term)
+		go n.replicateToPeer(peerID, term)
 	}
 }
 
-func (n *Node) sendHeartbeat(peerID string, term uint64) {
+func (n *Node) replicateToPeer(peerID string, term uint64) bool {
+	peerLock := n.replicateMu[peerID]
+	peerLock.Lock()
+	defer peerLock.Unlock()
 	n.mu.Lock()
-	address := n.cfg.Peers[peerID]
+	maxAttempts := len(n.log) + 2
 	n.mu.Unlock()
-	var response AppendEntriesResponse
-	err := rpcCall(address, "Raft.AppendEntries", AppendEntriesRequest{Term: term, LeaderID: n.cfg.ID}, &response, n.cfg.RPCTimeout)
-	if err != nil {
-		return
-	}
-	if response.Term <= term {
-		return
-	}
-	n.mu.Lock()
-	if response.Term > n.state.CurrentTerm {
-		n.becomeFollowerLocked(response.Term, "")
-		if err := saveState(n.cfg.DataDir, n.state); err != nil {
-			n.lastError = err.Error()
+	for attempts := 0; attempts < maxAttempts; attempts++ {
+		n.mu.Lock()
+		if n.role != Leader || n.state.CurrentTerm != term {
+			n.mu.Unlock()
+			return false
 		}
+		next := n.nextIndex[peerID]
+		if next == 0 {
+			next = 1
+			n.nextIndex[peerID] = next
+		}
+		if next > uint64(len(n.log))+1 {
+			next = uint64(len(n.log)) + 1
+			n.nextIndex[peerID] = next
+		}
+		prevIndex := next - 1
+		prevTerm := uint64(0)
+		if prevIndex > 0 {
+			prevTerm = n.log[prevIndex-1].Term
+		}
+		entries := cloneEntries(n.log[next-1:])
+		request := AppendEntriesRequest{Term: term, LeaderID: n.cfg.ID, PrevLogIndex: prevIndex, PrevLogTerm: prevTerm, Entries: entries, LeaderCommit: n.state.CommitIndex}
+		address := n.cfg.Peers[peerID]
 		n.mu.Unlock()
-		n.signalElectionReset()
-		return
+
+		var response AppendEntriesResponse
+		if err := rpcCall(address, "Raft.AppendEntries", request, &response, n.cfg.RPCTimeout); err != nil {
+			return false
+		}
+		n.mu.Lock()
+		if response.Term > n.state.CurrentTerm {
+			n.becomeFollowerLocked(response.Term, "")
+			if err := saveState(n.cfg.DataDir, n.state); err != nil {
+				n.lastError = err.Error()
+			}
+			n.mu.Unlock()
+			n.signalElectionReset()
+			return false
+		}
+		if n.role != Leader || n.state.CurrentTerm != term {
+			n.mu.Unlock()
+			return false
+		}
+		if response.Success {
+			matched := prevIndex + uint64(len(entries))
+			if response.MatchIndex < matched {
+				matched = response.MatchIndex
+			}
+			if matched > n.matchIndex[peerID] {
+				n.matchIndex[peerID] = matched
+			}
+			n.nextIndex[peerID] = n.matchIndex[peerID] + 1
+			if err := n.advanceCommitLocked(); err != nil {
+				n.lastError = err.Error()
+			}
+			n.mu.Unlock()
+			return true
+		}
+		conflict := response.ConflictIndex
+		if conflict == 0 {
+			conflict = 1
+		}
+		if conflict >= next {
+			conflict = next - 1
+		}
+		if conflict == 0 {
+			conflict = 1
+		}
+		n.nextIndex[peerID] = conflict
+		n.mu.Unlock()
 	}
-	n.mu.Unlock()
+	return false
 }
 
 func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteResponse, error) {
@@ -415,6 +670,11 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 			n.lastError = err.Error()
 			return RequestVoteResponse{Term: n.state.CurrentTerm}, err
 		}
+	}
+	lastIndex, lastTerm := n.lastLogLocked()
+	upToDate := request.LastLogTerm > lastTerm || (request.LastLogTerm == lastTerm && request.LastLogIndex >= lastIndex)
+	if !upToDate {
+		return RequestVoteResponse{Term: n.state.CurrentTerm}, nil
 	}
 	if n.state.VotedFor == "" || n.state.VotedFor == request.CandidateID {
 		n.state.VotedFor = request.CandidateID
@@ -453,8 +713,84 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 		n.role = Follower
 		n.leaderID = request.LeaderID
 	}
+	response.Term = n.state.CurrentTerm
+	lastIndex := uint64(len(n.log))
+	if request.PrevLogIndex > lastIndex {
+		response.ConflictIndex = lastIndex + 1
+		n.signalElectionReset()
+		return response, nil
+	}
+	if request.PrevLogIndex > 0 && n.log[request.PrevLogIndex-1].Term != request.PrevLogTerm {
+		conflictTerm := n.log[request.PrevLogIndex-1].Term
+		first := request.PrevLogIndex
+		for first > 1 && n.log[first-2].Term == conflictTerm {
+			first--
+		}
+		response.ConflictIndex = first
+		n.signalElectionReset()
+		return response, nil
+	}
+	updatedLog := cloneEntries(n.log)
+	changed := false
+	previousTerm := request.PrevLogTerm
+	for i, incoming := range request.Entries {
+		wantIndex := request.PrevLogIndex + uint64(i) + 1
+		if incoming.Index != wantIndex || incoming.Term == 0 || incoming.Term < previousTerm || incoming.Term > request.Term || !validCommand(incoming.Command) {
+			return AppendEntriesResponse{Term: n.state.CurrentTerm}, errors.New("raft: invalid AppendEntries log entry")
+		}
+		previousTerm = incoming.Term
+		if incoming.Index <= uint64(len(updatedLog)) {
+			local := updatedLog[incoming.Index-1]
+			if local.Term == incoming.Term && commandsEqual(local.Command, incoming.Command) {
+				continue
+			}
+			if incoming.Index <= n.state.CommitIndex {
+				return AppendEntriesResponse{Term: n.state.CurrentTerm}, errors.New("raft: attempted to replace a committed log entry")
+			}
+			updatedLog = updatedLog[:incoming.Index-1]
+			changed = true
+		}
+		updatedLog = append(updatedLog, cloneEntries([]LogEntry{incoming})[0])
+		changed = true
+	}
+	if changed {
+		if err := saveLog(n.cfg.DataDir, updatedLog); err != nil {
+			n.lastError = err.Error()
+			return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
+		}
+		n.log = updatedLog
+	}
+	lastIndex = uint64(len(n.log))
+	if request.LeaderCommit > n.state.CommitIndex {
+		newCommit := minUint64(request.LeaderCommit, lastIndex)
+		if newCommit > n.state.CommitIndex {
+			previousCommit := n.state.CommitIndex
+			n.state.CommitIndex = newCommit
+			if err := saveState(n.cfg.DataDir, n.state); err != nil {
+				n.state.CommitIndex = previousCommit
+				n.lastError = err.Error()
+				return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
+			}
+			if err := n.applyCommittedLocked(); err != nil {
+				n.lastError = err.Error()
+				return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
+			}
+		}
+	}
 	n.signalElectionReset()
-	return AppendEntriesResponse{Term: n.state.CurrentTerm, Success: true}, nil
+	return AppendEntriesResponse{Term: n.state.CurrentTerm, Success: true, MatchIndex: request.PrevLogIndex + uint64(len(request.Entries))}, nil
+}
+
+func commandsEqual(a, b Command) bool {
+	if a.Operation != b.Operation || a.Key != b.Key || len(a.Value) != len(b.Value) {
+		return false
+	}
+	for i := range a.Value {
+		if a.Value[i] != b.Value[i] {
+			return false
+		}
+	}
+	return true
 }
 
 func (n *Node) becomeFollowerLocked(term uint64, leaderID string) {

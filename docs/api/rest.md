@@ -12,7 +12,7 @@ limited to 1 MiB. Each query request contains exactly one SQL-like statement.
 | `POST /query` | Execute one SQL-like statement |
 | `GET /schema` | List tables from persisted schema metadata |
 | `GET /schema/{table}` | Describe a table's persisted columns |
-| `GET /status` | Node identifier, state, address, data directory, and live local Raft role, term, vote, leader, and peer count |
+| `GET /status` | Node identifier, state, address, data directory, local Raft role, term, vote, leader, peer count, commit index, applied index, and last log index |
 | `GET /history` | Bounded recent query history (up to 500 requests) |
 | `GET /events` | Bounded recent query completion/error events |
 | `GET /metrics` | Prometheus text counters for query count, errors, and cumulative execution time |
@@ -32,10 +32,11 @@ Successful query responses use the executor result shape:
 {"columns":["id","name"],"rows":[[101,"Rahul"]],"rows_affected":0}
 ```
 
-Errors return a JSON `error` string and an HTTP 4xx status. Syntax, schema, and
-constraint failures use HTTP 400. Unsupported methods use HTTP 405. The API
-records query text in bounded local history, so queries may include sensitive
-literal values; this prototype has no authentication or role system.
+Errors return a JSON `error` string. Syntax, schema, and constraint failures
+use HTTP 400; writes rejected on a non-leader use HTTP 409; writes that cannot
+reach a quorum use HTTP 503; unsupported methods use HTTP 405. The API records
+query text in bounded local history, so queries may include sensitive literal
+values; this prototype has no authentication or role system.
 
 ## Local startup
 
@@ -59,8 +60,16 @@ go run ./cmd/nexusdb -id n2 -listen 127.0.0.1:8082 -raft-listen 127.0.0.1:9082 -
 go run ./cmd/nexusdb -id n3 -listen 127.0.0.1:8083 -raft-listen 127.0.0.1:9083 -peers n1=127.0.0.1:9081,n2=127.0.0.1:9082 -data-dir ./data/n3
 ```
 
-`GET /status` reports each node's local view. In this milestone elections only
-select a leader; query writes are still applied locally and are not replicated.
+`GET /status` reports each node's local view. A write request sent to a
+non-leader returns an error; the API does not redirect or forward it. The leader
+waits for durable log storage on a majority before applying each individual
+key mutation to its local WAL. Followers apply committed entries when they
+receive an updated commit index. If quorum is lost, an error may have an
+uncertain outcome: an entry left in the log can be committed later. Read-only
+SQL is served by the leader after a current-term entry is committed and a
+majority responds to the read barrier; follower reads return HTTP 409. If the
+barrier cannot reach a majority, the request returns HTTP 503. Multi-key SQL
+statements remain sequential and are not atomic as a group.
 
 The CLI submits one statement at a time, terminated by a semicolon. It also
 supports `\help`, `\tables`, `\status`, `\history`, and `\quit`.
@@ -72,7 +81,19 @@ passed. That flag does not add authentication or TLS; do not expose the
 prototype to an untrusted network. Browser CORS is disabled unless origins are
 explicitly configured with `--cors-origins`.
 
+For the local Studio development server, allow its origin explicitly:
+
+```sh
+go run ./cmd/nexusdb -id node1 -listen 127.0.0.1:8080 -data-dir ./data/node1 -cors-origins http://127.0.0.1:5173
+```
+
+The Studio preview consumes `/status`, `/schema`, `/history`, `/events`, and
+`/metrics` for display and sends SQL-like statements to `POST /query`. Those
+endpoints describe one local node. Commit index reports local Raft progress;
+peer health and cluster-wide monitoring are not exposed yet.
+
 The engine accepts requests concurrently at the HTTP layer, but one `Executor`
 serializes query execution in-process. Metrics cover query counts, errors, and
-duration only. Raft election state is available through `/status`; CPU, memory,
-disk, replication, and cluster-wide metrics are not yet available.
+duration only. Raft state and indexes are available through `/status`; CPU,
+memory, disk, per-peer replication health, and cluster-wide metrics are not
+available.

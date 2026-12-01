@@ -11,8 +11,17 @@ import (
 	"testing"
 
 	"github.com/nexusdb/nexusdb/internal/executor"
+	"github.com/nexusdb/nexusdb/internal/raft"
 	"github.com/nexusdb/nexusdb/internal/storage"
 )
+
+type writeErrorStore struct {
+	*storage.Store
+	err error
+}
+
+func (s writeErrorStore) Set(string, []byte) error { return s.err }
+func (s writeErrorStore) ReadBarrier() error       { return s.err }
 
 func testServer(t *testing.T) *httptest.Server {
 	t.Helper()
@@ -165,7 +174,7 @@ func TestCORSAllowlist(t *testing.T) {
 
 func TestStatusUsesLiveConsensusProvider(t *testing.T) {
 	service := New(executor.New(storage.New()), Options{NodeID: "n1", Consensus: func() ConsensusStatus {
-		return ConsensusStatus{Role: "leader", Term: 9, VotedFor: "n1", LeaderID: "n1", PeerCount: 2}
+		return ConsensusStatus{Role: "leader", Term: 9, VotedFor: "n1", LeaderID: "n1", PeerCount: 2, CommitIndex: 17, LastLogIndex: 18, LastApplied: 16}
 	}})
 	server := httptest.NewServer(service.Handler())
 	defer server.Close()
@@ -174,7 +183,49 @@ func TestStatusUsesLiveConsensusProvider(t *testing.T) {
 	if err := json.NewDecoder(resp.Body).Decode(&status); err != nil {
 		t.Fatal(err)
 	}
-	if status.RaftRole != "leader" || status.RaftTerm != 9 || status.RaftLeaderID != "n1" || status.RaftPeerCount != 2 {
+	if status.RaftRole != "leader" || status.RaftTerm != 9 || status.RaftLeaderID != "n1" || status.RaftPeerCount != 2 || status.RaftCommitIndex != 17 || status.RaftLastLogIndex != 18 || status.RaftLastApplied != 16 {
 		t.Fatalf("status = %#v", status)
+	}
+}
+
+func TestQueryMapsConsensusWriteErrorsToRetryableStatuses(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		err  error
+		want int
+	}{
+		{name: "not leader", err: raft.ErrNotLeader, want: http.StatusConflict},
+		{name: "no quorum", err: raft.ErrNoQuorum, want: http.StatusServiceUnavailable},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			engine := executor.New(writeErrorStore{Store: storage.New(), err: test.err})
+			server := httptest.NewServer(New(engine, Options{}).Handler())
+			defer server.Close()
+			resp := postQuery(t, server.URL, "CREATE TABLE t (id INT PRIMARY KEY)")
+			if resp.StatusCode != test.want {
+				t.Fatalf("query status = %d, want %d", resp.StatusCode, test.want)
+			}
+		})
+	}
+}
+
+func TestReadEndpointsMapConsensusBarrierErrors(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		err  error
+		want int
+	}{
+		{name: "not leader", err: raft.ErrNotLeader, want: http.StatusConflict},
+		{name: "no quorum", err: raft.ErrNoQuorum, want: http.StatusServiceUnavailable},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			engine := executor.New(writeErrorStore{Store: storage.New(), err: test.err})
+			server := httptest.NewServer(New(engine, Options{}).Handler())
+			defer server.Close()
+			resp := request(t, http.MethodGet, server.URL+"/schema", nil, nil)
+			if resp.StatusCode != test.want {
+				t.Fatalf("schema status = %d, want %d", resp.StatusCode, test.want)
+			}
+		})
 	}
 }

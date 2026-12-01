@@ -1,9 +1,13 @@
 /bin/
 /.tools/
 /data/
+/frontend/node_modules/
+/frontend/dist/
+/frontend/*.tsbuildinfo
 /results/
 /coverage.out
 /.env
 /.env.*
 !.env.example
 *.log
+/.tools/
