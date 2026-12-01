@@ -3,10 +3,10 @@
 ## Current scope
 
 NexusDB is designed as a small, understandable distributed database. The first
-two milestones implement a deterministic in-memory key-value state machine and
-a local checksummed write-ahead log. The later distributed and client
-components shown below are target architecture, not claims about current
-functionality.
+three milestones implement an in-memory key-value state machine, a local
+checksummed write-ahead log, and a limited SQL-like lexer/parser/planner/
+executor. The later distributed and client components shown below are target
+architecture, not claims about current functionality.
 
 ```mermaid
 flowchart LR
@@ -26,8 +26,8 @@ flowchart LR
 
 - `internal/storage` owns the in-memory key/value state machine and index.
 - `internal/wal` encodes durable mutations and replays them during restart.
-- `internal/lexer`, `internal/parser`, `internal/planner`, and
-  `internal/executor` will form the explicit query processing pipeline.
+- `internal/lexer`, `internal/parser`, `internal/ast`, `internal/planner`, and
+  `internal/executor` implement the current query processing pipeline.
 - `internal/raft` will own elections, log replication, and commit decisions.
 - `internal/transport` will carry peer RPCs between independent processes.
 - `internal/api` will expose query and operational endpoints to clients.
@@ -48,6 +48,24 @@ the change to its in-memory map. Startup replays contiguous records and
 truncates only an incomplete trailing frame. A complete record with invalid
 structure or checksum causes an explicit corruption error. Compaction and
 snapshots are future work.
+
+## Current query language
+
+The lexer tracks line and column positions, recognizes escaped single-quoted
+strings and SQL-style `--` comments, and rejects unsupported characters.
+The parser builds AST nodes for CREATE/DROP/SHOW/DESCRIBE, INSERT, SELECT,
+UPDATE, and DELETE, including comparisons, AND/OR, ORDER BY, LIMIT, and
+COUNT(*). The planner produces explicit operation and access-path metadata.
+The executor persists JSON schema metadata and rows in the key-value store;
+the primary key determines each row's storage key and is checked for
+uniqueness. Reads and filtered mutations currently use full scans.
+
+Multi-row UPDATE, DELETE, and DROP apply one key mutation at a time. They are
+not atomic as a group; if an operation fails midway, earlier row changes may
+remain applied. Individual persistent key mutations are synced through the
+WAL. The SQL-like language is not full SQL and unsupported syntax is rejected.
+The complete current grammar is documented in
+[`query-language.md`](query-language.md).
 
 ## Planned request path
 

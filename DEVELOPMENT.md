@@ -81,3 +81,49 @@ state from a checksummed log after restart.
 
 Implement the documented lexer/parser/AST pipeline and a minimal query
 execution layer.
+
+## 2026-12-01 — Milestone 3: SQL-like query pipeline
+
+### Objective
+
+Translate a documented subset of SQL-like statements into schema-validated
+operations over the persistent key-value store.
+
+### Completed
+
+- Added a location-aware lexer with strings, escaped quotes, comments, numeric
+  values, operators, and reserved words.
+- Added AST nodes and a parser for CREATE/DROP/SHOW/DESCRIBE, INSERT, SELECT,
+  UPDATE, DELETE, WHERE comparisons with AND/OR, ORDER BY, LIMIT, and COUNT(*).
+- Added an explicit planner that records statement operation and access path.
+- Added an executor that persists table metadata and rows in the existing
+  storage engine, validates types and primary-key uniqueness, and serializes
+  operations within one executor instance.
+- Added parser, lexer, planner, query lifecycle, validation, and concurrency
+  tests, plus a learning guide.
+
+### Validation
+
+- `go fmt ./...` completed successfully.
+- `go test ./...` passed for AST, executor, lexer, parser, planner, storage, and
+  WAL packages.
+- `go vet ./...` passed.
+- `go test -race ./...` was attempted but could not compile `runtime/cgo` because
+  the available Windows `cc1.exe` does not support 64-bit mode.
+
+### Limits and decisions
+
+- Unsupported SQL syntax is rejected; this is not full SQL compatibility.
+- SELECT/UPDATE/DELETE use table scans. A primary key defines the row storage
+  key, but query planning does not yet use direct key lookup.
+- Multi-row UPDATE, DELETE, and DROP are sequential and not atomic as a group.
+  Earlier changes can remain if a later storage call fails.
+- The executor mutex protects only one process and one executor instance. Raft
+  and multi-process concurrency control are not implemented.
+- The separate planner currently emits full-scan paths; it is not a cost-based
+  optimizer.
+
+### Next step
+
+Implement the database node process, client protocol, REST API, and CLI so
+queries can reach a running engine over a real network connection.
