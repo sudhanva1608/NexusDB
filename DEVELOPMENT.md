@@ -127,3 +127,49 @@ operations over the persistent key-value store.
 
 Implement the database node process, client protocol, REST API, and CLI so
 queries can reach a running engine over a real network connection.
+
+## 2026-12-01 — Milestone 4: node process, REST API, and CLI
+
+### Objective
+
+Expose the query engine to independent client processes over a bounded local
+HTTP API and provide a usable command-line client.
+
+### Completed
+
+- Added the `nexusdb` node process with persistent storage, loopback-only
+  defaults, signal handling, bounded HTTP timeouts, and graceful shutdown.
+- Added REST endpoints for query execution, schema, health, local node status,
+  bounded query history, events, and Prometheus-compatible query counters.
+- Added request-size limits, strict request decoding, configurable CORS origins,
+  and an explicit `--allow-remote` opt-in that does not imply authentication.
+- Added the `nexus-cli` interactive and one-shot query modes, table output,
+  status/table/history commands, and local command history.
+- Added endpoint, oversized input, CORS, concurrency, CLI, and bind-address
+  tests and REST/learning documentation.
+
+### Validation
+
+- `go fmt ./...` completed successfully.
+- `go test ./...` passed for all command, API, query, storage, and WAL packages.
+- `go vet ./...` passed.
+- Started the node on `127.0.0.1:18080`, queried `/health`, created a table,
+  inserted a row, and selected it through the separate CLI process. The node
+  then stopped and the health endpoint refused the connection.
+- `go test -race ./...` remains unavailable because the Windows C compiler
+  fails while building `runtime/cgo` in 64-bit mode.
+
+### Limits and decisions
+
+- Query execution is serialized per executor instance even though HTTP accepts
+  concurrent requests.
+- The status endpoint reports a standalone node; Raft and peer status do not
+  exist yet.
+- Query history stores raw SQL text and has no authentication boundary. The
+  server therefore binds loopback by default and is unsafe to expose remotely.
+- Metrics cover query counts, errors, and cumulative duration only.
+
+### Next step
+
+Implement the custom Raft engine and node-to-node transport; then route writes
+through majority commitment instead of applying them locally in the API.

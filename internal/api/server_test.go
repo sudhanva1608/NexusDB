@@ -1,0 +1,164 @@
+package api
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/nexusdb/nexusdb/internal/executor"
+	"github.com/nexusdb/nexusdb/internal/storage"
+)
+
+func testServer(t *testing.T) *httptest.Server {
+	t.Helper()
+	service := New(executor.New(storage.New()), Options{NodeID: "test-node", ListenAddress: "127.0.0.1:0", DataDir: t.TempDir(), AllowedOrigins: []string{"http://localhost:5173"}})
+	server := httptest.NewServer(service.Handler())
+	t.Cleanup(server.Close)
+	return server
+}
+
+func request(t *testing.T, method, url string, body []byte, headers map[string]string) *http.Response {
+	t.Helper()
+	req, err := http.NewRequest(method, url, bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, value := range headers {
+		req.Header.Set(name, value)
+	}
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { resp.Body.Close() })
+	return resp
+}
+
+func postQuery(t *testing.T, base, query string) *http.Response {
+	t.Helper()
+	body, _ := json.Marshal(QueryRequest{Query: query})
+	return request(t, http.MethodPost, base+"/query", body, map[string]string{"Content-Type": "application/json"})
+}
+
+func TestAPIQuerySchemaHistoryAndMetrics(t *testing.T) {
+	server := testServer(t)
+	if resp := request(t, http.MethodGet, server.URL+"/health", nil, nil); resp.StatusCode != http.StatusOK {
+		t.Fatalf("health status = %d", resp.StatusCode)
+	}
+	if resp := postQuery(t, server.URL, "CREATE TABLE t (id INT PRIMARY KEY, value TEXT)"); resp.StatusCode != http.StatusOK {
+		t.Fatalf("create status = %d", resp.StatusCode)
+	}
+	if resp := postQuery(t, server.URL, "INSERT INTO t VALUES (1, 'one')"); resp.StatusCode != http.StatusOK {
+		t.Fatalf("insert status = %d", resp.StatusCode)
+	}
+	resp := request(t, http.MethodGet, server.URL+"/schema/t", nil, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("describe status = %d", resp.StatusCode)
+	}
+	var described executor.Result
+	if err := json.NewDecoder(resp.Body).Decode(&described); err != nil {
+		t.Fatal(err)
+	}
+	if len(described.Rows) != 2 {
+		t.Fatalf("describe returned %d rows", len(described.Rows))
+	}
+	resp = postQuery(t, server.URL, "SELECT * FROM t")
+	var result executor.Result
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		t.Fatal(err)
+	}
+	if len(result.Rows) != 1 {
+		t.Fatalf("query rows = %d", len(result.Rows))
+	}
+	resp = request(t, http.MethodGet, server.URL+"/history", nil, nil)
+	var history struct {
+		Queries []QueryRecord `json:"queries"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&history); err != nil {
+		t.Fatal(err)
+	}
+	if len(history.Queries) != 3 {
+		t.Fatalf("history entries = %d, want 3", len(history.Queries))
+	}
+	resp = request(t, http.MethodGet, server.URL+"/events", nil, nil)
+	var events struct {
+		Events []Event `json:"events"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&events); err != nil {
+		t.Fatal(err)
+	}
+	if len(events.Events) != 3 {
+		t.Fatalf("events = %d, want 3", len(events.Events))
+	}
+	resp = request(t, http.MethodGet, server.URL+"/metrics", nil, nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("metrics status = %d", resp.StatusCode)
+	}
+}
+
+func TestAPIRejectsMalformedQueriesMethodsAndLargeBodies(t *testing.T) {
+	server := testServer(t)
+	if resp := postQuery(t, server.URL, "SELECT * FROM missing"); resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("invalid query status = %d", resp.StatusCode)
+	}
+	if resp := request(t, http.MethodGet, server.URL+"/query", nil, nil); resp.StatusCode != http.StatusMethodNotAllowed {
+		t.Fatalf("method status = %d", resp.StatusCode)
+	}
+	if resp := request(t, http.MethodPost, server.URL+"/query", []byte(`{"query":"SELECT * FROM t","extra":true}`), nil); resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("unknown field status = %d", resp.StatusCode)
+	}
+	large := []byte(`{"query":"` + strings.Repeat("x", maxQueryBytes) + `"}`)
+	if resp := request(t, http.MethodPost, server.URL+"/query", large, nil); resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("large body status = %d", resp.StatusCode)
+	}
+}
+
+func TestAPIConcurrentQueries(t *testing.T) {
+	server := testServer(t)
+	if resp := postQuery(t, server.URL, "CREATE TABLE concurrent (id INT PRIMARY KEY, value TEXT)"); resp.StatusCode != http.StatusOK {
+		t.Fatalf("create status = %d", resp.StatusCode)
+	}
+	const n = 20
+	var wg sync.WaitGroup
+	errs := make(chan error, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			resp := postQuery(t, server.URL, fmt.Sprintf("INSERT INTO concurrent VALUES (%d, 'v')", i))
+			if resp.StatusCode != http.StatusOK {
+				errs <- fmt.Errorf("insert %d returned HTTP %d", i, resp.StatusCode)
+			}
+		}(i)
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Error(err)
+	}
+	resp := postQuery(t, server.URL, "SELECT COUNT(*) FROM concurrent")
+	var result executor.Result
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK || result.Rows[0][0] != float64(n) {
+		t.Fatalf("count response = %#v, status %d", result, resp.StatusCode)
+	}
+}
+
+func TestCORSAllowlist(t *testing.T) {
+	server := testServer(t)
+	allowed := request(t, http.MethodGet, server.URL+"/health", nil, map[string]string{"Origin": "http://localhost:5173"})
+	if allowed.Header.Get("Access-Control-Allow-Origin") != "http://localhost:5173" {
+		t.Fatalf("allowed origin header = %q", allowed.Header.Get("Access-Control-Allow-Origin"))
+	}
+	denied := request(t, http.MethodOptions, server.URL+"/query", nil, map[string]string{"Origin": "https://untrusted.example"})
+	if denied.StatusCode != http.StatusForbidden {
+		t.Fatalf("untrusted preflight status = %d", denied.StatusCode)
+	}
+}
