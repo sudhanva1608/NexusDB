@@ -162,3 +162,19 @@ func TestCORSAllowlist(t *testing.T) {
 		t.Fatalf("untrusted preflight status = %d", denied.StatusCode)
 	}
 }
+
+func TestStatusUsesLiveConsensusProvider(t *testing.T) {
+	service := New(executor.New(storage.New()), Options{NodeID: "n1", Consensus: func() ConsensusStatus {
+		return ConsensusStatus{Role: "leader", Term: 9, VotedFor: "n1", LeaderID: "n1", PeerCount: 2}
+	}})
+	server := httptest.NewServer(service.Handler())
+	defer server.Close()
+	resp := request(t, http.MethodGet, server.URL+"/status", nil, nil)
+	var status Status
+	if err := json.NewDecoder(resp.Body).Decode(&status); err != nil {
+		t.Fatal(err)
+	}
+	if status.RaftRole != "leader" || status.RaftTerm != 9 || status.RaftLeaderID != "n1" || status.RaftPeerCount != 2 {
+		t.Fatalf("status = %#v", status)
+	}
+}

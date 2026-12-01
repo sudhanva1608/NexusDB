@@ -173,3 +173,55 @@ HTTP API and provide a usable command-line client.
 
 Implement the custom Raft engine and node-to-node transport; then route writes
 through majority commitment instead of applying them locally in the API.
+
+## 2026-12-01 — Milestone 5: Raft elections and persistent state
+
+### Objective
+
+Implement custom Raft role transitions, randomized leader election, TCP vote
+and heartbeat RPCs, and durable term/vote state.
+
+### Completed
+
+- Added follower, candidate, and leader roles with randomized election timeouts
+  and periodic heartbeats.
+- Added `RequestVote` and empty `AppendEntries` heartbeat RPCs over independent
+  TCP listeners using Go's standard `net/rpc`.
+- Added majority election, higher-term stepdown, static peer membership checks,
+  and explicit timeout handling for RPC calls.
+- Persisted current term and vote in each node's `raft.state` via synced
+  temporary files and atomic replacement; corrupt state prevents startup.
+- Connected live role, term, vote, leader, and peer count to `GET /status` and
+  exposed CLI flags for Raft address and peers.
+- Added deterministic vote/state tests and network election/failover tests for
+  three independent Raft nodes.
+
+### Validation
+
+- `go fmt ./...` completed successfully.
+- `go test ./...` passed for all packages, including three-node election and
+  leader failover tests.
+- `go test -count=5 ./internal/raft` passed to check election-test stability.
+- `go vet ./...` passed.
+- Built and launched three separate `nexusdb` processes; all reported one
+  shared leader and term. The leader's term remained stable across heartbeats.
+  After stopping it, the remaining nodes elected a replacement in a higher
+  term. All smoke processes were stopped and temporary data was removed.
+- Race instrumentation remains unavailable because the Windows C compiler
+  cannot build `runtime/cgo` in 64-bit mode.
+
+### Limits and decisions
+
+- AppendEntries carries no log entries yet; Raft is used for election and
+  heartbeat state only.
+- Database writes are still applied locally and are not protected by a quorum.
+- Membership is static and must be configured identically on every node.
+- The custom TCP RPC protocol has no authentication or TLS; remote binding is
+  opt-in and unsafe on untrusted networks.
+- Power-loss durability of the state-file rename has not been tested on
+  hardware; process-restart recovery is covered.
+
+### Next step
+
+Add the replicated Raft log, majority commitment, follower catch-up, and route
+database mutations through the elected leader.

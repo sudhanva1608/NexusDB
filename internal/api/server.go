@@ -23,6 +23,15 @@ type Options struct {
 	ListenAddress  string
 	DataDir        string
 	AllowedOrigins []string
+	Consensus      func() ConsensusStatus
+}
+
+type ConsensusStatus struct {
+	Role      string `json:"raft_role"`
+	Term      uint64 `json:"raft_term"`
+	VotedFor  string `json:"raft_voted_for,omitempty"`
+	LeaderID  string `json:"raft_leader_id,omitempty"`
+	PeerCount int    `json:"raft_peer_count"`
 }
 
 type Server struct {
@@ -60,6 +69,11 @@ type Status struct {
 	ListenAddress string `json:"listen_address"`
 	DataDir       string `json:"data_dir"`
 	Consensus     string `json:"consensus"`
+	RaftRole      string `json:"raft_role,omitempty"`
+	RaftTerm      uint64 `json:"raft_term,omitempty"`
+	RaftVotedFor  string `json:"raft_voted_for,omitempty"`
+	RaftLeaderID  string `json:"raft_leader_id,omitempty"`
+	RaftPeerCount int    `json:"raft_peer_count,omitempty"`
 }
 
 func New(engine *executor.Executor, options Options) *Server {
@@ -165,7 +179,17 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 	if !method(w, r, http.MethodGet) {
 		return
 	}
-	writeJSON(w, http.StatusOK, Status{NodeID: s.options.NodeID, State: "running", ListenAddress: s.options.ListenAddress, DataDir: s.options.DataDir, Consensus: "standalone (Raft not enabled)"})
+	status := Status{NodeID: s.options.NodeID, State: "running", ListenAddress: s.options.ListenAddress, DataDir: s.options.DataDir, Consensus: "Raft not configured"}
+	if s.options.Consensus != nil {
+		consensus := s.options.Consensus()
+		status.Consensus = "Raft " + consensus.Role
+		status.RaftRole = consensus.Role
+		status.RaftTerm = consensus.Term
+		status.RaftVotedFor = consensus.VotedFor
+		status.RaftLeaderID = consensus.LeaderID
+		status.RaftPeerCount = consensus.PeerCount
+	}
+	writeJSON(w, http.StatusOK, status)
 }
 
 func (s *Server) queryHistory(w http.ResponseWriter, r *http.Request) {

@@ -2,11 +2,11 @@
 
 ## Current scope
 
-NexusDB is designed as a small, understandable distributed database. The first
-three milestones implement an in-memory key-value state machine, a local
-checksummed write-ahead log, and a limited SQL-like lexer/parser/planner/
-executor. The later distributed and client components shown below are target
-architecture, not claims about current functionality.
+NexusDB is designed as a small, understandable distributed database. Current
+milestones implement an in-memory key-value state machine, a local checksummed
+write-ahead log, a limited SQL-like query pipeline, a local REST/CLI node, and
+custom Raft leader election over TCP. Replicated log commitment and the Studio
+client are still future work.
 
 ```mermaid
 flowchart LR
@@ -28,7 +28,8 @@ flowchart LR
 - `internal/wal` encodes durable mutations and replays them during restart.
 - `internal/lexer`, `internal/parser`, `internal/ast`, `internal/planner`, and
   `internal/executor` implement the current query processing pipeline.
-- `internal/raft` will own elections, log replication, and commit decisions.
+- `internal/raft` owns elections and empty AppendEntries heartbeats; replicated
+  log and commit decisions remain future work.
 - `internal/transport` will carry peer RPCs between independent processes.
 - `internal/api` will expose query and operational endpoints to clients.
 - `frontend` will display data returned by the running API; it will not invent
@@ -66,6 +67,20 @@ remain applied. Individual persistent key mutations are synced through the
 WAL. The SQL-like language is not full SQL and unsupported syntax is rejected.
 The complete current grammar is documented in
 [`query-language.md`](query-language.md).
+
+## Current Raft election engine
+
+Each `raft.Node` listens on its own TCP address and stores `currentTerm` and
+`votedFor` in `raft.state` under that node's data directory. The node uses
+`net/rpc` with Gob-encoded RequestVote and empty AppendEntries heartbeat RPCs.
+Election timeouts are randomized within a configured range. A candidate
+persists its new term and self-vote before requesting votes, and a voter
+persists its grant before replying. A majority of the configured membership is
+required to become leader. Higher-term messages cause a node to step down.
+
+This milestone does not replicate log entries or route database writes through
+the leader. A displayed Raft leader is therefore an election result only; it
+does not yet imply write consistency or availability guarantees.
 
 ## Planned request path
 

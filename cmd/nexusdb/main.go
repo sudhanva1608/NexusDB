@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"log/slog"
 	"net"
 	"net/http"
@@ -15,34 +16,64 @@ import (
 
 	"github.com/nexusdb/nexusdb/internal/api"
 	"github.com/nexusdb/nexusdb/internal/executor"
+	"github.com/nexusdb/nexusdb/internal/raft"
 	"github.com/nexusdb/nexusdb/internal/storage"
 )
 
 func main() {
-	var nodeID, listen, dataDir, corsOrigins string
+	var nodeID, listen, raftListen, peersRaw, dataDir, corsOrigins string
 	var allowRemote bool
 	flag.StringVar(&nodeID, "id", "node1", "node identifier")
 	flag.StringVar(&listen, "listen", "127.0.0.1:8080", "HTTP listen address")
+	flag.StringVar(&raftListen, "raft-listen", "127.0.0.1:9081", "Raft RPC listen address")
+	flag.StringVar(&peersRaw, "peers", "", "comma-separated peer entries id=host:port")
 	flag.StringVar(&dataDir, "data-dir", "./data/node1", "persistent data directory")
 	flag.StringVar(&corsOrigins, "cors-origins", "", "comma-separated allowed browser origins")
 	flag.BoolVar(&allowRemote, "allow-remote", false, "allow a non-loopback listen address (no authentication is configured)")
 	flag.Parse()
-	if !allowRemote && !loopbackAddress(listen) {
-		slog.Error("refusing non-loopback listen address without --allow-remote", "listen", listen)
+	peers, err := parsePeers(peersRaw)
+	if err != nil {
+		slog.Error("invalid peer list", "error", err)
 		os.Exit(2)
+	}
+	if !allowRemote && (!loopbackAddress(listen) || !loopbackAddress(raftListen)) {
+		slog.Error("refusing non-loopback listen address without --allow-remote", "http_listen", listen, "raft_listen", raftListen)
+		os.Exit(2)
+	}
+	if !allowRemote {
+		for id, address := range peers {
+			if !loopbackAddress(address) {
+				slog.Error("refusing non-loopback peer without --allow-remote", "peer", id, "address", address)
+				os.Exit(2)
+			}
+		}
 	}
 	store, err := storage.OpenPersistent(dataDir)
 	if err != nil {
 		slog.Error("open database", "error", err)
 		os.Exit(1)
 	}
+	raftNode, err := raft.New(raft.Config{ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers})
+	if err != nil {
+		_ = store.Close()
+		slog.Error("configure Raft", "error", err)
+		os.Exit(1)
+	}
+	if err := raftNode.Start(); err != nil {
+		_ = store.Close()
+		slog.Error("start Raft", "error", err)
+		os.Exit(1)
+	}
 	engine := executor.New(store)
 	origins := splitOrigins(corsOrigins)
-	service := api.New(engine, api.Options{NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins})
+	service := api.New(engine, api.Options{NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
+		status := raftNode.Status()
+		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount}
+	}})
 	server := service.HTTPServer()
 	serverErr := make(chan error, 1)
 	go func() {
-		slog.Info("NexusDB node listening", "node_id", nodeID, "address", listen, "data_dir", dataDir)
+		slog.Info("NexusDB node listening", "node_id", nodeID, "address", listen, "raft_address", raftNode.Address(), "peer_count", len(peers), "data_dir", dataDir)
 		serverErr <- server.ListenAndServe()
 	}()
 	stop := make(chan os.Signal, 1)
@@ -54,6 +85,9 @@ func main() {
 		if !errors.Is(err, http.ErrServerClosed) {
 			slog.Error("HTTP server stopped", "error", err)
 		}
+	}
+	if err := raftNode.Stop(); err != nil {
+		slog.Error("stop Raft", "error", err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -88,4 +122,26 @@ func splitOrigins(raw string) []string {
 		}
 	}
 	return origins
+}
+
+func parsePeers(raw string) (map[string]string, error) {
+	peers := make(map[string]string)
+	if strings.TrimSpace(raw) == "" {
+		return peers, nil
+	}
+	for _, item := range strings.Split(raw, ",") {
+		id, address, ok := strings.Cut(strings.TrimSpace(item), "=")
+		if !ok || strings.TrimSpace(id) == "" || strings.TrimSpace(address) == "" {
+			return nil, fmt.Errorf("expected id=host:port entry, got %q", item)
+		}
+		id, address = strings.TrimSpace(id), strings.TrimSpace(address)
+		if _, duplicate := peers[id]; duplicate {
+			return nil, fmt.Errorf("duplicate peer ID %q", id)
+		}
+		if _, _, err := net.SplitHostPort(address); err != nil {
+			return nil, fmt.Errorf("peer %q has invalid address: %w", id, err)
+		}
+		peers[id] = address
+	}
+	return peers, nil
 }

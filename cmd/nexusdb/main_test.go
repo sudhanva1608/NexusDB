@@ -21,3 +21,18 @@ func TestSplitOrigins(t *testing.T) {
 		t.Fatalf("splitOrigins = %#v", got)
 	}
 }
+
+func TestParsePeers(t *testing.T) {
+	peers, err := parsePeers("n2=127.0.0.1:9082, n3=[::1]:9083")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(peers) != 2 || peers["n2"] != "127.0.0.1:9082" || peers["n3"] != "[::1]:9083" {
+		t.Fatalf("peers = %#v", peers)
+	}
+	for _, raw := range []string{"n2", "n2=127.0.0.1:1,n2=127.0.0.1:2", "n2=bad-address"} {
+		if _, err := parsePeers(raw); err == nil {
+			t.Errorf("parsePeers(%q) succeeded", raw)
+		}
+	}
+}
