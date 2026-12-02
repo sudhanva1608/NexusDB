@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 
 test('run SQL with the bundled editor and inspect current cluster membership', async ({ page, request, baseURL }) => {
   const clusterResponse = await request.get('/api/cluster')
@@ -28,7 +29,31 @@ test('run SQL with the bundled editor and inspect current cluster membership', a
   await page.getByRole('button', { name: 'Cluster topology', exact: true }).click()
   await expect(page.getByRole('heading', { name: `${cluster.members.length} of ${cluster.members.length} nodes reachable` })).toBeVisible()
   const member = cluster.members[cluster.members.length - 1]
-  await page.locator('.topology-nodes button').filter({ hasText: member.id }).click()
+  await page.locator('.topology-nodes').getByText(member.id, { exact: true }).click()
   await expect(page.locator('.topology-detail h2')).toHaveText(member.id)
   expect(errors).toEqual([])
+})
+
+test('create, reopen and delete a native key', async ({ page, request }) => {
+  const key = 'studio-e2e/' + randomUUID()
+  try {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Data explorer' }).click()
+    await page.getByRole('button', { name: 'Native keys' }).click()
+    await page.getByLabel('Key prefix').fill(key)
+    await page.getByLabel('Key', {exact:true}).fill(key)
+    await page.getByLabel('Value', {exact:true}).fill('durable value')
+    await page.getByRole('button', {name:'Set value'}).click()
+    await expect(page.getByText('Value committed.')).toBeVisible()
+    await page.getByLabel('Value', {exact:true}).fill('')
+    await page.getByRole('button', {name:key,exact:true}).click()
+    await expect(page.getByLabel('Value', {exact:true})).toHaveValue('durable value')
+    page.once('dialog', dialog => dialog.accept())
+    await page.getByRole('button', {name:'Delete key'}).click()
+    await expect(page.getByText('Deletion committed.')).toBeVisible()
+    const check = await request.post('/api/kv', { data: {operation:'EXISTS',key} })
+    expect((await check.json()).rows).toEqual([[false]])
+  } finally {
+    await request.post('/api/kv', {data:{operation:'DELETE',key}})
+  }
 })

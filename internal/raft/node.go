@@ -262,6 +262,22 @@ func (n *Node) Address() string {
 // lost majority can leave the command's outcome uncertain; a later leader may
 // commit the entry.
 func (n *Node) Propose(command Command) error {
+	return n.ProposeInTerm(0, command)
+}
+
+// LeaderTerm returns zero when this process cannot serve leader operations.
+func (n *Node) LeaderTerm() uint64 {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.stopped || n.diskFault != nil || n.role != Leader {
+		return 0
+	}
+	return n.state.CurrentTerm
+}
+
+// ProposeInTerm rejects a mutation validated in an earlier leadership term.
+// A zero expected term is used for proposals independent of a prior read.
+func (n *Node) ProposeInTerm(expected uint64, command Command) error {
 	if !validCommand(command) {
 		return errors.New("raft: invalid state-machine command")
 	}
@@ -272,7 +288,7 @@ func (n *Node) Propose(command Command) error {
 	defer n.proposalMu.Unlock()
 
 	n.mu.Lock()
-	if n.role != Leader {
+	if n.role != Leader || n.diskFault != nil || (expected != 0 && expected != n.state.CurrentTerm) {
 		n.mu.Unlock()
 		return ErrNotLeader
 	}

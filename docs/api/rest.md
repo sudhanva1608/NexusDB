@@ -10,6 +10,9 @@ limited to 1 MiB. Each query request contains exactly one SQL-like statement.
 | --- | --- |
 | `GET /health` | Process health (`{"status":"ok"}`) |
 | `POST /query` | Execute one SQL-like statement |
+| `POST /kv` | Execute a native key-value command |
+| `GET /cluster` | Sample reachability, role, term and log indexes from configured members |
+| `GET /cluster/stream` | Stream current membership samples as server-sent events |
 | `GET /schema` | List tables from persisted schema metadata |
 | `GET /schema/{table}` | Describe a table's persisted columns |
 | `GET /status` | Node identifier, state, address, data directory, local Raft role, term, vote, leader, peer count, commit index, applied index, and last log index |
@@ -37,6 +40,31 @@ use HTTP 400; writes rejected on a non-leader use HTTP 409; writes that cannot
 reach a quorum use HTTP 503; unsupported methods use HTTP 405. The API records
 query text in bounded local history, so queries may include sensitive literal
 values; this prototype has no authentication or role system.
+
+## Native key-value requests
+
+Send one JSON object per request through the gateway at `/api/kv` or directly
+to a node at `/kv`. For example, each line below is a separate request body.
+
+```jsonl
+{"operation":"SET","key":"demo/greeting","value":"hello NexusDB"}
+{"operation":"GET","key":"demo/greeting"}
+{"operation":"EXISTS","key":"demo/greeting"}
+{"operation":"KEYS","key":"demo/","limit":20}
+{"operation":"DELETE","key":"demo/greeting"}
+```
+
+`SET` replaces the value and accepts an empty string. Keys can contain up to
+1024 UTF-8 bytes, and the value can contain up to 256 KiB. SQL metadata and
+native keys occupy separate prefixes in the durable state machine.
+`GET` returns columns `key` and `value`, with zero rows for an absent key.
+`DELETE` reports zero or one affected row. `EXISTS` returns one Boolean.
+
+For `KEYS`, pass the prefix in `key`, or pass an empty string to browse all
+native keys. Results are lexically ordered, with a default limit of 100 and
+a maximum of 1000. Use the last returned key as the exclusive `after` cursor
+on the next request. Each page observes the state at its own read barrier.
+Scanning currently sorts the matching keys in memory before slicing a page.
 
 ## Local startup
 

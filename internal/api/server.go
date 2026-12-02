@@ -99,6 +99,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", s.health)
 	mux.HandleFunc("/query", s.query)
+	mux.HandleFunc("/kv", s.native)
 	mux.HandleFunc("/schema", s.schema)
 	mux.HandleFunc("/schema/", s.schema)
 	mux.HandleFunc("/status", s.status)
@@ -144,16 +145,8 @@ func (s *Server) query(w http.ResponseWriter, r *http.Request) {
 	if !method(w, r, http.MethodPost) {
 		return
 	}
-	r.Body = http.MaxBytesReader(w, r.Body, maxQueryBytes)
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
 	var request QueryRequest
-	if err := decoder.Decode(&request); err != nil {
-		writeError(w, http.StatusBadRequest, fmt.Sprintf("invalid query request: %v", err))
-		return
-	}
-	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
-		writeError(w, http.StatusBadRequest, "request body must contain one JSON object")
+	if !decodeBody(w, r, &request) {
 		return
 	}
 	request.Query = strings.TrimSpace(request.Query)
@@ -163,10 +156,42 @@ func (s *Server) query(w http.ResponseWriter, r *http.Request) {
 	}
 	started := time.Now()
 	result, err := s.engine.Execute(request.Query)
+	s.recordResponse(w, request.Query, started, result, err)
+}
+
+func decodeBody(w http.ResponseWriter, r *http.Request, target any) bool {
+	r.Body = http.MaxBytesReader(w, r.Body, maxQueryBytes)
+	decoder := json.NewDecoder(r.Body)
+	decoder.DisallowUnknownFields()
+	if err := decoder.Decode(target); err != nil {
+		writeError(w, http.StatusBadRequest, fmt.Sprintf("invalid query request: %v", err))
+		return false
+	}
+	if err := decoder.Decode(new(any)); !errors.Is(err, io.EOF) {
+		writeError(w, http.StatusBadRequest, "request body must contain one JSON object")
+		return false
+	}
+	return true
+}
+
+func (s *Server) native(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodPost) {
+		return
+	}
+	var request executor.NativeRequest
+	if !decodeBody(w, r, &request) {
+		return
+	}
+	started := time.Now()
+	result, err := s.engine.ExecuteNative(request)
+	s.recordResponse(w, "KV "+strings.ToUpper(request.Operation)+" "+request.Key, started, result, err)
+}
+
+func (s *Server) recordResponse(w http.ResponseWriter, label string, started time.Time, result executor.Result, err error) {
 	duration := time.Since(started)
 	s.queries.Add(1)
 	s.durationNanos.Add(uint64(duration))
-	record := QueryRecord{At: time.Now().UTC(), Query: request.Query, Duration: duration, RowsAffected: result.RowsAffected}
+	record := QueryRecord{At: time.Now().UTC(), Query: label, Duration: duration, RowsAffected: result.RowsAffected}
 	if err != nil {
 		s.errors.Add(1)
 		record.Error = err.Error()
@@ -280,6 +305,14 @@ func (s *Server) cors(next http.Handler) http.Handler {
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
+		scheme := "http://"
+		if r.TLS != nil {
+			scheme = "https://"
+		}
+		if _, ok := allowed[origin]; origin != "" && r.Method == http.MethodPost && !ok && origin != scheme+r.Host {
+			writeError(w, http.StatusForbidden, "origin not allowed")
+			return
+		}
 		if _, ok := allowed[origin]; ok && origin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Add("Vary", "Origin")

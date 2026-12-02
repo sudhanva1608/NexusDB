@@ -407,3 +407,22 @@ Studio still needs native key/value browsing, editable table records, richer
 editor controls, Raft history, performance measurements and both laboratories.
 Subsequent milestones cover failure experiments, benchmarks, release testing
 and demo materials.
+
+## 2026-12-02 — Milestone 9, native key-value explorer
+
+Studio now browses native keys by prefix and cursor, loads individual values,
+commits replacements, and asks for confirmation before deletion. The CLI and
+`POST /kv` support SET, GET, EXISTS, DELETE and KEYS. Native text values share
+the replicated WAL and snapshots with SQL in their own namespace. History
+records the operation and key. SQL and native commands now bind the read
+barrier, subsequent proposals and successful results to one leadership term.
+
+- `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed on Windows. Coverage includes native reads and writes with no quorum, expired-term proposals, concurrent requests, SQL namespace isolation, reopening the WAL and foreign-origin browser writes.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` passed, including `go test -race ./...` on Linux.
+- `npm run test:e2e` passed both browser tests on the three-node origin and on the five-node origin with `STUDIO_URL=http://127.0.0.1:5175`. The tests exposed a textarea label that changed after typing and a topology test selector that matched several nodes when n5 was leader. Both were corrected.
+- Piped all five native CLI commands into `docker compose exec -T n1 /bin/nexus-cli -url http://studio:5174/api`. GET returned the written text, the prefix scan returned its key, and EXISTS changed from true to false after deletion.
+
+Each cursor page requires a fresh majority barrier and sorts all matching keys
+in memory. Studio's relational table preview still needs record editing and
+pagination. The fault lab, benchmarks, expanded telemetry and release materials
+remain outstanding.

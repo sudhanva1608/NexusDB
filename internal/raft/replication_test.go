@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"net/rpc"
 	"os"
 	"path/filepath"
 	"sync"
@@ -247,6 +248,16 @@ func TestMissingQuorumDoesNotApplyUntilCatchupRestoresMajority(t *testing.T) {
 	if err := leader.ReadBarrier(); !errors.Is(err, raft.ErrNoQuorum) {
 		t.Fatalf("ReadBarrier without majority = %v; want ErrNoQuorum", err)
 	}
+	engine := executor.New(mustReplicatedStore(t, nodes[leader.Status().ID].store, leader))
+	value := "requires a majority"
+	for _, req := range []executor.NativeRequest{
+		{Operation: "SET", Key: "minority", Value: &value},
+		{Operation: "GET", Key: "minority"},
+	} {
+		if _, err := engine.ExecuteNative(req); !errors.Is(err, raft.ErrNoQuorum) {
+			t.Fatalf("native %s without quorum: %v", req.Operation, err)
+		}
+	}
 
 	for id, item := range nodes {
 		if item.node == leader {
@@ -274,10 +285,7 @@ func TestMissingQuorumDoesNotApplyUntilCatchupRestoresMajority(t *testing.T) {
 	}
 }
 
-func mustReplicatedStore(t *testing.T, store *storage.PersistentStore, proposer interface {
-	Propose(raft.Command) error
-	ReadBarrier() error
-}) *storage.ReplicatedStore {
+func mustReplicatedStore(t *testing.T, store *storage.PersistentStore, proposer *raft.Node) *storage.ReplicatedStore {
 	t.Helper()
 	replicated, err := storage.NewReplicated(store, proposer)
 	if err != nil {
@@ -365,6 +373,51 @@ func TestOfflineFollowerInstallsSnapshotAndSuffix(t *testing.T) {
 	v, ok, err := late.store.Get("value")
 	if err != nil || !ok || len(v) != 1 || v[0] != 10 || late.node.Status().LastApplied != 11 {
 		t.Fatalf("restart: %v, %v, %v", v, ok, err)
+	}
+}
+
+func TestStatementRejectsFormerTermAfterReelection(t *testing.T) {
+	addresses := freeRaftAddresses(t, "a", "b")
+	nodes := map[string]testNode{}
+	for id, address := range addresses {
+		item := makeTestNode(t, id, address, t.TempDir(), peersFor(id, addresses))
+		nodes[id] = item
+		defer item.store.Close()
+		if err := item.node.Start(); err != nil {
+			t.Fatal(err)
+		}
+		defer item.node.Stop()
+	}
+	leader := waitForLeader(t, nodes, 4*time.Second)
+	item := nodes[leader.Status().ID]
+	store := mustReplicatedStore(t, item.store, item.node)
+	view, finish, err := store.BeginStatement()
+	if err != nil {
+		t.Fatal(err)
+	}
+	term := item.node.LeaderTerm()
+	client, err := rpc.Dial("tcp", item.node.Address())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer client.Close()
+	var reply raft.AppendEntriesResponse
+	if err := client.Call("Raft.AppendEntries", raft.AppendEntriesRequest{Term: term + 1, LeaderID: anyFollower(nodes, leader).Status().ID}, &reply); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, 4*time.Second, func() bool { return nodes["a"].node.LeaderTerm() > term || nodes["b"].node.LeaderTerm() > term })
+	newLeader := waitForLeader(t, nodes, 4*time.Second)
+	if err := newLeader.ProposeInTerm(term, raft.Command{Operation: "noop"}); !errors.Is(err, raft.ErrNotLeader) {
+		t.Fatalf("accepted expired term: %v", err)
+	}
+	if err := finish(); !errors.Is(err, raft.ErrNotLeader) {
+		t.Fatalf("stale read finish: %v", err)
+	}
+	if err := view.Set("stale", []byte("wrong")); !errors.Is(err, raft.ErrNotLeader) {
+		t.Fatalf("stale write: %v", err)
+	}
+	if _, found, err := store.Get("stale"); err != nil || found {
+		t.Fatalf("stale write applied: %v, %v", found, err)
 	}
 }
 

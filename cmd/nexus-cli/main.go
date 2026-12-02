@@ -105,11 +105,32 @@ func interactive(c *client, input io.Reader, output io.Writer) error {
 }
 
 func command(c *client, line string, history []string, output io.Writer) (bool, error) {
+	verb, args, _ := strings.Cut(strings.TrimSpace(line), " ")
+	op := strings.ToUpper(strings.TrimPrefix(verb, "\\"))
+	switch op {
+	case "SET", "GET", "EXISTS", "DELETE", "KEYS":
+		key, value, hasValue := strings.Cut(strings.TrimSpace(args), " ")
+		payload := map[string]any{"operation": op, "key": key}
+		if op == "SET" {
+			if !hasValue {
+				return false, fmt.Errorf("usage: \\set KEY VALUE")
+			}
+			payload["value"] = value
+		} else if hasValue {
+			return false, fmt.Errorf("unexpected argument after key")
+		}
+		result, err := c.post("/kv", payload)
+		if err != nil {
+			return false, err
+		}
+		printResult(output, result)
+		return false, nil
+	}
 	switch strings.ToLower(strings.TrimSpace(line)) {
 	case "\\q", "\\quit", "\\exit":
 		return true, nil
 	case "\\h", "\\help":
-		fmt.Fprintln(output, "Enter one SQL-like statement, ending with a semicolon. Commands: \\help \\tables \\status \\history \\quit")
+		fmt.Fprintln(output, "End SQL statements with a semicolon. Commands: \\help \\tables \\status \\history \\quit\nNative commands: \\set KEY VALUE, \\get KEY, \\exists KEY, \\delete KEY, \\keys [PREFIX]")
 	case "\\tables":
 		result, err := c.query("SHOW TABLES")
 		if err != nil {
@@ -138,11 +159,15 @@ func command(c *client, line string, history []string, output io.Writer) (bool, 
 }
 
 func (c *client) query(sql string) (response, error) {
-	body, err := json.Marshal(map[string]string{"query": sql})
+	return c.post("/query", map[string]string{"query": sql})
+}
+
+func (c *client) post(path string, payload any) (response, error) {
+	body, err := json.Marshal(payload)
 	if err != nil {
 		return response{}, err
 	}
-	req, err := http.NewRequest(http.MethodPost, c.baseURL+"/query", bytes.NewReader(body))
+	req, err := http.NewRequest(http.MethodPost, c.baseURL+path, bytes.NewReader(body))
 	if err != nil {
 		return response{}, err
 	}

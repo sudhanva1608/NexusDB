@@ -11,16 +11,11 @@ import (
 // must target the underlying PersistentStore directly, never this wrapper.
 type ReplicatedStore struct {
 	local    *PersistentStore
-	proposer interface {
-		Propose(raft.Command) error
-		ReadBarrier() error
-	}
+	proposer *raft.Node
+	term     uint64
 }
 
-func NewReplicated(local *PersistentStore, proposer interface {
-	Propose(raft.Command) error
-	ReadBarrier() error
-}) (*ReplicatedStore, error) {
+func NewReplicated(local *PersistentStore, proposer *raft.Node) (*ReplicatedStore, error) {
 	if local == nil || proposer == nil {
 		return nil, errors.New("storage: replicated store requires local storage and a Raft proposer")
 	}
@@ -29,11 +24,32 @@ func NewReplicated(local *PersistentStore, proposer interface {
 
 func (s *ReplicatedStore) ReadBarrier() error { return s.proposer.ReadBarrier() }
 
+// BeginStatement binds validation, mutation proposals and final read results
+// to the same leadership epoch. A follower may apply a new leader's entries
+// while a local scan is running, so the executor checks finish before return.
+func (s *ReplicatedStore) BeginStatement() (KeyValue, func() error, error) {
+	term := s.proposer.LeaderTerm()
+	if term == 0 {
+		return nil, nil, raft.ErrNotLeader
+	}
+	if err := s.proposer.ProposeInTerm(term, raft.Command{Operation: "noop"}); err != nil {
+		return nil, nil, err
+	}
+	view := *s
+	view.term = term
+	return &view, func() error {
+		if s.proposer.LeaderTerm() != term {
+			return raft.ErrNotLeader
+		}
+		return nil
+	}, nil
+}
+
 func (s *ReplicatedStore) Set(key string, value []byte) error {
 	if key == "" {
 		return ErrEmptyKey
 	}
-	return s.proposer.Propose(raft.Command{Operation: "set", Key: key, Value: clone(value)})
+	return s.proposer.ProposeInTerm(s.term, raft.Command{Operation: "set", Key: key, Value: clone(value)})
 }
 
 func (s *ReplicatedStore) Get(key string) ([]byte, bool, error) { return s.local.Get(key) }
@@ -46,7 +62,7 @@ func (s *ReplicatedStore) Delete(key string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if err := s.proposer.Propose(raft.Command{Operation: "delete", Key: key}); err != nil {
+	if err := s.proposer.ProposeInTerm(s.term, raft.Command{Operation: "delete", Key: key}); err != nil {
 		return false, err
 	}
 	return exists, nil

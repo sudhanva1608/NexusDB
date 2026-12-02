@@ -110,6 +110,23 @@ func TestAPIQuerySchemaHistoryAndMetrics(t *testing.T) {
 	}
 }
 
+func TestNativeRejectsForeignBrowserMutation(t *testing.T) {
+	server := testServer(t)
+	body := []byte(`{"operation":"SET","key":"csrf","value":"x"}`)
+	response := request(t, "POST", server.URL+"/kv", body, map[string]string{"Origin": "http://untrusted.invalid", "Content-Type": "text/plain"})
+	if response.StatusCode != http.StatusForbidden {
+		t.Fatal(response.Status)
+	}
+	resp := request(t, "POST", server.URL+"/kv", []byte(`{"operation":"EXISTS","key":"csrf"}`), nil)
+	var result executor.Result
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		t.Fatal(err)
+	}
+	if result.Rows[0][0] != false {
+		t.Fatalf("foreign mutation applied: %v", result)
+	}
+}
+
 func TestAPIRejectsMalformedQueriesMethodsAndLargeBodies(t *testing.T) {
 	server := testServer(t)
 	if resp := postQuery(t, server.URL, "SELECT * FROM missing"); resp.StatusCode != http.StatusBadRequest {

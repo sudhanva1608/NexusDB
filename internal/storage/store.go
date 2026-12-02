@@ -21,6 +21,14 @@ type Store struct {
 	values map[string][]byte
 }
 
+// KeyValue is the state-machine interface shared by SQL and native commands.
+type KeyValue interface {
+	Set(string, []byte) error
+	Get(string) ([]byte, bool, error)
+	Delete(string) (bool, error)
+	Keys(string) []string
+}
+
 // New creates an empty Store.
 func New() *Store {
 	return &Store{values: make(map[string][]byte)}

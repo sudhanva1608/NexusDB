@@ -42,6 +42,22 @@ Open [Studio](http://127.0.0.1:5174). Its gateway exposes the REST API at
 ports 8081–8083. Only the leader accepts SQL. Studio chooses a node before
 forwarding each request and sends the request body once.
 
+In **Data explorer → Native keys**, set a text value, find a key by prefix,
+or inspect and delete a record. The interactive CLI shares the same namespace.
+
+```sh
+docker compose exec n1 /bin/nexus-cli -url http://studio:5174/api
+```
+
+```text
+\set demo/greeting hello NexusDB
+\get demo/greeting
+\exists demo/greeting
+\keys demo/
+\delete demo/greeting
+\quit
+```
+
 For five nodes, run `docker compose -f deployments/compose.five.yml up -d --build`
 and open [five-node Studio](http://127.0.0.1:5175). Its direct ports are
 8181–8185. The deployments have independent networks and named volumes.

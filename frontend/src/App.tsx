@@ -1,4 +1,5 @@
 import Topology from './Topology'
+import NativeKeys from './NativeKeys'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Editor, { loader, type OnMount } from '@monaco-editor/react'
@@ -60,6 +61,7 @@ function formatTime(value: string): string {
 
 function App() {
   const [page, setPage] = useState<Page>('overview')
+  const [explorerMode, setExplorerMode] = useState<'tables' | 'keys'>('tables')
   const [apiURL, setApiURL] = useState(() => localStorage.getItem('nexusdb.api') || defaultAPI)
   const [refreshSeconds, setRefreshSeconds] = useState(() => Number(localStorage.getItem('nexusdb.refresh') || 5))
   const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('nexusdb.theme') as Theme) || 'dark')
@@ -293,7 +295,9 @@ function App() {
         <section className="content-area">
           {page === 'overview' && <Overview status={status} connected={connected} tables={tables} metrics={metrics} averageQueryMs={averageQueryMs} events={events} history={history} lastUpdated={lastUpdated} onNavigate={setPage} onRunQuery={(query) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: query } : tab)); setPage('query') }} />}
           {page === 'query' && <QueryWorkspace apiURL={apiURL} tabs={tabs} activeTab={activeTab} activeQuery={activeQuery} result={queryResult} running={queryRunning} error={queryError} duration={queryDuration} resultMode={resultMode} setResultMode={setResultMode} onSelectTab={setActiveTab} onSetTabValue={setTabValue} onAddTab={addTab} onCloseTab={closeTab} onEditorMount={handleEditorMount} onRun={() => void executeQuery(false)} onRunSelected={() => void executeQuery(true)} onExport={exportCSV} tables={tables} onRefreshTables={() => void refresh(true)} onSelectTable={(table) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT *\nFROM ${table}\nLIMIT 100;` } : tab)) }} />}
-          {page === 'data' && <DataExplorer tables={tables} selectedTable={selectedTable} result={tableResult} loading={tableLoading} search={tableSearch} setSearch={setTableSearch} visibleRows={visibleDataRows} onSelect={openTable} onRefresh={() => selectedTable && void openTable(selectedTable)} onNewQuery={() => { setPage('query'); if (selectedTable) setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT * FROM ${selectedTable} LIMIT 100;` } : tab)) }} />}
+          {page === 'data' && <div className="explorer-switch" aria-label="Explorer view"><button aria-pressed={explorerMode === 'tables'} onClick={() => setExplorerMode('tables')}>Tables</button><button aria-pressed={explorerMode === 'keys'} onClick={() => setExplorerMode('keys')}>Native keys</button></div>}
+          {page === 'data' && explorerMode === 'keys' && <NativeKeys key={apiURL} api={apiURL}/>}
+          {page === 'data' && explorerMode === 'tables' && <DataExplorer tables={tables} selectedTable={selectedTable} result={tableResult} loading={tableLoading} search={tableSearch} setSearch={setTableSearch} visibleRows={visibleDataRows} onSelect={openTable} onRefresh={() => selectedTable && void openTable(selectedTable)} onNewQuery={() => { setPage('query'); if (selectedTable) setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT * FROM ${selectedTable} LIMIT 100;` } : tab)) }} />}
           {page === 'topology' && <Topology api={apiURL} />}
           {page === 'consensus' && <ConsensusPage status={status} connected={connected} lastUpdated={lastUpdated} />}
           {page === 'metrics' && <MetricsPage metrics={metrics} averageQueryMs={averageQueryMs} history={history} connected={connected} />}
@@ -370,7 +374,9 @@ function EventRow({ event }: { event: EventRecord }) {
 }
 
 function HistoryRow({ item, onClick }: { item: QueryRecord; onClick: () => void }) {
-  return <button className="history-row" onClick={onClick}><span className="history-type">{queryKind(item.query)}</span><code>{item.query.replace(/\s+/g, ' ').slice(0, 85)}</code><span className="history-duration">{formatDuration(item.duration_ns)}</span><time>{formatTime(item.at)}</time></button>
+  const cells = <><span className="history-type">{queryKind(item.query)}</span><code>{item.query.replace(/\s+/g, ' ').slice(0, 85)}</code><span className="history-duration">{formatDuration(item.duration_ns)}</span><time>{formatTime(item.at)}</time></>
+  if (item.query.startsWith('KV ')) return <div className="history-row">{cells}</div>
+  return <button className="history-row" onClick={onClick}>{cells}</button>
 }
 
 function queryKind(query: string) { return query.trim().split(/\s+/)[0]?.toUpperCase() || 'QUERY' }

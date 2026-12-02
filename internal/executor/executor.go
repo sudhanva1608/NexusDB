@@ -16,17 +16,13 @@ import (
 	"github.com/nexusdb/nexusdb/internal/ast"
 	"github.com/nexusdb/nexusdb/internal/parser"
 	"github.com/nexusdb/nexusdb/internal/planner"
+	"github.com/nexusdb/nexusdb/internal/storage"
 )
 
 const schemaPrefix = "__nexus/schema/"
 const rowPrefix = "__nexus/row/"
 
-type Store interface {
-	Set(string, []byte) error
-	Get(string) ([]byte, bool, error)
-	Delete(string) (bool, error)
-	Keys(string) []string
-}
+type Store = storage.KeyValue
 
 type Result struct {
 	Columns      []string `json:"columns"`
@@ -56,11 +52,26 @@ func (e *Executor) Execute(sql string) (Result, error) {
 }
 
 func (e *Executor) ExecuteStatement(statement ast.Statement) (Result, error) {
+	return e.withStatement(func(view *Executor) (Result, error) {
+		return view.execute(statement)
+	})
+}
+
+func (e *Executor) withStatement(run func(*Executor) (Result, error)) (Result, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	plan, err := planner.Build(statement)
-	if err != nil {
-		return Result{}, err
+	if scoped, ok := e.store.(interface {
+		BeginStatement() (Store, func() error, error)
+	}); ok {
+		store, finish, err := scoped.BeginStatement()
+		if err != nil {
+			return Result{}, err
+		}
+		result, err := run(New(store))
+		if termErr := finish(); termErr != nil && err == nil {
+			return Result{}, termErr
+		}
+		return result, err
 	}
 	// The executor also reads local state while validating or applying writes
 	// (for example, duplicate-key checks and UPDATE scans). Establish the same
@@ -69,6 +80,14 @@ func (e *Executor) ExecuteStatement(statement ast.Statement) (Result, error) {
 		if err := barrier.ReadBarrier(); err != nil {
 			return Result{}, err
 		}
+	}
+	return run(e)
+}
+
+func (e *Executor) execute(statement ast.Statement) (Result, error) {
+	plan, err := planner.Build(statement)
+	if err != nil {
+		return Result{}, err
 	}
 	switch plan.Operation {
 	case planner.CreateTable:
