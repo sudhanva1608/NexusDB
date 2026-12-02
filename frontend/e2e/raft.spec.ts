@@ -1,0 +1,23 @@
+import { expect, test } from '@playwright/test'
+
+test('inspect a follower, its protocol events and its retained log', async ({page,request}) => {
+  const cluster = await (await request.get('/api/cluster')).json()
+  const follower = cluster.members.find((member: { status?: {role:string} }) => member.status?.role==='follower')
+  expect(follower).toBeTruthy()
+  expect((await request.get('/api/raft?node=unknown')).status()).toBe(400)
+  await page.goto('/')
+  await page.getByRole('button',{name:'Raft consensus',exact:true}).click()
+  await page.getByLabel('Node',{exact:true}).selectOption(follower.id)
+  await expect(page.getByText(new RegExp(follower.id + ' · sampled at'))).toBeVisible()
+  const query = await request.post('/api/query',{data:{query:'SHOW TABLES'}})
+  const result = await query.json()
+  expect(result.consensus.applied_index).toBeGreaterThan(0)
+  await expect(page.getByLabel('Event type').locator('option[value="heartbeat"], option').filter({hasText:/^heartbeat$/}).first()).toBeAttached({ timeout:15000 })
+  await page.getByLabel('Event type').selectOption({label:'heartbeat'})
+  await expect(page.getByRole('cell',{name:'heartbeat',exact:true}).first()).toBeVisible()
+  await page.getByLabel('Time range').selectOption('1')
+  await page.getByRole('button',{name:'Replicated log',exact:true}).click()
+  await expect(page.getByRole('cell',{name:'noop',exact:true}).first()).toBeVisible({ timeout:15000 })
+  await page.getByRole('button',{name:'Election history',exact:true}).click()
+  await expect(page.getByText('Latest 32 election and follower transitions since process startup.')).toBeVisible()
+})

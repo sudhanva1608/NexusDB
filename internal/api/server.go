@@ -20,6 +20,7 @@ const maxQueryBytes = 1 << 20
 const historyLimit = 500
 
 type Options struct {
+	Diagnostics    func(string) (raft.Diagnostics, error)
 	Cluster        func() raft.ClusterView
 	NodeID         string
 	ListenAddress  string
@@ -105,6 +106,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/schema/", s.schema)
 	mux.HandleFunc("/status", s.status)
 	mux.HandleFunc("/cluster", s.cluster)
+	mux.HandleFunc("/raft", s.raftDiagnostics)
 	mux.HandleFunc("/cluster/stream", s.clusterStream)
 	mux.HandleFunc("/history", s.queryHistory)
 	mux.HandleFunc("/events", s.eventLog)
@@ -121,6 +123,26 @@ func (s *Server) cluster(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, s.options.Cluster())
+}
+
+func (s *Server) raftDiagnostics(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodGet) {
+		return
+	}
+	if s.options.Diagnostics == nil {
+		writeError(w, http.StatusServiceUnavailable, "Raft inspection unavailable")
+		return
+	}
+	view, err := s.options.Diagnostics(r.URL.Query().Get("node"))
+	if errors.Is(err, raft.ErrUnknownMember) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, view)
 }
 
 func (s *Server) HTTPServer() *http.Server {

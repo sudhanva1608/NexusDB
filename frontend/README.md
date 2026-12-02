@@ -36,8 +36,10 @@ serves that bundle for local inspection.
   pages through records and supports insert, update and confirmed deletion
   through `POST /records`. The native key view uses `POST /kv`.
 - Cluster topology shows each configured member's sampled Raft role and indexes.
-- Raft, metrics, and events screens show the local values the API exposes,
-  including commit, applied, and last log indexes.
+- The Raft inspector selects a cluster member and shows its protocol events,
+  election history, retained log metadata, commit index and last applied
+  index. Event type and time-range filters apply to the retained sample.
+- The performance and query-event screens currently show local API measurements.
 - API URL, refresh interval, and theme are stored in browser local storage.
 
 The backend currently runs without authentication. Keep the published HTTP

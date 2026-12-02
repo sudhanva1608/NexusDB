@@ -14,6 +14,7 @@ limited to 1 MiB. Each query request contains exactly one SQL-like statement.
 | `POST /records` | Browse, insert, update or delete a relational record |
 | `GET /cluster` | Sample reachability, role, term and log indexes from configured members |
 | `GET /cluster/stream` | Stream current membership samples as server-sent events |
+| `GET /raft?node=n2` | Inspect one configured member's role, protocol events, election history and retained log metadata |
 | `GET /schema` | List tables from persisted schema metadata |
 | `GET /schema/{table}` | Describe a table's persisted columns |
 | `GET /status` | Node identifier, state, address, data directory, local Raft role, term, vote, leader, peer count, commit index, applied index, and last log index |
@@ -47,6 +48,26 @@ use HTTP 400; writes rejected on a non-leader use HTTP 409; writes that cannot
 reach a quorum use HTTP 503; unsupported methods use HTTP 405. The API records
 query text in bounded local history, so queries may include sensitive literal
 values; this prototype has no authentication or role system.
+
+## Raft inspection
+
+Omit `node` to inspect the serving node. A configured peer ID selects that
+member over Raft RPC. Unknown IDs return HTTP 400. An unreachable configured
+member returns HTTP 503. Each reply samples one member under its state lock.
+
+- `events` contains the newest 256 recorded protocol events, newest first.
+  Each event has a process-local sequence number, wall-clock time, type,
+  local term, role and log index. Peer and count depend on the event type.
+  Heartbeats are sampled at most once per second per node.
+- `elections` retains 32 campaign and follower transitions independently of
+  the protocol window. A win can include elapsed campaign time in nanoseconds.
+- `entries` contains metadata for up to 64 newest retained entries, including
+  index, term, operation and value length. The reply omits keys and values.
+  `snapshot_index` identifies the compacted boundary.
+
+Both event windows reset at process startup. Sequence numbers order events
+on the sampled process. Comparing wall clocks across nodes requires clock
+synchronization. Diagnostics are local observations and require no quorum.
 
 ## Table records
 

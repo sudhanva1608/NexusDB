@@ -87,7 +87,7 @@ func main() {
 	}
 	engine := executor.New(replicatedStore)
 	origins := splitOrigins(corsOrigins)
-	service := api.New(engine, api.Options{Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
+	service := api.New(engine, api.Options{Diagnostics: raftNode.Diagnostics, Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
 		status := raftNode.Status()
 		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount, CommitIndex: status.CommitIndex, LastLogIndex: status.LastLogIndex, LastApplied: status.LastApplied}
 	}})

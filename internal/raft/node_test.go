@@ -114,6 +114,15 @@ func TestAppendEntriesRepairsConflictingUncommittedSuffix(t *testing.T) {
 	if len(node.log) != 2 || node.log[1].Term != 2 || string(node.log[1].Command.Value) != "new" {
 		t.Fatalf("repaired log = %#v", node.log)
 	}
+	var observed bool
+	for _, event := range node.localDiagnostics().Events {
+		if event.Type == "log.reconciled" && event.Index == 2 && event.Peer == "n2" {
+			observed = true
+		}
+	}
+	if !observed {
+		t.Fatal("durable suffix repair missing from protocol trace")
+	}
 	recovered, err := loadLog(dir)
 	if err != nil || len(recovered) != 2 || recovered[1].Term != 2 || string(recovered[1].Command.Value) != "new" {
 		t.Fatalf("persisted repaired log = %#v, %v", recovered, err)

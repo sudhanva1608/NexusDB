@@ -459,3 +459,29 @@ statement's term. History remains bounded to the serving node.
 
 Outstanding milestone 9 work includes cluster-wide overview and performance
 measurements, Raft event and retained-log inspection, and the laboratory interfaces.
+
+## 2026-12-02 — Milestone 9, Raft consensus inspector
+
+Studio can inspect a configured node's election history, votes, sampled
+heartbeats, append acknowledgements, commit progress and log repairs. The
+selected member supplies one coherent status and log sample. Election
+transitions have a separate 32-event buffer. The protocol ring holds 256
+events and inspection returns metadata for up to 64 retained entries.
+Event histories reset on process restart.
+
+An initial Windows integration run observed a no-quorum response during
+concurrent replicated SQL. Inspection found that a successful snapshot
+installation could finish a proposal's replication round before sending the
+remaining suffix. A deterministic TCP regression now exercises that exact
+case without a background leader heartbeat. Replication continues through
+the suffix, permits one timeout retry of the same entry, and skips redundant
+heartbeat workers while a peer RPC is in progress. The initial timeout's
+exact cause was not established.
+
+- `.tools/go/bin/go.exe test -count=3 ./internal/raft`, `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed on Windows.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` ran `go test -race ./...` and passed on Linux.
+- `docker compose up -d --build` and `docker compose -f deployments/compose.five.yml up -d --build` passed. In `frontend`, `npm run test:e2e` passed all eight tests on each Studio origin, including selecting a follower, filtering protocol events and inspecting its retained log.
+
+The next monitoring work is the cluster overview and performance dashboard.
+Fault and benchmark laboratories, experimental evaluation and release
+validation also remain open.

@@ -1,3 +1,4 @@
+import RaftInspector from './RaftInspector'
 import { dialect, registerDialect, registerSuggestions } from './sqlLanguage'
 import EditorSplitter, { clampSplit } from './EditorSplitter'
 import TableExplorer from './TableExplorer'
@@ -275,7 +276,7 @@ function App() {
           {page === 'data' && explorerMode === 'keys' && <NativeKeys key={apiURL} api={apiURL}/>}
           {page === 'data' && explorerMode === 'tables' && <TableExplorer key={apiURL} api={apiURL} tables={tables} refreshSchema={() => void refresh(true)} openQuery={table => { setPage('query'); setTabValue(`SELECT * FROM ${table} LIMIT 100;`) }} />}
           {page === 'topology' && <Topology api={apiURL} />}
-          {page === 'consensus' && <ConsensusPage status={status} connected={connected} lastUpdated={lastUpdated} />}
+          {page === 'consensus' && <RaftInspector key={apiURL} api={apiURL} interval={refreshSeconds} />}
           {page === 'metrics' && <MetricsPage metrics={metrics} averageQueryMs={averageQueryMs} history={history} connected={connected} />}
           {page === 'events' && <EventsPage events={visibleEvents} history={history} filter={eventFilter} setFilter={setEventFilter} connected={connected} />}
           {page === 'settings' && <SettingsPage prefs={editorPrefs} setPrefs={setEditorPrefs} nodeID={status?.node_id} apiURL={apiURL} setApiURL={setApiURL} refreshSeconds={refreshSeconds} setRefreshSeconds={setRefreshSeconds} theme={theme} setTheme={setTheme} connected={connected} onSave={saveSettings} saved={settingsSaved} onRefresh={() => void refresh(true)} />}
@@ -430,26 +431,6 @@ function renderCell(value: unknown) {
   if (typeof value === 'boolean') return <span className={`boolean-value ${value ? 'true' : 'false'}`}>{String(value)}</span>
   if (typeof value === 'object') return <code>{JSON.stringify(value)}</code>
   return String(value)
-}
-
-function ConsensusPage({ status, connected, lastUpdated }: { status: NodeStatus | null; connected: boolean; lastUpdated: Date | null }) {
-  return <>
-    <PageHeading eyebrow="CONSENSUS" title="Raft consensus" description="Election, replicated log, and commit progress reported by this node." action={<span className={`health-pill ${connected ? 'healthy' : 'unhealthy'}`}><span className="connection-dot" />{connected ? 'Live status' : 'Disconnected'}</span>} />
-    <div className="metrics-grid consensus-metrics">
-      <MetricCard label="Role" value={status?.raft_role || '—'} icon={<GitBranch size={16} />} detail={status?.raft_leader_id ? `Leader: ${status.raft_leader_id}` : 'No leader reported'} tone={status?.raft_role === 'leader' ? 'green' : 'neutral'} />
-      <MetricCard label="Current term" value={status?.raft_term == null ? '—' : String(status.raft_term)} icon={<Activity size={16} />} detail="Persisted across node restart" />
-      <MetricCard label="Vote recorded" value={status?.raft_voted_for || '—'} icon={<Check size={16} />} detail="One candidate per term" />
-      <MetricCard label="Configured peers" value={status?.raft_peer_count == null ? '—' : String(status.raft_peer_count)} icon={<Wifi size={16} />} detail="Static membership from process config" />
-      <MetricCard label="Commit index" value={status?.raft_commit_index == null ? '—' : String(status.raft_commit_index)} icon={<Check size={16} />} detail="Leader's committed prefix" />
-      <MetricCard label="Last applied" value={status?.raft_last_applied == null ? '—' : String(status.raft_last_applied)} icon={<Database size={16} />} detail="State machine progress" />
-      <MetricCard label="Last log index" value={status?.raft_last_log_index == null ? '—' : String(status.raft_last_log_index)} icon={<GitBranch size={16} />} detail="Includes any uncommitted suffix" />
-    </div>
-    <div className="panel consensus-panel"><div className="panel-heading"><div><h2>Local log state</h2><p>Fetched from this node's status endpoint</p></div><span className="live-label"><span className={`connection-dot ${connected ? 'online' : 'offline'}`} />{connected ? 'LIVE' : 'OFFLINE'}</span></div>
-      {status ? <div className="consensus-node-card"><div className="consensus-node-icon"><Database size={20} /></div><div className="consensus-node-info"><strong>{status.node_id}</strong><span>{status.listen_address}</span></div><span className={`role-badge ${status.raft_role || ''}`}>{status.raft_role || 'starting'}</span><div className="consensus-node-meta"><span>Term <b>{status.raft_term ?? '—'}</b></span><span>Leader <b>{status.raft_leader_id || 'None'}</b></span><span>Vote <b>{status.raft_voted_for || '—'}</b></span><span>Commit <b>{status.raft_commit_index ?? 0}</b></span></div></div> : <EmptyState icon={<WifiOff size={17} />} title="Raft status unavailable" text="Connect to a NexusDB node to inspect election state." />}
-      <div className="consensus-disclaimer"><AlertCircle size={15} /><div><strong>Current consistency limits</strong><p>SQL statements require a current leader and majority-confirmed barrier. Data writes then wait for majority log replication before applying. Follower requests fail; multi-key SQL statements can partially commit, and a write that loses quorum can have an uncertain outcome.</p></div></div>
-      <div className="consensus-footer"><span>Static peer membership</span><span>Last status update: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span></div>
-    </div>
-  </>
 }
 
 function MetricsPage({ metrics, averageQueryMs, history, connected }: { metrics: Metrics; averageQueryMs: number; history: QueryRecord[]; connected: boolean }) {

@@ -75,6 +75,7 @@ type AppendEntriesResponse struct {
 }
 
 type Node struct {
+	trace         traceHistory
 	snap          Snapshot
 	diskFault     error
 	cfg           Config
@@ -245,6 +246,10 @@ func (n *Node) Stop() error {
 func (n *Node) Status() Status {
 	n.mu.Lock()
 	defer n.mu.Unlock()
+	return n.statusLocked()
+}
+
+func (n *Node) statusLocked() Status {
 	return Status{ID: n.cfg.ID, Role: n.role, Term: n.state.CurrentTerm, VotedFor: n.state.VotedFor, LeaderID: n.leaderID, PeerCount: len(n.cfg.Peers), CommitIndex: n.state.CommitIndex, LastLogIndex: n.lastIndexLocked(), LastApplied: n.state.LastApplied, LastError: n.lastError}
 }
 
@@ -305,6 +310,7 @@ func (n *Node) ProposeInTerm(expected uint64, command Command) error {
 		return err
 	}
 	n.matchIndex[n.cfg.ID] = entry.Index
+	n.traceLocked("log.appended", "", entry.Index, 1)
 	term := n.state.CurrentTerm
 	peerIDs := n.sortedPeerIDsLocked()
 	if err := n.advanceCommitLocked(); err != nil {
@@ -373,6 +379,7 @@ func (n *Node) advanceCommitLocked() error {
 				n.state.CommitIndex = previousCommit
 				return err
 			}
+			n.traceLocked("commit.advanced", "", index, 0)
 			return n.applyCommittedLocked()
 		}
 	}
@@ -525,6 +532,7 @@ func (n *Node) startElection() {
 	}
 	n.lastError = ""
 	peerIDs := n.sortedPeerIDsLocked()
+	n.traceLocked("election.started", "", lastIndex, 0)
 	won := n.hasMajority(n.votes)
 	n.mu.Unlock()
 	if won {
@@ -539,6 +547,7 @@ func (n *Node) startElection() {
 func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64) {
 	n.mu.Lock()
 	address := n.cfg.Peers[peerID]
+	n.traceLocked("vote.request.sent", peerID, lastLogIndex, 0)
 	n.mu.Unlock()
 	var response RequestVoteResponse
 	err := rpcCall(address, "Raft.RequestVote", RequestVoteRequest{Term: term, CandidateID: n.cfg.ID, LastLogIndex: lastLogIndex, LastLogTerm: lastLogTerm}, &response, n.cfg.RPCTimeout)
@@ -561,6 +570,7 @@ func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64
 	}
 	if response.VoteGranted && n.role == Candidate && n.state.CurrentTerm == term {
 		n.votes++
+		n.traceLocked("vote.received", peerID, lastLogIndex, n.votes)
 		won := n.hasMajority(n.votes)
 		n.mu.Unlock()
 		if won {
@@ -578,6 +588,7 @@ func (n *Node) becomeLeader(term uint64) {
 		return
 	}
 	n.role = Leader
+	n.traceLocked("election.won", "", n.lastIndexLocked(), n.votes)
 	n.leaderID = n.cfg.ID
 	n.lastError = ""
 	lastIndex := n.lastIndexLocked()
@@ -599,7 +610,12 @@ func (n *Node) broadcastHeartbeat(term uint64) {
 	peerIDs := n.sortedPeerIDsLocked()
 	n.mu.Unlock()
 	for _, peerID := range peerIDs {
-		go n.replicateToPeer(peerID, term)
+		// A slow RPC already carries a heartbeat. Avoid queuing a goroutine
+		// behind it on each timer tick while the peer is unavailable.
+		lock := n.replicateMu[peerID]
+		if lock.TryLock() {
+			go func(id string) { defer lock.Unlock(); n.replicateLockedPeer(id, term) }(peerID)
+		}
 	}
 }
 
@@ -607,9 +623,15 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 	peerLock := n.replicateMu[peerID]
 	peerLock.Lock()
 	defer peerLock.Unlock()
+	return n.replicateLockedPeer(peerID, term)
+}
+
+func (n *Node) replicateLockedPeer(peerID string, term uint64) bool {
 	n.mu.Lock()
-	maxAttempts := len(n.log) + 2
+	target := n.lastIndexLocked()
+	maxAttempts := len(n.log) + 3
 	n.mu.Unlock()
+	retriedTimeout := false
 	for attempts := 0; attempts < maxAttempts; attempts++ {
 		n.mu.Lock()
 		if n.stopped || n.diskFault != nil || n.role != Leader || n.state.CurrentTerm != term {
@@ -640,6 +662,11 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 
 		var response AppendEntriesResponse
 		if err := rpcCall(address, "Raft.AppendEntries", request, &response, n.cfg.RPCTimeout); err != nil {
+			var timeout net.Error
+			if !retriedTimeout && errors.As(err, &timeout) && timeout.Timeout() {
+				retriedTimeout = true
+				continue
+			}
 			return false
 		}
 		n.mu.Lock()
@@ -660,6 +687,11 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 			matched := prevIndex + uint64(len(request.Entries))
 			if request.Snapshot != nil {
 				matched = request.Snapshot.Index
+				n.traceLocked("snapshot.ack", peerID, matched, 0)
+			} else if len(request.Entries) > 0 {
+				n.traceLocked("append.ack", peerID, matched, len(request.Entries))
+			} else {
+				n.traceLocked("heartbeat", peerID, matched, 0)
 			}
 			if response.MatchIndex < matched {
 				matched = response.MatchIndex
@@ -672,6 +704,11 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 				n.lastError = err.Error()
 			}
 			n.mu.Unlock()
+			// Installing a snapshot can leave a retained suffix to deliver.
+			// The proposal round should try that suffix before reporting back.
+			if matched < target && matched >= next && request.Snapshot != nil {
+				continue
+			}
 			return true
 		}
 		conflict := response.ConflictIndex
@@ -688,6 +725,7 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 			conflict = response.ConflictIndex
 		}
 		n.nextIndex[peerID] = conflict
+		n.traceLocked("log.retry", peerID, conflict, 0)
 		n.mu.Unlock()
 	}
 	return false
@@ -703,6 +741,7 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 	if _, known := n.cfg.Peers[request.CandidateID]; !known {
 		return response, nil
 	}
+	n.traceLocked("vote.request.received", request.CandidateID, request.LastLogIndex, 0)
 	if request.Term < n.state.CurrentTerm {
 		return response, nil
 	}
@@ -726,6 +765,7 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 		}
 		response.Term = n.state.CurrentTerm
 		response.VoteGranted = true
+		n.traceLocked("vote.granted", request.CandidateID, lastIndex, 0)
 		n.lastError = ""
 		n.signalElectionReset()
 	}
@@ -752,8 +792,12 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 			return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
 		}
 	} else {
+		transition := n.role != Follower || n.leaderID != request.LeaderID
 		n.role = Follower
 		n.leaderID = request.LeaderID
+		if transition {
+			n.traceLocked("state.follower", request.LeaderID, n.lastIndexLocked(), 0)
+		}
 	}
 	response.Term = n.state.CurrentTerm
 	lastIndex := n.lastIndexLocked()
@@ -778,8 +822,12 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 		n.signalElectionReset()
 		return response, nil
 	}
-	updatedLog := cloneEntries(n.log)
+	updatedLog := n.log
+	if len(request.Entries) > 0 {
+		updatedLog = cloneEntries(n.log)
+	}
 	changed := false
+	var replaced uint64
 	previousTerm := request.PrevLogTerm
 	for i, incoming := range request.Entries {
 		wantIndex := request.PrevLogIndex + uint64(i) + 1
@@ -796,6 +844,7 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 				return AppendEntriesResponse{Term: n.state.CurrentTerm}, errors.New("raft: attempted to replace a committed log entry")
 			}
 			updatedLog = updatedLog[:incoming.Index-n.snap.Index-1]
+			replaced = incoming.Index
 			changed = true
 		}
 		updatedLog = append(updatedLog, cloneEntries([]LogEntry{incoming})[0])
@@ -807,6 +856,9 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 			return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
 		}
 		n.log = updatedLog
+		if replaced != 0 {
+			n.traceLocked("log.reconciled", request.LeaderID, replaced, 0)
+		}
 	}
 	lastIndex = request.PrevLogIndex + uint64(len(request.Entries))
 	if request.LeaderCommit > n.state.CommitIndex {
@@ -823,10 +875,16 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 				n.lastError = err.Error()
 				return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
 			}
+			n.traceLocked("commit.advanced", request.LeaderID, newCommit, 0)
 		}
 	}
 	n.signalElectionReset()
-	return AppendEntriesResponse{Term: n.state.CurrentTerm, Success: true, MatchIndex: request.PrevLogIndex + uint64(len(request.Entries))}, nil
+	if len(request.Entries) > 0 {
+		n.traceLocked("append.received", request.LeaderID, lastIndex, len(request.Entries))
+	} else {
+		n.traceLocked("heartbeat", request.LeaderID, lastIndex, 0)
+	}
+	return AppendEntriesResponse{Term: n.state.CurrentTerm, Success: true, MatchIndex: lastIndex}, nil
 }
 
 func commandsEqual(a, b Command) bool {
@@ -847,6 +905,7 @@ func (n *Node) becomeFollowerLocked(term uint64, leaderID string) {
 	n.role = Follower
 	n.leaderID = leaderID
 	n.votes = 0
+	n.traceLocked("state.follower", leaderID, n.lastIndexLocked(), 0)
 	n.signalElectionReset()
 }
 

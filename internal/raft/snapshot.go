@@ -146,6 +146,7 @@ func (n *Node) publishSnapshotLocked(s Snapshot) error {
 	}
 	n.snap = s
 	n.log = append([]LogEntry(nil), tail...)
+	n.traceLocked("snapshot.published", "", s.Index, 0)
 	return nil
 }
 
