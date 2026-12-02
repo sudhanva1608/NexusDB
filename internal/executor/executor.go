@@ -25,9 +25,10 @@ const rowPrefix = "__nexus/row/"
 type Store = storage.KeyValue
 
 type Result struct {
-	Columns      []string `json:"columns"`
-	Rows         [][]any  `json:"rows"`
-	RowsAffected int      `json:"rows_affected"`
+	Consensus    *storage.AppliedState `json:"consensus,omitempty"`
+	Columns      []string              `json:"columns"`
+	Rows         [][]any               `json:"rows"`
+	RowsAffected int                   `json:"rows_affected"`
 }
 
 type schema struct {
@@ -53,7 +54,11 @@ func (e *Executor) Execute(sql string) (Result, error) {
 
 func (e *Executor) ExecuteStatement(statement ast.Statement) (Result, error) {
 	return withStatement(e, func(view *Executor) (Result, error) {
-		return view.execute(statement)
+		result, err := view.execute(statement)
+		if state, ok := view.store.(interface{ AppliedState() *storage.AppliedState }); ok && err == nil {
+			result.Consensus = state.AppliedState()
+		}
+		return result, err
 	})
 }
 

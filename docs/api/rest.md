@@ -36,6 +36,12 @@ Successful query responses use the executor result shape:
 {"columns":["id","name"],"rows":[[101,"Rahul"]],"rows_affected":0}
 ```
 
+In a replicated deployment, successful SQL responses also include a
+`consensus` object with the serving leader's `node`, `term`, `commit_index`
+and `applied_index`. These indexes describe the leader's log prefix sampled
+after execution in the statement's leadership term. The indexes can cover
+additional entries and do not measure follower catch-up.
+
 Errors return a JSON `error` string. Syntax, schema, and constraint failures
 use HTTP 400; writes rejected on a non-leader use HTTP 409; writes that cannot
 reach a quorum use HTTP 503; unsupported methods use HTTP 405. The API records

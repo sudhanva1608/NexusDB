@@ -442,3 +442,20 @@ The form preserves SQL NULL, empty text and 64-bit integer values.
 Cursor pages reflect independent majority reads. Sorting storage keys and
 scanning to find search matches can cost time proportional to table size.
 Milestone 9 continues with the SQL editor controls and the observability views.
+
+## 2026-12-02 — Milestone 9, SQL workspace
+
+Studio now formats the NexusDB SQL dialect, completes supported keywords
+and schema names, and opens a historical query in a new tab. Each tab owns
+its pending execution and result. Expanding a table leaves the draft intact.
+The separator supports pointer and keyboard input. The editor follows the
+theme and saves font, wrapping and line-number preferences. Successful SQL
+responses report the serving leader's committed and applied prefix in the
+statement's term. History remains bounded to the serving node.
+
+- `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed on Windows.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` ran and passed `go test -race ./...` on Linux.
+- `npm run build` passed. After rebuilding both Compose deployments, `npm run test:e2e` passed all seven tests on port 5174 and with `STUDIO_URL=http://127.0.0.1:5175`. Coverage includes autocomplete against a real temporary table, formatting quoted text, executing a selection, a delayed response after switching tabs, persisted settings and resizing via mouse and keyboard.
+
+Outstanding milestone 9 work includes cluster-wide overview and performance
+measurements, Raft event and retained-log inspection, and the laboratory interfaces.

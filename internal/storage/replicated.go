@@ -24,6 +24,23 @@ func NewReplicated(local *PersistentStore, proposer *raft.Node) (*ReplicatedStor
 
 func (s *ReplicatedStore) ReadBarrier() error { return s.proposer.ReadBarrier() }
 
+// AppliedState is the serving leader's durable progress after a statement.
+// The indexes describe the applied prefix and may include other log entries.
+type AppliedState struct {
+	Node      string `json:"node"`
+	Term      uint64 `json:"term"`
+	Committed uint64 `json:"commit_index"`
+	Applied   uint64 `json:"applied_index"`
+}
+
+func (s *ReplicatedStore) AppliedState() *AppliedState {
+	status := s.proposer.Status()
+	if s.term == 0 || status.Term != s.term || status.Role != raft.Leader {
+		return nil
+	}
+	return &AppliedState{Node: status.ID, Term: s.term, Committed: status.CommitIndex, Applied: status.LastApplied}
+}
+
 // BeginStatement binds validation, mutation proposals and final read results
 // to the same leadership epoch. A follower may apply a new leader's entries
 // while a local scan is running, so the executor checks finish before return.

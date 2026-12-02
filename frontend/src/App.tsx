@@ -1,3 +1,5 @@
+import { dialect, registerDialect, registerSuggestions } from './sqlLanguage'
+import EditorSplitter, { clampSplit } from './EditorSplitter'
 import TableExplorer from './TableExplorer'
 import Topology from './Topology'
 import NativeKeys from './NativeKeys'
@@ -21,11 +23,12 @@ type NodeStatus = {
   raft_leader_id?: string; raft_peer_count?: number; raft_commit_index?: number
   raft_last_log_index?: number; raft_last_applied?: number
 }
-type QueryResult = { columns: string[]; rows: unknown[][]; rows_affected: number }
+type QueryResult = { columns: string[]; rows: unknown[][]; rows_affected: number; consensus?: {node: string; term: number; commit_index: number; applied_index: number} }
 type QueryRecord = { at: string; query: string; duration_ns: number; rows_affected: number; error?: string }
 type EventRecord = { at: string; type: string; message: string }
 type Metrics = { queries: number; errors: number; durationSeconds: number }
-type Tab = { id: number; name: string; value: string }
+type Tab = { id: number; name: string; value: string; running?: boolean; error?: string; result?: QueryResult; duration?: number; mode?: 'table' | 'json' }
+type EditorPrefs = { font: number; wrap: boolean; numbers: boolean }
 type Theme = 'dark' | 'light'
 
 const defaultAPI = import.meta.env.VITE_NODE_API === '/api' ? window.location.origin + '/api' : 'http://127.0.0.1:8080'
@@ -77,16 +80,20 @@ function App() {
   const [connectionError, setConnectionError] = useState('')
   const [tabs, setTabs] = useState<Tab[]>([{ id: 1, name: 'Query 1', value: defaultQuery }])
   const [activeTab, setActiveTab] = useState(1)
-  const [queryRunning, setQueryRunning] = useState(false)
-  const [queryError, setQueryError] = useState('')
-  const [queryResult, setQueryResult] = useState<QueryResult | null>(null)
-  const [queryDuration, setQueryDuration] = useState<number | null>(null)
-  const [resultMode, setResultMode] = useState<'table' | 'json'>('table')
+  const nextTab = useRef(2)
+  const requests = useRef(new Set<number>())
+  const [editorPrefs, setEditorPrefs] = useState<EditorPrefs>(() => {
+    const size = Number(localStorage.getItem('nexusdb.editorFont'))
+    return {font: [12,13,14,16,18].includes(size) ? size : 13, wrap: localStorage.getItem('nexusdb.editorWrap') !== 'false', numbers: localStorage.getItem('nexusdb.editorNumbers') !== 'false'}
+  })
   const [eventFilter, setEventFilter] = useState('')
   const [settingsSaved, setSettingsSaved] = useState(false)
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
   const executeRef = useRef<() => void>(() => undefined)
-  const activeQuery = tabs.find((tab) => tab.id === activeTab)?.value || ''
+  const tab = tabs.find(t => t.id === activeTab)!
+  const activeQuery = tab.value
+  const queryResult = tab.result
+  const updateTab = useCallback((id: number, patch: Partial<Tab>) => setTabs(current => current.map(t => t.id === id ? {...t, ...patch} : t)), [])
 
   const refresh = useCallback(async (showSpinner = false) => {
     if (showSpinner) setRefreshing(true)
@@ -136,27 +143,24 @@ function App() {
       if (selected?.trim()) query = selected
     }
     query = query.trim()
-    if (!query) return
-    setQueryRunning(true)
-    setQueryError('')
-    setQueryResult(null)
+    if (!query || requests.current.has(activeTab)) return
+    requests.current.add(activeTab)
+    updateTab(activeTab, { running: true, error: '', result: undefined, duration: undefined })
     const start = performance.now()
     try {
       const result = await apiRequest<QueryResult>(apiURL, '/query', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }),
       })
-      setQueryDuration(performance.now() - start)
-      setQueryResult({ ...result, columns: result.columns ?? [], rows: result.rows ?? [] })
-      setResultMode('table')
+      updateTab(activeTab, { duration: performance.now() - start, result: { ...result, columns: result.columns ?? [], rows: result.rows ?? [] }, mode: 'table' })
       void refresh()
     } catch (error) {
-      setQueryDuration(performance.now() - start)
-      setQueryError(error instanceof Error ? error.message : 'Query failed')
+      updateTab(activeTab, { duration: performance.now() - start, error: error instanceof Error ? error.message : 'Query failed' })
       void refresh()
     } finally {
-      setQueryRunning(false)
+      requests.current.delete(activeTab)
+      updateTab(activeTab, {running:false})
     }
-  }, [activeQuery, apiURL, refresh])
+  }, [activeQuery, activeTab, apiURL, refresh, updateTab])
 
   executeRef.current = () => { void executeQuery(true) }
 
@@ -169,12 +173,10 @@ function App() {
     setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: value || '' } : tab))
   }
 
-  const addTab = () => {
-    const id = Math.max(0, ...tabs.map((tab) => tab.id)) + 1
-    setTabs((current) => [...current, { id, name: `Query ${id}`, value: '' }])
+  const addTab = (value = '') => {
+    const id = nextTab.current++
+    setTabs((current) => [...current, { id, name: `Query ${id}`, value }])
     setActiveTab(id)
-    setQueryResult(null)
-    setQueryError('')
   }
 
   const closeTab = (id: number) => {
@@ -201,6 +203,9 @@ function App() {
     setApiURL(normalized || defaultAPI)
     localStorage.setItem('nexusdb.api', normalized || defaultAPI)
     localStorage.setItem('nexusdb.refresh', String(refreshSeconds))
+    localStorage.setItem('nexusdb.editorFont', String(editorPrefs.font))
+    localStorage.setItem('nexusdb.editorWrap', String(editorPrefs.wrap))
+    localStorage.setItem('nexusdb.editorNumbers', String(editorPrefs.numbers))
     setSettingsSaved(true)
     window.setTimeout(() => setSettingsSaved(false), 2_000)
     void refresh(true)
@@ -265,7 +270,7 @@ function App() {
 
         <section className="content-area">
           {page === 'overview' && <Overview status={status} connected={connected} tables={tables} metrics={metrics} averageQueryMs={averageQueryMs} events={events} history={history} lastUpdated={lastUpdated} onNavigate={setPage} onRunQuery={(query) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: query } : tab)); setPage('query') }} />}
-          {page === 'query' && <QueryWorkspace apiURL={apiURL} tabs={tabs} activeTab={activeTab} activeQuery={activeQuery} result={queryResult} running={queryRunning} error={queryError} duration={queryDuration} resultMode={resultMode} setResultMode={setResultMode} onSelectTab={setActiveTab} onSetTabValue={setTabValue} onAddTab={addTab} onCloseTab={closeTab} onEditorMount={handleEditorMount} onRun={() => void executeQuery(false)} onRunSelected={() => void executeQuery(true)} onExport={exportCSV} tables={tables} onRefreshTables={() => void refresh(true)} onSelectTable={(table) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT *\nFROM ${table}\nLIMIT 100;` } : tab)) }} />}
+          {page === 'query' && <QueryWorkspace key={apiURL} apiURL={apiURL} tabs={tabs} activeTab={activeTab} activeQuery={activeQuery} result={queryResult ?? null} running={tab.running ?? false} error={tab.error ?? ''} duration={tab.duration ?? null} resultMode={tab.mode ?? 'table'} setResultMode={mode => updateTab(activeTab,{mode})} onSelectTab={setActiveTab} onSetTabValue={setTabValue} onAddTab={addTab} onCloseTab={closeTab} onEditorMount={handleEditorMount} onRun={() => void executeQuery(false)} onRunSelected={() => void executeQuery(true)} onExport={exportCSV} tables={tables} onRefreshTables={() => void refresh(true)} prefs={editorPrefs} theme={theme} history={history} openHistory={addTab} />}
           {page === 'data' && <div className="explorer-switch" aria-label="Explorer view"><button aria-pressed={explorerMode === 'tables'} onClick={() => setExplorerMode('tables')}>Tables</button><button aria-pressed={explorerMode === 'keys'} onClick={() => setExplorerMode('keys')}>Native keys</button></div>}
           {page === 'data' && explorerMode === 'keys' && <NativeKeys key={apiURL} api={apiURL}/>}
           {page === 'data' && explorerMode === 'tables' && <TableExplorer key={apiURL} api={apiURL} tables={tables} refreshSchema={() => void refresh(true)} openQuery={table => { setPage('query'); setTabValue(`SELECT * FROM ${table} LIMIT 100;`) }} />}
@@ -273,7 +278,7 @@ function App() {
           {page === 'consensus' && <ConsensusPage status={status} connected={connected} lastUpdated={lastUpdated} />}
           {page === 'metrics' && <MetricsPage metrics={metrics} averageQueryMs={averageQueryMs} history={history} connected={connected} />}
           {page === 'events' && <EventsPage events={visibleEvents} history={history} filter={eventFilter} setFilter={setEventFilter} connected={connected} />}
-          {page === 'settings' && <SettingsPage apiURL={apiURL} setApiURL={setApiURL} refreshSeconds={refreshSeconds} setRefreshSeconds={setRefreshSeconds} theme={theme} setTheme={setTheme} connected={connected} onSave={saveSettings} saved={settingsSaved} onRefresh={() => void refresh(true)} />}
+          {page === 'settings' && <SettingsPage prefs={editorPrefs} setPrefs={setEditorPrefs} nodeID={status?.node_id} apiURL={apiURL} setApiURL={setApiURL} refreshSeconds={refreshSeconds} setRefreshSeconds={setRefreshSeconds} theme={theme} setTheme={setTheme} connected={connected} onSave={saveSettings} saved={settingsSaved} onRefresh={() => void refresh(true)} />}
         </section>
         <footer className="statusbar"><span><span className={`connection-dot ${connected ? 'online' : 'offline'}`} />{connected ? `${status?.node_id} · ${status?.raft_role || 'Raft starting'}` : 'Disconnected'}</span><span>{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for node'}</span><span className="statusbar-right"><span>Go node</span><span className="status-dot-sep">·</span><span>Local workspace</span></span></footer>
       </main>
@@ -356,34 +361,58 @@ function EmptyState({ icon, title, text }: { icon: ReactNode; title: string; tex
   return <div className="empty-state"><span>{icon}</span><strong>{title}</strong><small>{text}</small></div>
 }
 
-function QueryWorkspace({ apiURL, tabs, activeTab, activeQuery, result, running, error, duration, resultMode, setResultMode, onSelectTab, onSetTabValue, onAddTab, onCloseTab, onEditorMount, onRun, onRunSelected, onExport, tables, onRefreshTables, onSelectTable }: {
+function QueryWorkspace({ apiURL, tabs, activeTab, activeQuery, result, running, error, duration, resultMode, setResultMode, onSelectTab, onSetTabValue, onAddTab, onCloseTab, onEditorMount, onRun, onRunSelected, onExport, tables, onRefreshTables, prefs, theme, history, openHistory }: {
   apiURL: string
   tabs: Tab[]; activeTab: number; activeQuery: string; result: QueryResult | null; running: boolean; error: string; duration: number | null
   resultMode: 'table' | 'json'; setResultMode: (value: 'table' | 'json') => void; onSelectTab: (id: number) => void
   onSetTabValue: (value: string | undefined) => void; onAddTab: () => void; onCloseTab: (id: number) => void
-  onEditorMount: OnMount; onRun: () => void; onRunSelected: () => void; onExport: () => void; tables: string[]; onRefreshTables: () => void; onSelectTable: (table: string) => void
+  onEditorMount: OnMount; onRun: () => void; onRunSelected: () => void; onExport: () => void; tables: string[]; onRefreshTables: () => void; prefs: EditorPrefs; theme: Theme; history: QueryRecord[]; openHistory: (query: string) => void
 }) {
   const [schemaTable, setSchemaTable] = useState('')
   const [schemaDetail, setSchemaDetail] = useState<QueryResult | null>(null)
   const [schemaError, setSchemaError] = useState('')
-  const fetchSchema = async (table: string) => {
-    setSchemaTable(table)
-    setSchemaError('')
-    try { setSchemaDetail(await apiRequest<QueryResult>(apiURL, `/schema/${encodeURIComponent(table)}`)) }
-    catch (err) { setSchemaDetail(null); setSchemaError(err instanceof Error ? err.message : 'Schema could not be loaded') }
+  const [split, setSplit] = useState(() => clampSplit(Number(localStorage.getItem('nexusdb.editorSplit')) || 55))
+  const workspaceEditor = useRef<Parameters<OnMount>[0] | null>(null)
+  const [ready, setReady] = useState(false)
+  const schemaRequest = useRef(0)
+  const vocabulary = useRef({tables, columns: [] as string[]})
+  vocabulary.current = {tables, columns: (schemaDetail?.rows ?? []).map(row => String(row[0]))}
+  const mount: OnMount = (editor, monaco) => {
+    workspaceEditor.current = editor
+    const provider = registerSuggestions(monaco, () => vocabulary.current)
+    editor.onDidDispose(() => { provider.dispose(); if (workspaceEditor.current === editor) { workspaceEditor.current = null; setReady(false) } })
+    onEditorMount(editor, monaco)
+    setReady(true)
   }
+  const fetchSchema = async (table: string) => {
+    const sequence = ++schemaRequest.current
+    setSchemaTable(table)
+    setSchemaDetail(null)
+    setSchemaError('')
+    try {
+      const detail = await apiRequest<QueryResult>(apiURL, `/schema/${encodeURIComponent(table)}`)
+      if (sequence === schemaRequest.current) setSchemaDetail(detail)
+    } catch (err) {
+      if (sequence === schemaRequest.current) setSchemaError(err instanceof Error ? err.message : 'Schema could not be loaded')
+    }
+  }
+  const recentSQL = history.filter(item => !item.query.startsWith('KV ')).slice(-30).reverse()
   return <div className="query-page">
     <PageHeading eyebrow="SQL EDITOR" title="Query workspace" description="Run SQL-like statements against the connected NexusDB node." action={<button className="button primary" onClick={onRun} disabled={running}><Play size={14} fill="currentColor" />{running ? 'Running…' : 'Run query'}<kbd>Ctrl ↵</kbd></button>} />
     <div className="query-workspace panel">
-      <div className="query-tabs-bar"><div className="query-tabs">{tabs.map((tab) => <button key={tab.id} className={`query-tab ${tab.id === activeTab ? 'selected' : ''}`} onClick={() => onSelectTab(tab.id)}><FileCode2 size={14} />{tab.name}{tabs.length > 1 && <span className="tab-close" onClick={(event) => { event.stopPropagation(); onCloseTab(tab.id) }}><X size={12} /></span>}</button>)}<button className="add-tab" title="New query tab" onClick={onAddTab}><Plus size={14} /></button></div><div className="editor-tools"><button className="subtle-button" onClick={onRunSelected}>Run selection</button><span className="tool-divider" /><span className="language-label">SQL-like</span></div></div>
+      <div className="query-tabs-bar"><div className="query-tabs">{tabs.map(tab => <div key={tab.id} className={`query-tab ${tab.id === activeTab ? 'selected' : ''}`}>
+        <button className="tab-activate" aria-pressed={tab.id === activeTab} onClick={() => onSelectTab(tab.id)}><FileCode2 size={14}/>{tab.name}</button>
+        {tabs.length > 1 && <button className="tab-close" aria-label={`Close ${tab.name}`} onClick={() => onCloseTab(tab.id)}><X size={12}/></button>}
+      </div>)}<button className="add-tab" title="New query tab" onClick={() => onAddTab()}><Plus size={14} /></button></div><div className="editor-tools"><select className="query-history-select" aria-label="Open query from history" value="" disabled={!recentSQL.length} onChange={event => { if (event.target.value !== '') openHistory(recentSQL[Number(event.target.value)].query) }}><option value="">History</option>{recentSQL.map((item,i) => <option key={i} value={i}>{formatTime(item.at)} · {item.query.slice(0,100)}</option>)}</select><button className="subtle-button" disabled={!ready} onClick={() => void workspaceEditor.current?.getAction('editor.action.formatDocument')?.run()}>Format SQL</button><button className="subtle-button" onClick={onRunSelected}>Run selection</button><span className="tool-divider" /><span className="language-label">SQL-like</span></div></div>
       <div className="query-editor-layout">
         <aside className="schema-sidebar"><div className="schema-heading"><span>DATABASE</span><button className="icon-button small" title="Refresh tables" onClick={onRefreshTables}><RefreshCw size={13} /></button></div><div className="schema-db"><Database size={14} /><span>nexusdb</span><span className="schema-local-tag">LOCAL</span></div><div className="schema-section-title"><span>TABLES</span><small>{tables.length}</small></div>
-          {tables.length ? tables.map((table) => <div className="schema-table-block" key={table}><button className={`schema-table ${schemaTable === table ? 'selected' : ''}`} onClick={() => { onSelectTable(table); void fetchSchema(table) }}><Table2 size={14} /><span>{table}</span><ChevronDown size={12} /></button>{schemaTable === table && schemaDetail && <div className="schema-columns">{schemaDetail.rows.map((row, index) => <div className="schema-column" key={`${table}-${index}`}><span className={row[2] ? 'pk-key' : ''}>{row[2] ? <LockKeyhole size={11} /> : <span className="column-dot" />}</span><span>{String(row[0])}</span><small>{String(row[1])}</small></div>)}</div>}{schemaTable === table && schemaError && <small className="schema-error">{schemaError}</small>}</div>) : <div className="schema-empty">No tables found</div>}
+          {tables.length ? tables.map((table) => <div className="schema-table-block" key={table}><button className={`schema-table ${schemaTable === table ? 'selected' : ''}`} onClick={() => void fetchSchema(table)}><Table2 size={14} /><span>{table}</span><ChevronDown size={12} /></button>{schemaTable === table && schemaDetail && <div className="schema-columns">{schemaDetail.rows.map((row, index) => <div className="schema-column" key={`${table}-${index}`}><span className={row[2] ? 'pk-key' : ''}>{row[2] ? <LockKeyhole size={11} /> : <span className="column-dot" />}</span><span>{String(row[0])}</span><small>{String(row[1])}</small></div>)}</div>}{schemaTable === table && schemaError && <small className="schema-error">{schemaError}</small>}</div>) : <div className="schema-empty">No tables found</div>}
         </aside>
-        <div className="editor-main"><div className="monaco-wrap"><Editor height="100%" language="sql" theme="vs-dark" value={activeQuery} onChange={onSetTabValue} onMount={onEditorMount} options={{ minimap: { enabled: false }, fontSize: 13, lineNumbers: 'on', scrollBeyondLastLine: false, wordWrap: 'on', tabSize: 2, automaticLayout: true, padding: { top: 16 }, renderLineHighlight: 'line', overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 }, suggestOnTriggerCharacters: true }} /></div>
+        <div className="editor-main" style={{gridTemplateRows:`minmax(0, ${split}fr) 8px minmax(0, ${100-split}fr)`}}><div id="query-editor" className="monaco-wrap"><Editor key={activeTab} height="100%" beforeMount={registerDialect} language={dialect} theme={theme === 'dark' ? 'vs-dark' : 'vs'} value={activeQuery} onChange={onSetTabValue} onMount={mount} options={{ minimap: { enabled: false }, fontSize: prefs.font, lineNumbers: prefs.numbers ? 'on' : 'off', scrollBeyondLastLine: false, wordWrap: prefs.wrap ? 'on' : 'off', wordBasedSuggestions: 'off', tabSize: 2, automaticLayout: true, padding: { top: 16 }, renderLineHighlight: 'line', overviewRulerLanes: 0, scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 }, suggestOnTriggerCharacters: true }} /></div>
+          <EditorSplitter value={split} change={value => { setSplit(value); localStorage.setItem('nexusdb.editorSplit', String(value)) }}/>
           <div className="result-panel"><div className="result-header"><div className="result-title"><span>RESULTS</span>{result && <span className="result-count">{result.rows.length} row{result.rows.length === 1 ? '' : 's'}</span>}{error && <span className="result-error-label"><AlertCircle size={12} /> Query error</span>}</div><div className="result-actions"><button className={`result-mode ${resultMode === 'table' ? 'active' : ''}`} onClick={() => setResultMode('table')} disabled={!result}>Table</button><button className={`result-mode ${resultMode === 'json' ? 'active' : ''}`} onClick={() => setResultMode('json')} disabled={!result}>JSON</button><button className="icon-button small" title="Export CSV" onClick={onExport} disabled={!result || !result.columns.length}><Download size={13} /></button></div></div>
             <div className="result-body">{running ? <div className="result-empty"><LoaderCircle size={18} className="spin" /><span>Executing query…</span></div> : error ? <div className="error-panel"><AlertCircle size={16} /><div><strong>Query failed</strong><pre>{error}</pre></div></div> : result ? resultMode === 'json' ? <pre className="json-result">{JSON.stringify(result, null, 2)}</pre> : result.columns.length ? <DataTable columns={result.columns} rows={result.rows} maxRows={1000} /> : <div className="result-empty success-result"><Check size={17} /><span>{result.rows_affected} row{result.rows_affected === 1 ? '' : 's'} affected</span></div> : <div className="result-empty"><Terminal size={17} /><span>Run a query to see results</span><small>Use Ctrl + Enter to execute the current selection</small></div>}</div>
-            <div className="result-footer"><span>{duration != null ? <><Clock3 size={12} /> {formatDuration(duration * 1_000_000)}</> : 'Ready'}</span><span>{result ? `${result.rows_affected} affected` : 'No result'}</span></div>
+            <div className="result-footer"><span>{duration != null ? <><Clock3 size={12} /> {formatDuration(duration * 1_000_000)}</> : 'Ready'}</span>{result?.consensus && <span className="result-consensus" title={`Leader ${result.consensus.node} · term ${result.consensus.term}`}>Committed through {result.consensus.commit_index} · Applied through {result.consensus.applied_index}</span>}<span>{result ? `${result.rows_affected} affected` : 'No result'}</span></div>
           </div>
         </div>
       </div>
@@ -450,7 +479,8 @@ function EventsPage({ events, history, filter, setFilter, connected }: { events:
   </>
 }
 
-function SettingsPage({ apiURL, setApiURL, refreshSeconds, setRefreshSeconds, theme, setTheme, connected, onSave, saved, onRefresh }: {
+function SettingsPage({ prefs, setPrefs, nodeID, apiURL, setApiURL, refreshSeconds, setRefreshSeconds, theme, setTheme, connected, onSave, saved, onRefresh }: {
+  prefs: EditorPrefs; setPrefs: (prefs: EditorPrefs) => void; nodeID?: string
   apiURL: string; setApiURL: (value: string) => void; refreshSeconds: number; setRefreshSeconds: (value: number) => void
   theme: Theme; setTheme: (value: Theme) => void; connected: boolean; onSave: () => void; saved: boolean; onRefresh: () => void
 }) {
@@ -460,7 +490,11 @@ function SettingsPage({ apiURL, setApiURL, refreshSeconds, setRefreshSeconds, th
       <section className="panel settings-panel"><div className="settings-section-heading"><div className="settings-icon"><Wifi size={16} /></div><div><h2>Cluster connection</h2><p>Connect Studio to a running NexusDB node.</p></div></div><div className="settings-field"><label htmlFor="api-url">REST API URL</label><div className="settings-input-row"><input id="api-url" value={apiURL} onChange={(event) => setApiURL(event.target.value)} placeholder="http://127.0.0.1:8080" /><button className="button secondary" onClick={onRefresh}><RefreshCw size={14} /> Test connection</button></div><small>Local default: http://127.0.0.1:8080</small></div><div className="connection-test-row"><span className={`connection-dot ${connected ? 'online' : 'offline'}`} /><span>{connected ? 'Connection is responding' : 'Connection has not been verified'}</span><ExternalLink size={13} /></div></section>
       <section className="panel settings-panel"><div className="settings-section-heading"><div className="settings-icon"><RefreshCw size={16} /></div><div><h2>Refresh interval</h2><p>How often Studio requests current node data.</p></div></div><div className="settings-field"><label htmlFor="refresh-rate">Dashboard refresh</label><select id="refresh-rate" value={refreshSeconds} onChange={(event) => setRefreshSeconds(Number(event.target.value))}><option value={2}>2 seconds</option><option value={5}>5 seconds</option><option value={10}>10 seconds</option><option value={30}>30 seconds</option></select><small>Query results update after each execution.</small></div></section>
       <section className="panel settings-panel"><div className="settings-section-heading"><div className="settings-icon"><Moon size={16} /></div><div><h2>Appearance</h2><p>Choose a theme for this browser.</p></div></div><div className="theme-options"><button className={`theme-option ${theme === 'dark' ? 'selected' : ''}`} onClick={() => setTheme('dark')}><span className="theme-preview dark-preview"><i /><i /><i /></span><strong>Dark</strong>{theme === 'dark' && <Check size={14} />}</button><button className={`theme-option ${theme === 'light' ? 'selected' : ''}`} onClick={() => setTheme('light')}><span className="theme-preview light-preview"><i /><i /><i /></span><strong>Light</strong>{theme === 'light' && <Check size={14} />}</button></div></section>
-      <section className="panel settings-panel about-panel"><div className="settings-section-heading"><div className="settings-icon"><Database size={16} /></div><div><h2>Local configuration</h2><p>Values reported by the node process.</p></div></div><div className="config-list"><div><span>Node identifier</span><code>{connected ? 'Reported by /status' : '—'}</code></div><div><span>HTTP API</span><code>{apiURL}</code></div><div><span>Security</span><code>Loopback default · no auth</code></div><div><span>Frontend version</span><code>Studio 0.1.0</code></div></div></section>
+      <section className="panel settings-panel"><div className="settings-section-heading"><div className="settings-icon"><Terminal size={16}/></div><h2>Query editor</h2></div>
+        <div className="settings-field"><label htmlFor="editor-font">Font size</label><select id="editor-font" value={prefs.font} onChange={e => setPrefs({...prefs, font:Number(e.target.value)})}>{[12,13,14,16,18].map(n => <option key={n} value={n}>{n} px</option>)}</select></div>
+        <label className="editor-pref"><input type="checkbox" checked={prefs.wrap} onChange={e => setPrefs({...prefs, wrap:e.target.checked})}/>Wrap long lines</label>
+        <label className="editor-pref"><input type="checkbox" checked={prefs.numbers} onChange={e => setPrefs({...prefs, numbers:e.target.checked})}/>Show line numbers</label></section>
+      <section className="panel settings-panel about-panel"><div className="settings-section-heading"><div className="settings-icon"><Database size={16} /></div><div><h2>Local configuration</h2><p>Values reported by the node process.</p></div></div><div className="config-list"><div><span>Node identifier</span><code>{connected ? nodeID : '—'}</code></div><div><span>HTTP API</span><code>{apiURL}</code></div><div><span>Security</span><code>Loopback default · no auth</code></div><div><span>Frontend version</span><code>Studio 0.1.0</code></div></div></section>
       <div className="settings-security-note"><LockKeyhole size={14} /><span>The node has no authentication yet. Keep it on loopback and do not expose it to an untrusted network.</span></div>
     </div>
   </>

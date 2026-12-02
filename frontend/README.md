@@ -24,7 +24,14 @@ serves that bundle for local inspection.
 - Overview uses live status, table count, query history, events, and Prometheus
   query counters from the configured node.
 - Query workspace executes statements through `POST /query` and shows returned
-  rows or JSON. It supports result CSV export.
+  rows or JSON. Each tab keeps its own result, elapsed time and error. Select
+  text and press Ctrl+Enter to run a single statement from a longer draft.
+  Format SQL preserves quoted values and line comments. Ctrl+Space suggests
+  supported keywords, live table names and columns of the expanded table.
+  History opens a recent SQL request in a fresh tab. Results support CSV export.
+- Drag the horizontal divider to resize the editor. With keyboard focus on
+  the divider, use Up/Down for five-percentage-point steps or Home/End for
+  the bounds. Settings saves font size, line numbers and wrapping locally.
 - Data Explorer lists tables from `GET /schema`. Its table view searches and
   pages through records and supports insert, update and confirmed deletion
   through `POST /records`. The native key view uses `POST /kv`.
