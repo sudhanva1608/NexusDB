@@ -1,0 +1,46 @@
+name: nexusdb-3
+x-node: &node
+  pull_policy: never
+  image: nexusdb-node:local
+  read_only: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop: [ALL]
+  networks: [cluster]
+services:
+  studio:
+    build:
+      context: .
+      dockerfile: deployments/Dockerfile
+      target: studio
+    command: ["-nodes", "http://n1:8080,http://n2:8080,http://n3:8080"]
+    ports: ["127.0.0.1:5174:5174"]
+    networks: [cluster]
+    read_only: true
+    cap_drop: [ALL]
+  n1:
+    <<: *node
+    build:
+      context: .
+      dockerfile: deployments/Dockerfile
+      target: node
+    command: ["-id", "n1", "-listen", "0.0.0.0:8080", "-raft-listen", "0.0.0.0:9081", "-allow-remote", "-data-dir", "/data", "-peers", "n2=n2:9081,n3=n3:9081", "-cors-origins", "http://127.0.0.1:5173,http://localhost:5173"]
+    volumes: [n1:/data]
+    ports: ["127.0.0.1:8081:8080"]
+  n2:
+    <<: *node
+    command: ["-id", "n2", "-listen", "0.0.0.0:8080", "-raft-listen", "0.0.0.0:9081", "-allow-remote", "-data-dir", "/data", "-peers", "n1=n1:9081,n3=n3:9081", "-cors-origins", "http://127.0.0.1:5173,http://localhost:5173"]
+    volumes: [n2:/data]
+    ports: ["127.0.0.1:8082:8080"]
+  n3:
+    <<: *node
+    command: ["-id", "n3", "-listen", "0.0.0.0:8080", "-raft-listen", "0.0.0.0:9081", "-allow-remote", "-data-dir", "/data", "-peers", "n1=n1:9081,n2=n2:9081", "-cors-origins", "http://127.0.0.1:5173,http://localhost:5173"]
+    volumes: [n3:/data]
+    ports: ["127.0.0.1:8083:8080"]
+networks:
+  cluster:
+    driver: bridge
+volumes:
+  n1: {}
+  n2: {}
+  n3: {}

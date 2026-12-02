@@ -371,3 +371,39 @@ local state for a SQL statement.
 
 Design and implement checksummed Raft log framing and snapshot/compaction with
 restart recovery, install-snapshot catch-up, and bounded disk use.
+
+## 2026-12-01 — Original roadmap milestone 7, snapshots and recovery
+
+The previous checkpoint called consistent reads milestone 7. In the original
+brief those reads finish milestone 6. Subsequent checkpoints use the brief's numbering.
+
+Added CRC-framed Raft records with legacy JSON recovery, checksummed snapshots,
+Raft and state-machine WAL compaction, interrupted installation recovery, and
+snapshot transfer to peers missing the retained prefix. The default interval
+is 128 applied entries. Snapshot capture blocks application and currently
+requires memory proportional to live data. Uncommitted entries can grow while
+quorum is unavailable. The crash model covers process restarts.
+
+`go test -count=3 ./internal/raft` passed, including late follower installation,
+restart, damage to every byte of a framed log, and legacy migration. The native
+Windows race build still fails in runtime/cgo because cc1 lacks 64-bit support.
+The next milestone is Compose deployment and cluster monitoring APIs.
+
+## 2026-12-02 — Milestone 8 deployment and initial milestone 9 validation
+
+Built three-node and five-node Compose deployments with separate volumes,
+loopback HTTP ports and an internal Raft network. Added a Studio gateway,
+per-member RPC status, bounded SSE monitoring and interactive topology.
+Bundled Monaco with Studio so opening the editor works without Internet access.
+Full membership samples represent one observer's reachability. SQL history
+and cumulative query metrics still describe the serving node.
+
+- `docker compose up -d --build` and `docker compose -f deployments/compose.five.yml up -d --build` passed. Both gateways reported every configured member reachable, one leader, and majority sizes of two and three respectively.
+- `docker compose exec -T n1 /bin/nexus-cli -url http://studio:5174/api -query "SHOW TABLES"` returned the table listing.
+- `npm run build` passed. In `frontend`, `npm run test:e2e` with `PLAYWRIGHT_CHANNEL=msedge` passed once against each Studio origin, including selected-node details, SQL results and error handling.
+- `.tools/go/bin/go.exe test ./...` passed on Windows. `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` executed `go test -race ./...` on Linux and passed.
+
+Studio still needs native key/value browsing, editable table records, richer
+editor controls, Raft history, performance measurements and both laboratories.
+Subsequent milestones cover failure experiments, benchmarks, release testing
+and demo materials.

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -38,7 +39,7 @@ func makeTestNode(t *testing.T, id, address, dir string, peers map[string]string
 			return fmt.Errorf("unknown command %q", command.Operation)
 		}
 	}
-	node, err := raft.New(raft.Config{ID: id, ListenAddress: address, DataDir: dir, Peers: peers, ElectionTimeoutMin: 450 * time.Millisecond, ElectionTimeoutMax: 700 * time.Millisecond, HeartbeatInterval: 70 * time.Millisecond, RPCTimeout: 250 * time.Millisecond, Apply: apply})
+	node, err := raft.New(raft.Config{ID: id, ListenAddress: address, DataDir: dir, Peers: peers, ElectionTimeoutMin: 450 * time.Millisecond, ElectionTimeoutMax: 700 * time.Millisecond, HeartbeatInterval: 70 * time.Millisecond, RPCTimeout: 250 * time.Millisecond, SnapshotEvery: 4, Snapshot: store.Snapshot, Restore: store.Restore, Apply: apply})
 	if err != nil {
 		_ = store.Close()
 		t.Fatal(err)
@@ -186,7 +187,7 @@ func TestQuorumCommitCatchupPersistenceAndConcurrentCommands(t *testing.T) {
 				return fmt.Errorf("unknown command %q", command.Operation)
 			}
 		}
-		node, err := raft.New(raft.Config{ID: id, ListenAddress: addresses[id], DataDir: filepath.Join(root, id), Peers: peersFor(id, addresses), Apply: apply})
+		node, err := raft.New(raft.Config{ID: id, ListenAddress: addresses[id], DataDir: filepath.Join(root, id), Peers: peersFor(id, addresses), Restore: store.Restore, Apply: apply})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -318,6 +319,53 @@ func anyFollower(nodes map[string]testNode, leader *raft.Node) *raft.Node {
 		}
 	}
 	return nil
+}
+
+func TestOfflineFollowerInstallsSnapshotAndSuffix(t *testing.T) {
+	addresses := freeRaftAddresses(t, "n1", "n2", "n3")
+	root := t.TempDir()
+	nodes := map[string]testNode{}
+	t.Cleanup(func() {
+		for _, item := range nodes {
+			_ = item.node.Stop()
+			_ = item.store.Close()
+		}
+	})
+	start := func(id string) testNode {
+		item := makeTestNode(t, id, addresses[id], filepath.Join(root, id), peersFor(id, addresses))
+		nodes[id] = item
+		if err := item.node.Start(); err != nil {
+			t.Fatal(err)
+		}
+		return item
+	}
+	start("n1")
+	start("n2")
+	leader := waitForLeader(t, nodes, 5*time.Second)
+	for i := 0; i < 11; i++ {
+		if err := leader.Propose(raft.Command{Operation: "set", Key: "value", Value: []byte{byte(i)}}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	late := start("n3")
+	waitFor(t, 5*time.Second, func() bool {
+		v, ok, _ := late.store.Get("value")
+		return late.node.Status().LastApplied == 11 && ok && len(v) == 1 && v[0] == 10
+	})
+	if _, err := os.Stat(filepath.Join(root, "n3", "raft.snapshot")); err != nil {
+		t.Fatal(err)
+	}
+	if err := late.node.Stop(); err != nil {
+		t.Fatal(err)
+	}
+	if err := late.store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	late = start("n3")
+	v, ok, err := late.store.Get("value")
+	if err != nil || !ok || len(v) != 1 || v[0] != 10 || late.node.Status().LastApplied != 11 {
+		t.Fatalf("restart: %v, %v, %v", v, ok, err)
+	}
 }
 
 func waitFor(t *testing.T, timeout time.Duration, condition func() bool) {

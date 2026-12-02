@@ -26,7 +26,6 @@ an invalid length, checksum, operation, key/value lengths, or sequence is
 reported as corruption. This policy avoids discarding complete records whose
 integrity check failed.
 
-The WAL is not compacted yet, has no snapshot support, and uses a single file
-for the whole database. Power-loss durability depends on the guarantees of the
+Snapshot publication replaces the WAL with one checksummed record per live key. Power-loss durability depends on the guarantees of the
 filesystem and storage device; the implementation explicitly syncs each WAL
 write but has not been validated under hardware failure.

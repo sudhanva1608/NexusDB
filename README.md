@@ -8,10 +8,10 @@ query execution, networked replication, and a real web client.
 > **Status:** Early development. The current milestones provide an in-memory
 > key-value engine, local persistent WAL, a small SQL-like query engine, and
 > custom Raft leader elections with per-key replicated log commitment. An early
-> NexusDB Studio web preview is available for the node API. Linearizable reads,
-> are served through a majority-confirmed leader read barrier. Snapshots and log
-> compaction are not implemented. This is not production-ready and makes no
-> full ACID claim.
+> NexusDB Studio connects to the node API. SQL reads require a leader and a
+> majority. Nodes checkpoint the state machine every 128 applied entries,
+> compact the Raft log and database WAL, and transfer snapshots to lagging peers.
+> This is an early development release.
 
 ## Current milestone
 
@@ -27,6 +27,26 @@ leader advances the commit index. Read-only SQL is served by the leader after a
 majority-confirmed read barrier; followers reject reads and writes.
 See the [architecture docs](docs/architecture/overview.md), [Raft guide](docs/algorithms/raft-elections.md),
 and [learning guides](docs/learning/).
+
+## Start a local cluster
+
+From the repository root, start three database processes and Studio with Docker Compose.
+
+```sh
+docker compose up -d --build
+docker compose exec -T n1 /bin/nexus-cli -url http://studio:5174/api -query "SHOW TABLES"
+```
+
+Open [Studio](http://127.0.0.1:5174). Its gateway exposes the REST API at
+`http://127.0.0.1:5174/api`. The three direct node APIs listen on loopback
+ports 8081–8083. Only the leader accepts SQL. Studio chooses a node before
+forwarding each request and sends the request body once.
+
+For five nodes, run `docker compose -f deployments/compose.five.yml up -d --build`
+and open [five-node Studio](http://127.0.0.1:5175). Its direct ports are
+8181–8185. The deployments have independent networks and named volumes.
+Use `docker compose stop` or `docker compose -f deployments/compose.five.yml stop`
+to stop the corresponding cluster and retain its data.
 
 ## Development
 
@@ -49,7 +69,8 @@ go run ./cmd/nexus-cli -url http://127.0.0.1:8080
 The React Studio preview includes a live node overview, SQL editor and results,
 read-only table browsing, local Raft election state, query counters, recent
 query events, and API/theme settings. It only displays fields provided by the
-current node API; it does not imply replicated data or cluster-wide health.
+current node API. Cluster topology shows the latest reachability and Raft
+state sampled from each configured member. The SQL editor ships with Studio.
 
 Start the node with the Vite development origin allowed, then run the frontend
 in a second terminal:

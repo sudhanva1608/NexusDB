@@ -97,6 +97,31 @@ func (s *PersistentStore) Keys(prefix string) []string { return s.store.Keys(pre
 
 func (s *PersistentStore) Len() int { return s.store.Len() }
 
+func (s *PersistentStore) Snapshot() ([]byte, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return nil, wal.ErrClosed
+	}
+	return wal.Snapshot(s.store.values), nil
+}
+
+func (s *PersistentStore) Restore(data []byte) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed {
+		return wal.ErrClosed
+	}
+	values, err := s.log.Restore(data)
+	if err != nil {
+		return err
+	}
+	s.store.mu.Lock()
+	s.store.values = values
+	s.store.mu.Unlock()
+	return nil
+}
+
 func (s *PersistentStore) Close() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

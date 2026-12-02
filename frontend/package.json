@@ -6,15 +6,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "prebuild": "node scripts/editor-assets.mjs",
+    "predev": "node scripts/editor-assets.mjs"
   },
   "dependencies": {
     "@monaco-editor/react": "^4.7.0",
     "lucide-react": "^0.468.0",
+    "monaco-editor": "0.58.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "typescript": "~5.6.3",

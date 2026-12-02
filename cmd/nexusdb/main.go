@@ -23,6 +23,7 @@ import (
 func main() {
 	var nodeID, listen, raftListen, peersRaw, dataDir, corsOrigins string
 	var allowRemote bool
+	var snapshotEvery uint64
 	flag.StringVar(&nodeID, "id", "node1", "node identifier")
 	flag.StringVar(&listen, "listen", "127.0.0.1:8080", "HTTP listen address")
 	flag.StringVar(&raftListen, "raft-listen", "127.0.0.1:9081", "Raft RPC listen address")
@@ -30,6 +31,7 @@ func main() {
 	flag.StringVar(&dataDir, "data-dir", "./data/node1", "persistent data directory")
 	flag.StringVar(&corsOrigins, "cors-origins", "", "comma-separated allowed browser origins")
 	flag.BoolVar(&allowRemote, "allow-remote", false, "allow a non-loopback listen address (no authentication is configured)")
+	flag.Uint64Var(&snapshotEvery, "snapshot-every", 128, "snapshot after this many applied entries (0 disables automatic snapshots)")
 	flag.Parse()
 	peers, err := parsePeers(peersRaw)
 	if err != nil {
@@ -53,7 +55,7 @@ func main() {
 		slog.Error("open database", "error", err)
 		os.Exit(1)
 	}
-	raftNode, err := raft.New(raft.Config{ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers, Apply: func(command raft.Command) error {
+	raftNode, err := raft.New(raft.Config{ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers, SnapshotEvery: snapshotEvery, Snapshot: store.Snapshot, Restore: store.Restore, Apply: func(command raft.Command) error {
 		switch command.Operation {
 		case "set":
 			return store.Set(command.Key, command.Value)
@@ -85,7 +87,7 @@ func main() {
 	}
 	engine := executor.New(replicatedStore)
 	origins := splitOrigins(corsOrigins)
-	service := api.New(engine, api.Options{NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
+	service := api.New(engine, api.Options{Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
 		status := raftNode.Status()
 		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount, CommitIndex: status.CommitIndex, LastLogIndex: status.LastLogIndex, LastApplied: status.LastApplied}
 	}})

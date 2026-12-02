@@ -90,10 +90,15 @@ go run ./cmd/nexusdb -id node1 -listen 127.0.0.1:8080 -data-dir ./data/node1 -co
 The Studio preview consumes `/status`, `/schema`, `/history`, `/events`, and
 `/metrics` for display and sends SQL-like statements to `POST /query`. Those
 endpoints describe one local node. Commit index reports local Raft progress;
-peer health and cluster-wide monitoring are not exposed yet.
+inspect the other configured members through `GET /cluster`. Its response
+contains the observer ID, sample time, reachable count, majority size, and
+one entry per member. Each reachable member reports its own term, role and
+indexes. Reachability is relative to the observer at the time of its probe.
+`GET /cluster/stream` emits the same payload as a named `cluster` SSE event,
+immediately and then every two seconds. Each node admits eight streams.
 
 The engine accepts requests concurrently at the HTTP layer, but one `Executor`
 serializes query execution in-process. Metrics cover query counts, errors, and
 duration only. Raft state and indexes are available through `/status`; CPU,
-memory, disk, per-peer replication health, and cluster-wide metrics are not
+memory, disk and cluster-wide throughput metrics are not
 available.

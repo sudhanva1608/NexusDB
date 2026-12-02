@@ -5,7 +5,7 @@
 `internal/raft` implements custom elections, TCP RequestVote and AppendEntries
 RPCs, a durable command log, majority commit for individual key mutations,
 follower suffix repair, recovery into the local WAL, and a majority-confirmed
-leader read barrier. It does not implement snapshots, log compaction, dynamic
+leader read barrier. It does not implement dynamic
 membership, RPC authentication, or TLS. It uses Go's standard `net/rpc`, not
 an external Raft library.
 
@@ -57,11 +57,10 @@ and appends one no-op per SQL statement.
 ## Persistence and recovery
 
 `<data-dir>/raft.state` stores `currentTerm`, `votedFor`, `commitIndex`, and
-`lastApplied`. `<data-dir>/raft.log` stores the current JSON entry array. Both
-are written through synced temporary files and atomic replacement. The full
-JSON array is rewritten on append and suffix repair, and is intended for small
-learning clusters. `PersistentStore` separately syncs applied commands to
-`nexus.wal`. If the process stops after applying to the WAL but before saving
+`lastApplied`. `<data-dir>/raft.log` stores CRC-framed entries following the latest snapshot.
+Legacy JSON logs upgrade on the next save. The node verifies frame integrity and
+the declared record count before replay. Each write replaces the retained log.
+If the process stops after applying to the WAL but before saving
 `lastApplied`, startup can safely reapply Set/Delete. On startup, committed
 entries beyond `lastApplied` are replayed before the node starts listening.
 
@@ -70,7 +69,7 @@ entries beyond `lastApplied` are replayed before the node starts listening.
 Membership is static and supplied through `--peers`; each node must use the
 same IDs and addresses. The node API listens on loopback by default. Raft RPC
 has no authentication or TLS, so remote use is unsafe on untrusted networks.
-There are no snapshots, log compaction, cluster-wide health checks, or
+There are no cluster-wide health checks or
 transactional multi-key SQL writes.
 
 ## Testing

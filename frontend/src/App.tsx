@@ -1,6 +1,7 @@
+import Topology from './Topology'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import Editor, { type OnMount } from '@monaco-editor/react'
+import Editor, { loader, type OnMount } from '@monaco-editor/react'
 import {
   Activity, AlertCircle, ArrowDown, ArrowUpRight, Check, ChevronDown,
   CircleHelp, Clock3, Command, Database, Download, ExternalLink, FileCode2,
@@ -9,7 +10,9 @@ import {
   Wifi, WifiOff, X,
 } from 'lucide-react'
 
-type Page = 'overview' | 'query' | 'data' | 'consensus' | 'metrics' | 'events' | 'settings'
+loader.config({ paths: { vs: '/vendor/monaco/vs' } })
+
+type Page = 'topology' | 'overview' | 'query' | 'data' | 'consensus' | 'metrics' | 'events' | 'settings'
 type NodeStatus = {
   node_id: string; state: string; listen_address: string; data_dir: string
   consensus: string; raft_role?: string; raft_term?: number; raft_voted_for?: string
@@ -23,8 +26,8 @@ type Metrics = { queries: number; errors: number; durationSeconds: number }
 type Tab = { id: number; name: string; value: string }
 type Theme = 'dark' | 'light'
 
-const defaultAPI = 'http://127.0.0.1:8080'
-const defaultQuery = 'SELECT *\nFROM students\nORDER BY id\nLIMIT 100;'
+const defaultAPI = import.meta.env.VITE_NODE_API === '/api' ? window.location.origin + '/api' : 'http://127.0.0.1:8080'
+const defaultQuery = 'SHOW TABLES;'
 
 async function apiRequest<T>(base: string, path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${base.replace(/\/$/, '')}${path}`, init)
@@ -91,7 +94,7 @@ function App() {
     try {
       const [node, schema, queryHistory, eventLog, metricText] = await Promise.all([
         apiRequest<NodeStatus>(apiURL, '/status'),
-        apiRequest<QueryResult>(apiURL, '/schema'),
+        apiRequest<QueryResult>(apiURL, '/schema').catch(() => null),
         apiRequest<{ queries: QueryRecord[] }>(apiURL, '/history'),
         apiRequest<{ events: EventRecord[] }>(apiURL, '/events'),
         fetch(`${apiURL.replace(/\/$/, '')}/metrics`).then(async (response) => {
@@ -100,9 +103,9 @@ function App() {
         }),
       ])
       setStatus(node)
-      setTables(schema.rows.map((row) => String(row[0] ?? '')))
-      setHistory(queryHistory.queries)
-      setEvents(eventLog.events)
+      setTables((schema?.rows ?? []).map((row) => String(row[0] ?? '')))
+      setHistory(queryHistory.queries ?? [])
+      setEvents(eventLog.events ?? [])
       setMetrics(parseMetrics(metricText))
       setConnected(true)
       setConnectionError('')
@@ -144,7 +147,7 @@ function App() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }),
       })
       setQueryDuration(performance.now() - start)
-      setQueryResult(result)
+      setQueryResult({ ...result, columns: result.columns ?? [], rows: result.rows ?? [] })
       setResultMode('table')
       void refresh()
     } catch (error) {
@@ -255,6 +258,7 @@ function App() {
         </nav>
         <div className="nav-group-label nav-spaced">OBSERVABILITY</div>
         <nav className="primary-nav">
+          <NavItem active={page === 'topology'} icon={<GitBranch size={16} />} label="Cluster topology" onClick={() => setPage('topology')} />
           <NavItem active={page === 'consensus'} icon={<GitBranch size={16} />} label="Raft consensus" onClick={() => setPage('consensus')} />
           <NavItem active={page === 'metrics'} icon={<Gauge size={16} />} label="Performance" onClick={() => setPage('metrics')} />
           <NavItem active={page === 'events'} icon={<History size={16} />} label="Logs & events" onClick={() => setPage('events')} />
@@ -290,6 +294,7 @@ function App() {
           {page === 'overview' && <Overview status={status} connected={connected} tables={tables} metrics={metrics} averageQueryMs={averageQueryMs} events={events} history={history} lastUpdated={lastUpdated} onNavigate={setPage} onRunQuery={(query) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: query } : tab)); setPage('query') }} />}
           {page === 'query' && <QueryWorkspace apiURL={apiURL} tabs={tabs} activeTab={activeTab} activeQuery={activeQuery} result={queryResult} running={queryRunning} error={queryError} duration={queryDuration} resultMode={resultMode} setResultMode={setResultMode} onSelectTab={setActiveTab} onSetTabValue={setTabValue} onAddTab={addTab} onCloseTab={closeTab} onEditorMount={handleEditorMount} onRun={() => void executeQuery(false)} onRunSelected={() => void executeQuery(true)} onExport={exportCSV} tables={tables} onRefreshTables={() => void refresh(true)} onSelectTable={(table) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT *\nFROM ${table}\nLIMIT 100;` } : tab)) }} />}
           {page === 'data' && <DataExplorer tables={tables} selectedTable={selectedTable} result={tableResult} loading={tableLoading} search={tableSearch} setSearch={setTableSearch} visibleRows={visibleDataRows} onSelect={openTable} onRefresh={() => selectedTable && void openTable(selectedTable)} onNewQuery={() => { setPage('query'); if (selectedTable) setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT * FROM ${selectedTable} LIMIT 100;` } : tab)) }} />}
+          {page === 'topology' && <Topology api={apiURL} />}
           {page === 'consensus' && <ConsensusPage status={status} connected={connected} lastUpdated={lastUpdated} />}
           {page === 'metrics' && <MetricsPage metrics={metrics} averageQueryMs={averageQueryMs} history={history} connected={connected} />}
           {page === 'events' && <EventsPage events={visibleEvents} history={history} filter={eventFilter} setFilter={setEventFilter} connected={connected} />}
@@ -302,11 +307,11 @@ function App() {
 }
 
 function NavItem({ active, icon, label, badge, onClick }: { active: boolean; icon: ReactNode; label: string; badge?: string; onClick: () => void }) {
-  return <button className={`nav-item ${active ? 'active' : ''}`} onClick={onClick}>{icon}<span>{label}</span>{badge && <small>{badge}</small>}</button>
+  return <button aria-label={label} title={label} className={`nav-item ${active ? 'active' : ''}`} onClick={onClick}>{icon}<span>{label}</span>{badge && <small>{badge}</small>}</button>
 }
 
 function pageTitle(page: Page) {
-  return ({ overview: 'Overview', query: 'Query workspace', data: 'Data explorer', consensus: 'Raft consensus', metrics: 'Performance', events: 'Logs & events', settings: 'Settings' } as const)[page]
+  return ({ topology: 'Cluster topology', overview: 'Overview', query: 'Query workspace', data: 'Data explorer', consensus: 'Raft consensus', metrics: 'Performance', events: 'Logs & events', settings: 'Settings' } as const)[page]
 }
 
 function PageHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description: string; action?: ReactNode }) {
@@ -452,7 +457,7 @@ function ConsensusPage({ status, connected, lastUpdated }: { status: NodeStatus 
     </div>
     <div className="panel consensus-panel"><div className="panel-heading"><div><h2>Local log state</h2><p>Fetched from this node's status endpoint</p></div><span className="live-label"><span className={`connection-dot ${connected ? 'online' : 'offline'}`} />{connected ? 'LIVE' : 'OFFLINE'}</span></div>
       {status ? <div className="consensus-node-card"><div className="consensus-node-icon"><Database size={20} /></div><div className="consensus-node-info"><strong>{status.node_id}</strong><span>{status.listen_address}</span></div><span className={`role-badge ${status.raft_role || ''}`}>{status.raft_role || 'starting'}</span><div className="consensus-node-meta"><span>Term <b>{status.raft_term ?? '—'}</b></span><span>Leader <b>{status.raft_leader_id || 'None'}</b></span><span>Vote <b>{status.raft_voted_for || '—'}</b></span><span>Commit <b>{status.raft_commit_index ?? 0}</b></span></div></div> : <EmptyState icon={<WifiOff size={17} />} title="Raft status unavailable" text="Connect to a NexusDB node to inspect election state." />}
-      <div className="consensus-disclaimer"><AlertCircle size={15} /><div><strong>Current consistency limits</strong><p>SQL statements require a current leader and majority-confirmed barrier. Data writes then wait for majority log replication before applying. Follower requests fail; multi-key SQL statements are not atomic, snapshots are not implemented, and a write that loses quorum can have an uncertain outcome.</p></div></div>
+      <div className="consensus-disclaimer"><AlertCircle size={15} /><div><strong>Current consistency limits</strong><p>SQL statements require a current leader and majority-confirmed barrier. Data writes then wait for majority log replication before applying. Follower requests fail; multi-key SQL statements can partially commit, and a write that loses quorum can have an uncertain outcome.</p></div></div>
       <div className="consensus-footer"><span>Static peer membership</span><span>Last status update: {lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</span></div>
     </div>
   </>

@@ -6,8 +6,7 @@ NexusDB is designed as a small, understandable distributed database. Current
 milestones implement an in-memory key-value state machine, a local checksummed
 write-ahead log, a limited SQL-like query pipeline, a local REST/CLI node, and
 custom Raft elections with majority-committed per-key mutations over TCP. An
-early Studio client is available. Linearizable reads, snapshots, and log
-compaction remain future work.
+early Studio client is available. Leader reads require a quorum. Nodes compact applied entries into snapshots.
 
 ```mermaid
 flowchart LR
@@ -30,7 +29,7 @@ flowchart LR
 - `internal/lexer`, `internal/parser`, `internal/ast`, `internal/planner`, and
   `internal/executor` implement the current query processing pipeline.
 - `internal/raft` owns elections, durable command-log replication, and
-  majority-commit decisions. Snapshotting and log compaction remain future work.
+  majority-commit decisions. Snapshot installation supports lagging peers.
 - `internal/transport` will carry peer RPCs between independent processes.
 - `internal/api` will expose query and operational endpoints to clients.
 - `frontend` will display data returned by the running API; it will not invent
@@ -48,8 +47,7 @@ contains a monotonically increasing sequence, operation, key/value lengths,
 key, and value. `PersistentStore` appends and syncs the entry before applying
 the change to its in-memory map. Startup replays contiguous records and
 truncates only an incomplete trailing frame. A complete record with invalid
-structure or checksum causes an explicit corruption error. Compaction and
-snapshots are future work.
+structure or checksum causes an explicit corruption error. Snapshots compact the WAL to the current live keys.
 
 ## Current query language
 
@@ -74,7 +72,7 @@ The complete current grammar is documented in
 Each `raft.Node` listens on its own TCP address and stores term, vote, commit
 index, and applied index in `raft.state`; its uncompacted command log is stored
 in `raft.log`. Both files are atomically replaced after syncing a temporary
-file. The current log format rewrites the full JSON log for each append or
+file. The current log format rewrites the retained framed log for each append or
 suffix repair, so it is intended for learning and small datasets, not high
 write volume. A candidate includes its last log index and term in RequestVote;
 voters reject candidates with stale logs.
@@ -98,8 +96,7 @@ without quorum are unavailable. Writes submitted to a follower fail with a
 not-leader error; there is no forwarding. If quorum is lost, the client can
 receive an error while its uncommitted command remains in the log; that
 command may be committed later. Multi-key UPDATE, DELETE, and DROP remain
-sequential and are not atomic as a group. Snapshots and log compaction are not
-implemented, and Raft RPC has no authentication or TLS.
+sequential and are not atomic as a group. Raft RPC uses plain TCP.
 
 ## Current mutation path
 

@@ -93,13 +93,13 @@ func loadLog(dir string) ([]LogEntry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("raft: read log: %w", err)
 	}
-	var entries []LogEntry
-	if err := json.Unmarshal(data, &entries); err != nil {
+	entries, err := decodeLog(data)
+	if err != nil {
 		return nil, fmt.Errorf("raft: decode log file %q: %w", path, err)
 	}
 	var previousTerm uint64
 	for i, entry := range entries {
-		if entry.Index != uint64(i+1) || entry.Term == 0 || entry.Term < previousTerm || !validCommand(entry.Command) {
+		if entry.Index == 0 || (i > 0 && entry.Index != entries[i-1].Index+1) || entry.Term == 0 || entry.Term < previousTerm || !validCommand(entry.Command) {
 			return nil, fmt.Errorf("raft: invalid log entry at position %d", i+1)
 		}
 		previousTerm = entry.Term
@@ -127,11 +127,14 @@ func saveLog(dir string, entries []LogEntry) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return fmt.Errorf("raft: create log directory: %w", err)
 	}
-	data, err := json.Marshal(entries)
+	data, err := encodeLog(entries)
 	if err != nil {
 		return fmt.Errorf("raft: encode log: %w", err)
 	}
-	path := filepath.Join(dir, logFileName)
+	return replaceFile(filepath.Join(dir, logFileName), data)
+}
+
+func replaceFile(path string, data []byte) error {
 	temp := path + ".tmp"
 	file, err := os.OpenFile(temp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
 	if err != nil {

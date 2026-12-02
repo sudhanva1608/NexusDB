@@ -20,6 +20,7 @@ const maxQueryBytes = 1 << 20
 const historyLimit = 500
 
 type Options struct {
+	Cluster        func() raft.ClusterView
 	NodeID         string
 	ListenAddress  string
 	DataDir        string
@@ -39,6 +40,7 @@ type ConsensusStatus struct {
 }
 
 type Server struct {
+	streams       chan struct{}
 	engine        *executor.Executor
 	options       Options
 	mux           sync.RWMutex
@@ -90,7 +92,7 @@ func New(engine *executor.Executor, options Options) *Server {
 	if options.ListenAddress == "" {
 		options.ListenAddress = "127.0.0.1:8080"
 	}
-	return &Server{engine: engine, options: options, history: make([]QueryRecord, 0), events: make([]Event, 0)}
+	return &Server{engine: engine, options: options, streams: make(chan struct{}, 8), history: make([]QueryRecord, 0), events: make([]Event, 0)}
 }
 
 func (s *Server) Handler() http.Handler {
@@ -100,10 +102,23 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/schema", s.schema)
 	mux.HandleFunc("/schema/", s.schema)
 	mux.HandleFunc("/status", s.status)
+	mux.HandleFunc("/cluster", s.cluster)
+	mux.HandleFunc("/cluster/stream", s.clusterStream)
 	mux.HandleFunc("/history", s.queryHistory)
 	mux.HandleFunc("/events", s.eventLog)
 	mux.HandleFunc("/metrics", s.metrics)
 	return s.cors(mux)
+}
+
+func (s *Server) cluster(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodGet) {
+		return
+	}
+	if s.options.Cluster == nil {
+		writeError(w, http.StatusServiceUnavailable, "cluster inspection unavailable")
+		return
+	}
+	writeJSON(w, http.StatusOK, s.options.Cluster())
 }
 
 func (s *Server) HTTPServer() *http.Server {

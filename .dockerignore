@@ -1,0 +1,15 @@
+**
+!go.mod
+!cmd/
+!cmd/**
+!internal/
+!internal/**
+!deployments/
+!deployments/**
+
+!frontend/
+!frontend/**
+frontend/node_modules
+frontend/dist
+frontend/*.tsbuildinfo
+frontend/public/vendor

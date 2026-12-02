@@ -6,8 +6,10 @@
 /frontend/*.tsbuildinfo
 /results/
 /coverage.out
+/frontend/test-results/
+/frontend/playwright-report/
 /.env
 /.env.*
 !.env.example
 *.log
-/.tools/
+/frontend/public/vendor/

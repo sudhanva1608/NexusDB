@@ -30,6 +30,9 @@ type Config struct {
 	HeartbeatInterval  time.Duration
 	RPCTimeout         time.Duration
 	Apply              func(Command) error
+	Snapshot           func() ([]byte, error)
+	Restore            func([]byte) error
+	SnapshotEvery      uint64
 }
 
 type Status struct {
@@ -56,6 +59,7 @@ type RequestVoteResponse struct {
 	VoteGranted bool
 }
 type AppendEntriesRequest struct {
+	Snapshot     *Snapshot
 	Term         uint64
 	LeaderID     string
 	PrevLogIndex uint64
@@ -71,6 +75,8 @@ type AppendEntriesResponse struct {
 }
 
 type Node struct {
+	snap          Snapshot
+	diskFault     error
 	cfg           Config
 	mu            sync.Mutex
 	state         persistentState
@@ -141,6 +147,9 @@ func New(cfg Config) (*Node, error) {
 		}
 		peers[id] = address
 	}
+	if cfg.SnapshotEvery > 0 && (cfg.Snapshot == nil || cfg.Restore == nil) {
+		return nil, errors.New("raft: snapshot interval requires capture and restore callbacks")
+	}
 	cfg.Peers = peers
 	state, err := loadState(cfg.DataDir)
 	if err != nil {
@@ -158,7 +167,11 @@ func New(cfg Config) (*Node, error) {
 	if err != nil {
 		return nil, err
 	}
-	if state.CommitIndex > uint64(len(log)) || state.LastApplied > state.CommitIndex {
+	snap, log, err := recoverSnapshot(cfg, &state, log)
+	if err != nil {
+		return nil, err
+	}
+	if state.CommitIndex > snap.Index+uint64(len(log)) || state.LastApplied > state.CommitIndex {
 		return nil, errors.New("raft: persistent commit state is ahead of the log")
 	}
 	if state.CommitIndex != 0 && cfg.Apply == nil {
@@ -168,7 +181,7 @@ func New(cfg Config) (*Node, error) {
 	for id := range peers {
 		replicateMu[id] = &sync.Mutex{}
 	}
-	return &Node{cfg: cfg, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
+	return &Node{cfg: cfg, snap: snap, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
 }
 
 func (n *Node) Start() error {
@@ -232,7 +245,7 @@ func (n *Node) Stop() error {
 func (n *Node) Status() Status {
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	return Status{ID: n.cfg.ID, Role: n.role, Term: n.state.CurrentTerm, VotedFor: n.state.VotedFor, LeaderID: n.leaderID, PeerCount: len(n.cfg.Peers), CommitIndex: n.state.CommitIndex, LastLogIndex: uint64(len(n.log)), LastApplied: n.state.LastApplied, LastError: n.lastError}
+	return Status{ID: n.cfg.ID, Role: n.role, Term: n.state.CurrentTerm, VotedFor: n.state.VotedFor, LeaderID: n.leaderID, PeerCount: len(n.cfg.Peers), CommitIndex: n.state.CommitIndex, LastLogIndex: n.lastIndexLocked(), LastApplied: n.state.LastApplied, LastError: n.lastError}
 }
 
 func (n *Node) Address() string {
@@ -267,7 +280,7 @@ func (n *Node) Propose(command Command) error {
 		n.mu.Unlock()
 		return errors.New("raft: node is stopped")
 	}
-	entry := LogEntry{Index: uint64(len(n.log)) + 1, Term: n.state.CurrentTerm, Command: cloneCommand(command)}
+	entry := LogEntry{Index: n.lastIndexLocked() + 1, Term: n.state.CurrentTerm, Command: cloneCommand(command)}
 	n.log = append(n.log, entry)
 	if err := saveLog(n.cfg.DataDir, n.log); err != nil {
 		n.log = n.log[:len(n.log)-1]
@@ -294,7 +307,7 @@ func (n *Node) Propose(command Command) error {
 
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if n.role != Leader || n.state.CurrentTerm != term {
+	if n.stopped || n.diskFault != nil || n.role != Leader || n.state.CurrentTerm != term {
 		return ErrNotLeader
 	}
 	if n.state.CommitIndex < entry.Index {
@@ -319,16 +332,16 @@ func (n *Node) ReadBarrier() error {
 
 func (n *Node) lastLogLocked() (uint64, uint64) {
 	if len(n.log) == 0 {
-		return 0, 0
+		return n.snap.Index, n.snap.Term
 	}
 	entry := n.log[len(n.log)-1]
 	return entry.Index, entry.Term
 }
 
 func (n *Node) advanceCommitLocked() error {
-	lastIndex := uint64(len(n.log))
+	lastIndex := n.lastIndexLocked()
 	for index := lastIndex; index > n.state.CommitIndex; index-- {
-		if n.log[index-1].Term != n.state.CurrentTerm {
+		if n.log[index-n.snap.Index-1].Term != n.state.CurrentTerm {
 			continue
 		}
 		replicated := 1
@@ -353,13 +366,13 @@ func (n *Node) advanceCommitLocked() error {
 func (n *Node) applyCommittedLocked() error {
 	for n.state.LastApplied < n.state.CommitIndex {
 		index := n.state.LastApplied + 1
-		if index == 0 || index > uint64(len(n.log)) {
+		if index == 0 || index > n.lastIndexLocked() {
 			return fmt.Errorf("raft: committed index %d is outside the log", index)
 		}
 		if n.cfg.Apply == nil {
 			return errors.New("raft: committed log recovery requires an apply function")
 		}
-		command := cloneCommand(n.log[index-1].Command)
+		command := cloneCommand(n.log[index-n.snap.Index-1].Command)
 		var err error
 		if command.Operation != "noop" {
 			err = n.cfg.Apply(command)
@@ -373,7 +386,7 @@ func (n *Node) applyCommittedLocked() error {
 		}
 	}
 	n.lastError = ""
-	return nil
+	return n.maybeCompactLocked()
 }
 
 func cloneCommand(command Command) Command {
@@ -469,7 +482,7 @@ func (n *Node) heartbeatLoop() {
 
 func (n *Node) startElection() {
 	n.mu.Lock()
-	if n.stopped || n.role == Leader {
+	if n.diskFault != nil || n.stopped || n.role == Leader {
 		n.mu.Unlock()
 		return
 	}
@@ -517,6 +530,10 @@ func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64
 		return
 	}
 	n.mu.Lock()
+	if n.stopped || n.diskFault != nil {
+		n.mu.Unlock()
+		return
+	}
 	if response.Term > n.state.CurrentTerm {
 		n.becomeFollowerLocked(response.Term, "")
 		if err := saveState(n.cfg.DataDir, n.state); err != nil {
@@ -540,14 +557,14 @@ func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64
 
 func (n *Node) becomeLeader(term uint64) {
 	n.mu.Lock()
-	if n.role != Candidate || n.state.CurrentTerm != term {
+	if n.stopped || n.diskFault != nil || n.role != Candidate || n.state.CurrentTerm != term {
 		n.mu.Unlock()
 		return
 	}
 	n.role = Leader
 	n.leaderID = n.cfg.ID
 	n.lastError = ""
-	lastIndex := uint64(len(n.log))
+	lastIndex := n.lastIndexLocked()
 	for peerID := range n.cfg.Peers {
 		n.nextIndex[peerID] = lastIndex + 1
 		n.matchIndex[peerID] = 0
@@ -559,7 +576,7 @@ func (n *Node) becomeLeader(term uint64) {
 
 func (n *Node) broadcastHeartbeat(term uint64) {
 	n.mu.Lock()
-	if n.role != Leader || n.state.CurrentTerm != term {
+	if n.stopped || n.diskFault != nil || n.role != Leader || n.state.CurrentTerm != term {
 		n.mu.Unlock()
 		return
 	}
@@ -579,7 +596,7 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 	n.mu.Unlock()
 	for attempts := 0; attempts < maxAttempts; attempts++ {
 		n.mu.Lock()
-		if n.role != Leader || n.state.CurrentTerm != term {
+		if n.stopped || n.diskFault != nil || n.role != Leader || n.state.CurrentTerm != term {
 			n.mu.Unlock()
 			return false
 		}
@@ -588,17 +605,20 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 			next = 1
 			n.nextIndex[peerID] = next
 		}
-		if next > uint64(len(n.log))+1 {
-			next = uint64(len(n.log)) + 1
+		if next > n.lastIndexLocked()+1 {
+			next = n.lastIndexLocked() + 1
 			n.nextIndex[peerID] = next
 		}
 		prevIndex := next - 1
-		prevTerm := uint64(0)
-		if prevIndex > 0 {
-			prevTerm = n.log[prevIndex-1].Term
+		request := AppendEntriesRequest{Term: term, LeaderID: n.cfg.ID, LeaderCommit: n.state.CommitIndex}
+		if next <= n.snap.Index {
+			snapshot := n.snap
+			request.Snapshot = &snapshot
+		} else {
+			request.PrevLogIndex = prevIndex
+			request.PrevLogTerm = n.termAtLocked(prevIndex)
+			request.Entries = cloneEntries(n.log[next-n.snap.Index-1:])
 		}
-		entries := cloneEntries(n.log[next-1:])
-		request := AppendEntriesRequest{Term: term, LeaderID: n.cfg.ID, PrevLogIndex: prevIndex, PrevLogTerm: prevTerm, Entries: entries, LeaderCommit: n.state.CommitIndex}
 		address := n.cfg.Peers[peerID]
 		n.mu.Unlock()
 
@@ -616,12 +636,15 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 			n.signalElectionReset()
 			return false
 		}
-		if n.role != Leader || n.state.CurrentTerm != term {
+		if n.stopped || n.diskFault != nil || n.role != Leader || n.state.CurrentTerm != term {
 			n.mu.Unlock()
 			return false
 		}
 		if response.Success {
-			matched := prevIndex + uint64(len(entries))
+			matched := prevIndex + uint64(len(request.Entries))
+			if request.Snapshot != nil {
+				matched = request.Snapshot.Index
+			}
 			if response.MatchIndex < matched {
 				matched = response.MatchIndex
 			}
@@ -645,6 +668,9 @@ func (n *Node) replicateToPeer(peerID string, term uint64) bool {
 		if conflict == 0 {
 			conflict = 1
 		}
+		if response.ConflictIndex > next && response.ConflictIndex <= n.lastIndexLocked()+1 {
+			conflict = response.ConflictIndex
+		}
 		n.nextIndex[peerID] = conflict
 		n.mu.Unlock()
 	}
@@ -655,7 +681,7 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	response := RequestVoteResponse{Term: n.state.CurrentTerm}
-	if request.CandidateID == "" || request.CandidateID == n.cfg.ID {
+	if n.stopped || n.diskFault != nil || request.CandidateID == "" || request.CandidateID == n.cfg.ID {
 		return response, nil
 	}
 	if _, known := n.cfg.Peers[request.CandidateID]; !known {
@@ -694,7 +720,7 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	response := AppendEntriesResponse{Term: n.state.CurrentTerm}
-	if request.LeaderID == "" || request.LeaderID == n.cfg.ID {
+	if n.stopped || n.diskFault != nil || request.LeaderID == "" || request.LeaderID == n.cfg.ID {
 		return response, nil
 	}
 	if _, known := n.cfg.Peers[request.LeaderID]; !known {
@@ -714,16 +740,22 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 		n.leaderID = request.LeaderID
 	}
 	response.Term = n.state.CurrentTerm
-	lastIndex := uint64(len(n.log))
+	lastIndex := n.lastIndexLocked()
+	if request.Snapshot != nil {
+		return n.installSnapshotLocked(request)
+	}
+	if request.PrevLogIndex < n.snap.Index {
+		return AppendEntriesResponse{Term: n.state.CurrentTerm, ConflictIndex: n.snap.Index + 1}, nil
+	}
 	if request.PrevLogIndex > lastIndex {
 		response.ConflictIndex = lastIndex + 1
 		n.signalElectionReset()
 		return response, nil
 	}
-	if request.PrevLogIndex > 0 && n.log[request.PrevLogIndex-1].Term != request.PrevLogTerm {
-		conflictTerm := n.log[request.PrevLogIndex-1].Term
+	if request.PrevLogIndex > 0 && n.termAtLocked(request.PrevLogIndex) != request.PrevLogTerm {
+		conflictTerm := n.termAtLocked(request.PrevLogIndex)
 		first := request.PrevLogIndex
-		for first > 1 && n.log[first-2].Term == conflictTerm {
+		for first > n.snap.Index+1 && n.termAtLocked(first-1) == conflictTerm {
 			first--
 		}
 		response.ConflictIndex = first
@@ -739,15 +771,15 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 			return AppendEntriesResponse{Term: n.state.CurrentTerm}, errors.New("raft: invalid AppendEntries log entry")
 		}
 		previousTerm = incoming.Term
-		if incoming.Index <= uint64(len(updatedLog)) {
-			local := updatedLog[incoming.Index-1]
+		if incoming.Index <= n.snap.Index+uint64(len(updatedLog)) {
+			local := updatedLog[incoming.Index-n.snap.Index-1]
 			if local.Term == incoming.Term && commandsEqual(local.Command, incoming.Command) {
 				continue
 			}
 			if incoming.Index <= n.state.CommitIndex {
 				return AppendEntriesResponse{Term: n.state.CurrentTerm}, errors.New("raft: attempted to replace a committed log entry")
 			}
-			updatedLog = updatedLog[:incoming.Index-1]
+			updatedLog = updatedLog[:incoming.Index-n.snap.Index-1]
 			changed = true
 		}
 		updatedLog = append(updatedLog, cloneEntries([]LogEntry{incoming})[0])
@@ -760,7 +792,7 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 		}
 		n.log = updatedLog
 	}
-	lastIndex = uint64(len(n.log))
+	lastIndex = request.PrevLogIndex + uint64(len(request.Entries))
 	if request.LeaderCommit > n.state.CommitIndex {
 		newCommit := minUint64(request.LeaderCommit, lastIndex)
 		if newCommit > n.state.CommitIndex {
