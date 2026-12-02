@@ -30,7 +30,7 @@ func (e *Executor) ExecuteNative(req NativeRequest) (Result, error) {
 	if req.Limit < 0 || req.Limit > 1000 || (op != "KEYS" && (req.Limit != 0 || req.After != "")) {
 		return Result{}, errors.New("after and limit are for KEYS only; maximum limit is 1000")
 	}
-	return e.withStatement(func(view *Executor) (Result, error) {
+	return withStatement(e, func(view *Executor) (Result, error) {
 		key := nativePrefix + req.Key
 		switch op {
 		case "SET":

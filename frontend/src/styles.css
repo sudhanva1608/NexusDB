@@ -63,6 +63,26 @@
 .native-list li button { text-align: left; width: 100%; overflow-wrap: anywhere; font-family: var(--mono); }
 .native-list li button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
 .native-record p { color: var(--text-secondary); }
+.record-search, .record-pager { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 16px; }
+.record-search .search-field { flex: 1; max-width: 420px; }
+.record-search input { width: 100%; }
+.column-type { display: block; font: 10px var(--mono); color: var(--text-secondary); margin-top: 4px; }
+.record-hint, .record-notice, .record-error { margin: 12px 16px; }
+.record-hint, .record-null { color: var(--text-secondary); }
+.record-notice { color: var(--accent-ink); }
+.record-error, .record-delete { color: var(--red); }
+.record-form { padding: 18px 16px; border-top: 1px solid var(--border); }
+.record-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.record-form legend { font-weight: 600; padding: 0; margin-bottom: 14px; }
+.record-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 14px; margin-bottom: 16px; }
+.record-fields label { display: block; margin-bottom: 5px; overflow-wrap: anywhere; }
+.record-fields small, .null-choice { font: 11px var(--mono); color: var(--text-secondary); }
+.record-fields textarea, .record-fields select, .record-fields input:not([type="checkbox"]), .record-pager select { font: 12px var(--mono); background: var(--bg); color: var(--text); padding: 8px; border: 1px solid var(--border); border-radius: 4px; }
+.record-fields textarea, .record-fields select, .record-fields input:not([type="checkbox"]) { width: 100%; }
+.record-fields textarea { resize: vertical; }
+.record-fields :disabled { opacity: .6; }
+.record-fields .null-choice { display: flex; gap: 5px; align-items: center; margin-top: 4px; }
+.record-delete { margin-left: auto; }
 @media (max-width: 700px) { .native-layout { grid-template-columns: 1fr; } .native-record { border-left: 0; border-top: 1px solid var(--border); } }
 html, body, #root { width: 100%; height: 100%; margin: 0; }
 body { overflow: hidden; background: var(--bg); color: var(--text); font-size: 13px; }

@@ -1,6 +1,64 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
+test('page, search and safely edit relational records', async ({ page, request }) => {
+  const table = 'studio_' + randomUUID().replaceAll('-', '')
+  const sql = async (query: string) => {
+    const response = await request.post('/api/query', {data:{query}})
+    expect(response.ok(), await response.text()).toBe(true)
+    return response.json()
+  }
+  await sql(`CREATE TABLE ${table} (id INT PRIMARY KEY, note TEXT)`)
+  try {
+    for (let id = 0; id < 11; id++) await sql(`INSERT INTO ${table} VALUES (${id}, 'seed')`)
+    await page.goto('/')
+    await page.getByRole('button', {name:'Data explorer', exact:true}).click()
+    await page.getByRole('button', {name:table,exact:true}).click()
+    const region = page.getByRole('region', {name:'Table records'})
+    await expect(region.locator('tbody tr')).toHaveCount(10)
+    await region.getByRole('button', {name:'Next',exact:true}).click()
+    await expect(region.locator('tbody tr')).toHaveCount(1)
+    await region.getByRole('button', {name:'Previous'}).click()
+    await region.getByRole('button', {name:'New record'}).click()
+    const id = '9007199254740993'
+    await region.getByLabel('id INT · PK', {exact:true}).fill(id)
+    await region.getByLabel('Set note to NULL').uncheck()
+    const note = region.getByLabel('note TEXT', {exact:true})
+    await note.fill("O'Brien")
+    await region.getByRole('button', {name:'Save record'}).click()
+    await expect(region.getByRole('status')).toHaveText('Record saved.')
+    await region.getByRole('textbox', {name:'Search records'}).fill("o'brien")
+    await region.getByRole('button', {name:'Search',exact:true}).click()
+    const edit = region.getByRole('button', {name:'Edit record ' + id,exact:true})
+    await edit.click()
+    await expect(region.getByLabel('id INT · PK', {exact:true})).toBeDisabled()
+    await expect(note).toHaveValue("O'Brien")
+    await sql(`UPDATE ${table} SET note = 'another writer' WHERE id = ${id}`)
+    await note.fill('stale change')
+    await region.getByRole('button', {name:'Save record'}).click()
+    await expect(region.getByRole('alert')).toContainText('record changed')
+    await region.getByRole('button', {name:'Reload table'}).click()
+    await region.getByRole('textbox', {name:'Search records'}).fill(id)
+    await region.getByRole('button', {name:'Search',exact:true}).click()
+    await edit.click()
+    await expect(note).toHaveValue('another writer')
+    await region.getByLabel('Set note to NULL').check()
+    await region.getByRole('button', {name:'Save record'}).click()
+    await expect(region.getByRole('cell', {name:'NULL',exact:true})).toBeVisible()
+    expect((await sql(`SELECT note FROM ${table} WHERE id = ${id}`)).rows).toEqual([[null]])
+    await edit.click()
+    page.once('dialog', dialog => dialog.dismiss())
+    await region.getByRole('button', {name:'Delete record'}).click()
+    await expect(region.getByRole('button', {name:'Delete record'})).toBeVisible()
+    page.once('dialog', dialog => dialog.accept())
+    await region.getByRole('button', {name:'Delete record'}).click()
+    await expect(region.getByText('No records match this search.')).toBeVisible()
+    expect((await sql(`SELECT id FROM ${table} WHERE id = ${id}`)).rows).toEqual([])
+  } finally {
+    await sql(`DROP TABLE ${table}`)
+  }
+})
+
 test('run SQL with the bundled editor and inspect current cluster membership', async ({ page, request, baseURL }) => {
   const clusterResponse = await request.get('/api/cluster')
   expect(clusterResponse.ok()).toBe(true)

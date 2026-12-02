@@ -1,3 +1,4 @@
+import TableExplorer from './TableExplorer'
 import Topology from './Topology'
 import NativeKeys from './NativeKeys'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -81,10 +82,6 @@ function App() {
   const [queryResult, setQueryResult] = useState<QueryResult | null>(null)
   const [queryDuration, setQueryDuration] = useState<number | null>(null)
   const [resultMode, setResultMode] = useState<'table' | 'json'>('table')
-  const [selectedTable, setSelectedTable] = useState('')
-  const [tableResult, setTableResult] = useState<QueryResult | null>(null)
-  const [tableLoading, setTableLoading] = useState(false)
-  const [tableSearch, setTableSearch] = useState('')
   const [eventFilter, setEventFilter] = useState('')
   const [settingsSaved, setSettingsSaved] = useState(false)
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
@@ -187,27 +184,6 @@ function App() {
     if (activeTab === id) setActiveTab(next[next.length - 1].id)
   }
 
-  const runQueryText = async (query: string): Promise<QueryResult> => {
-    return apiRequest<QueryResult>(apiURL, '/query', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }),
-    })
-  }
-
-  const openTable = async (table: string) => {
-    setSelectedTable(table)
-    setTableLoading(true)
-    setTableSearch('')
-    try {
-      setTableResult(await runQueryText(`SELECT * FROM ${table} LIMIT 100`))
-      setConnectionError('')
-    } catch (error) {
-      setTableResult(null)
-      setConnectionError(error instanceof Error ? error.message : 'Could not read table')
-    } finally {
-      setTableLoading(false)
-    }
-  }
-
   const exportCSV = () => {
     if (!queryResult) return
     const rows = [queryResult.columns, ...queryResult.rows.map((row) => row.map((cell) => cell == null ? '' : String(cell)))]
@@ -231,12 +207,7 @@ function App() {
   }
 
   const visibleEvents = useMemo(() => events.filter((event) => `${event.type} ${event.message}`.toLowerCase().includes(eventFilter.toLowerCase())), [events, eventFilter])
-  const visibleDataRows = useMemo(() => {
-    if (!tableResult) return []
-    if (!tableSearch.trim()) return tableResult.rows
-    const query = tableSearch.toLowerCase()
-    return tableResult.rows.filter((row) => row.some((cell) => String(cell ?? '').toLowerCase().includes(query)))
-  }, [tableResult, tableSearch])
+
   const averageQueryMs = metrics.queries ? (metrics.durationSeconds * 1_000) / metrics.queries : 0
 
   return (
@@ -297,7 +268,7 @@ function App() {
           {page === 'query' && <QueryWorkspace apiURL={apiURL} tabs={tabs} activeTab={activeTab} activeQuery={activeQuery} result={queryResult} running={queryRunning} error={queryError} duration={queryDuration} resultMode={resultMode} setResultMode={setResultMode} onSelectTab={setActiveTab} onSetTabValue={setTabValue} onAddTab={addTab} onCloseTab={closeTab} onEditorMount={handleEditorMount} onRun={() => void executeQuery(false)} onRunSelected={() => void executeQuery(true)} onExport={exportCSV} tables={tables} onRefreshTables={() => void refresh(true)} onSelectTable={(table) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT *\nFROM ${table}\nLIMIT 100;` } : tab)) }} />}
           {page === 'data' && <div className="explorer-switch" aria-label="Explorer view"><button aria-pressed={explorerMode === 'tables'} onClick={() => setExplorerMode('tables')}>Tables</button><button aria-pressed={explorerMode === 'keys'} onClick={() => setExplorerMode('keys')}>Native keys</button></div>}
           {page === 'data' && explorerMode === 'keys' && <NativeKeys key={apiURL} api={apiURL}/>}
-          {page === 'data' && explorerMode === 'tables' && <DataExplorer tables={tables} selectedTable={selectedTable} result={tableResult} loading={tableLoading} search={tableSearch} setSearch={setTableSearch} visibleRows={visibleDataRows} onSelect={openTable} onRefresh={() => selectedTable && void openTable(selectedTable)} onNewQuery={() => { setPage('query'); if (selectedTable) setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: `SELECT * FROM ${selectedTable} LIMIT 100;` } : tab)) }} />}
+          {page === 'data' && explorerMode === 'tables' && <TableExplorer key={apiURL} api={apiURL} tables={tables} refreshSchema={() => void refresh(true)} openQuery={table => { setPage('query'); setTabValue(`SELECT * FROM ${table} LIMIT 100;`) }} />}
           {page === 'topology' && <Topology api={apiURL} />}
           {page === 'consensus' && <ConsensusPage status={status} connected={connected} lastUpdated={lastUpdated} />}
           {page === 'metrics' && <MetricsPage metrics={metrics} averageQueryMs={averageQueryMs} history={history} connected={connected} />}
@@ -430,23 +401,6 @@ function renderCell(value: unknown) {
   if (typeof value === 'boolean') return <span className={`boolean-value ${value ? 'true' : 'false'}`}>{String(value)}</span>
   if (typeof value === 'object') return <code>{JSON.stringify(value)}</code>
   return String(value)
-}
-
-function DataExplorer({ tables, selectedTable, result, loading, search, setSearch, visibleRows, onSelect, onRefresh, onNewQuery }: {
-  tables: string[]; selectedTable: string; result: QueryResult | null; loading: boolean; search: string; setSearch: (value: string) => void
-  visibleRows: unknown[][]; onSelect: (table: string) => void; onRefresh: () => void; onNewQuery: () => void
-}) {
-  return <>
-    <PageHeading eyebrow="DATA" title="Data explorer" description="Browse persisted tables from the connected NexusDB node." action={<button className="button secondary" onClick={onNewQuery}><Terminal size={15} /> Open in query editor</button>} />
-    <div className="data-explorer-layout">
-      <section className="panel table-list-panel"><div className="panel-heading"><div><h2>Tables</h2><p>{tables.length} table{tables.length === 1 ? '' : 's'} in schema</p></div><button className="icon-button" title="Refresh schema" onClick={onRefresh}><RefreshCw size={14} /></button></div>
-        {tables.length ? <div className="table-list">{tables.map((table) => <button key={table} className={`table-list-item ${selectedTable === table ? 'active' : ''}`} onClick={() => onSelect(table)}><Table2 size={15} /><span>{table}</span><ArrowUpRight size={13} /></button>)}</div> : <EmptyState icon={<Database size={17} />} title="No tables found" text="Create a table in the query workspace." />}</section>
-      <section className="panel browse-panel"><div className="browse-toolbar"><div><h2>{selectedTable || 'Select a table'}</h2><p>{selectedTable ? 'Read-only preview · first 100 rows' : 'Choose a table from the schema list'}</p></div>{selectedTable && <div className="browse-actions"><label className="search-field"><Search size={14} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Filter loaded rows" /></label><button className="icon-button" title="Reload table" onClick={onRefresh}><RefreshCw size={14} /></button></div>}</div>
-        <div className="browse-content">{loading ? <div className="result-empty"><LoaderCircle className="spin" size={17} /><span>Loading table…</span></div> : result ? result.columns.length ? <DataTable columns={result.columns} rows={visibleRows} maxRows={100} /> : <EmptyState icon={<Table2 size={17} />} title="This table has no rows" text="Insert a row from the query workspace." /> : <EmptyState icon={<Table2 size={17} />} title="Choose a table" text="Table data will be fetched from the local node." />}</div>
-        {result && <div className="browse-footer"><span>{visibleRows.length} loaded row{visibleRows.length === 1 ? '' : 's'}{search ? ' match filter' : ''}</span><span>Preview is limited to 100 rows</span></div>}
-      </section>
-    </div>
-  </>
 }
 
 function ConsensusPage({ status, connected, lastUpdated }: { status: NodeStatus | null; connected: boolean; lastUpdated: Date | null }) {

@@ -249,6 +249,9 @@ func TestMissingQuorumDoesNotApplyUntilCatchupRestoresMajority(t *testing.T) {
 		t.Fatalf("ReadBarrier without majority = %v; want ErrNoQuorum", err)
 	}
 	engine := executor.New(mustReplicatedStore(t, nodes[leader.Status().ID].store, leader))
+	if _, err := engine.Records(executor.RecordRequest{Table: "t", Operation: "insert"}); !errors.Is(err, raft.ErrNoQuorum) {
+		t.Fatalf("record editor without quorum: %v", err)
+	}
 	value := "requires a majority"
 	for _, req := range []executor.NativeRequest{
 		{Operation: "SET", Key: "minority", Value: &value},

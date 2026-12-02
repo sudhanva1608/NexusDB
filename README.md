@@ -83,7 +83,7 @@ go run ./cmd/nexus-cli -url http://127.0.0.1:8080
 ### NexusDB Studio preview
 
 The React Studio preview includes a live node overview, SQL editor and results,
-read-only table browsing, local Raft election state, query counters, recent
+paged table browsing and record editing, local Raft election state, query counters, recent
 query events, and API/theme settings. It only displays fields provided by the
 current node API. Cluster topology shows the latest reachability and Raft
 state sampled from each configured member. The SQL editor ships with Studio.

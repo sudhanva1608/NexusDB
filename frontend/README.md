@@ -25,11 +25,13 @@ serves that bundle for local inspection.
   query counters from the configured node.
 - Query workspace executes statements through `POST /query` and shows returned
   rows or JSON. It supports result CSV export.
-- Data Explorer reads tables using `GET /schema` and `POST /query`.
+- Data Explorer lists tables from `GET /schema`. Its table view searches and
+  pages through records and supports insert, update and confirmed deletion
+  through `POST /records`. The native key view uses `POST /kv`.
+- Cluster topology shows each configured member's sampled Raft role and indexes.
 - Raft, metrics, and events screens show the local values the API exposes,
   including commit, applied, and last log indexes.
 - API URL, refresh interval, and theme are stored in browser local storage.
 
-This preview does not provide authentication, cluster-wide monitoring,
-per-peer replication health, or resource and latency histograms. The current
-backend has no authentication, so keep it on loopback.
+The backend currently runs without authentication. Keep the published HTTP
+ports on loopback.

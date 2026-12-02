@@ -100,6 +100,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/health", s.health)
 	mux.HandleFunc("/query", s.query)
 	mux.HandleFunc("/kv", s.native)
+	mux.HandleFunc("/records", s.records)
 	mux.HandleFunc("/schema", s.schema)
 	mux.HandleFunc("/schema/", s.schema)
 	mux.HandleFunc("/status", s.status)
@@ -187,6 +188,22 @@ func (s *Server) native(w http.ResponseWriter, r *http.Request) {
 	s.recordResponse(w, "KV "+strings.ToUpper(request.Operation)+" "+request.Key, started, result, err)
 }
 
+func (s *Server) records(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodPost) {
+		return
+	}
+	var req executor.RecordRequest
+	if !decodeBody(w, r, &req) {
+		return
+	}
+	page, err := s.engine.Records(req)
+	if err != nil {
+		writeError(w, queryErrorStatus(err), err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, page)
+}
+
 func (s *Server) recordResponse(w http.ResponseWriter, label string, started time.Time, result executor.Result, err error) {
 	duration := time.Since(started)
 	s.queries.Add(1)
@@ -223,7 +240,7 @@ func (s *Server) schema(w http.ResponseWriter, r *http.Request) {
 }
 
 func queryErrorStatus(err error) int {
-	if errors.Is(err, raft.ErrNotLeader) {
+	if errors.Is(err, raft.ErrNotLeader) || errors.Is(err, executor.ErrRecordChanged) {
 		return http.StatusConflict
 	}
 	if errors.Is(err, raft.ErrNoQuorum) {

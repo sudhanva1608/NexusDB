@@ -11,6 +11,7 @@ limited to 1 MiB. Each query request contains exactly one SQL-like statement.
 | `GET /health` | Process health (`{"status":"ok"}`) |
 | `POST /query` | Execute one SQL-like statement |
 | `POST /kv` | Execute a native key-value command |
+| `POST /records` | Browse, insert, update or delete a relational record |
 | `GET /cluster` | Sample reachability, role, term and log indexes from configured members |
 | `GET /cluster/stream` | Stream current membership samples as server-sent events |
 | `GET /schema` | List tables from persisted schema metadata |
@@ -40,6 +41,32 @@ use HTTP 400; writes rejected on a non-leader use HTTP 409; writes that cannot
 reach a quorum use HTTP 503; unsupported methods use HTTP 405. The API records
 query text in bounded local history, so queries may include sensitive literal
 values; this prototype has no authentication or role system.
+
+## Table records
+
+Send one JSON object per request to `/records`, or `/api/records` through
+Studio. Examples below assume a table with `id INT PRIMARY KEY` and `note TEXT`.
+
+```jsonl
+{"table":"notes","operation":"insert","fields":{"id":"9007199254740993","note":"First draft"}}
+{"table":"notes","operation":"list","limit":10,"search":"draft"}
+```
+
+A page contains column definitions and rows with an opaque `id`, content
+`version` and `fields`. Values use string or JSON null throughout the wire
+format so clients can preserve 64-bit integers, empty strings and nulls.
+The server validates field values against the stored column types.
+
+Pass the page's optional `next` as `after` to continue in storage-key order.
+Page size defaults to 25 and supports 1–100. Search matches a case-insensitive
+substring of any displayed field across the table. Each page takes a fresh
+majority read barrier. Concurrent changes can affect subsequent pages.
+
+To update a row, send `operation: "update"`, its table, its returned `id`
+and `version`, and a `fields` object with the changed non-primary columns.
+To delete it, send `operation: "delete"` with the same table, ID and version.
+A changed or missing row returns HTTP 409. Successful mutations return
+`rows_affected: 1`. Writes use the same replicated state machine as SQL.
 
 ## Native key-value requests
 

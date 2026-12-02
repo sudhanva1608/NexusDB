@@ -52,12 +52,13 @@ func (e *Executor) Execute(sql string) (Result, error) {
 }
 
 func (e *Executor) ExecuteStatement(statement ast.Statement) (Result, error) {
-	return e.withStatement(func(view *Executor) (Result, error) {
+	return withStatement(e, func(view *Executor) (Result, error) {
 		return view.execute(statement)
 	})
 }
 
-func (e *Executor) withStatement(run func(*Executor) (Result, error)) (Result, error) {
+func withStatement[T any](e *Executor, run func(*Executor) (T, error)) (T, error) {
+	var zero T
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if scoped, ok := e.store.(interface {
@@ -65,11 +66,11 @@ func (e *Executor) withStatement(run func(*Executor) (Result, error)) (Result, e
 	}); ok {
 		store, finish, err := scoped.BeginStatement()
 		if err != nil {
-			return Result{}, err
+			return zero, err
 		}
 		result, err := run(New(store))
 		if termErr := finish(); termErr != nil && err == nil {
-			return Result{}, termErr
+			return zero, termErr
 		}
 		return result, err
 	}
@@ -78,7 +79,7 @@ func (e *Executor) withStatement(run func(*Executor) (Result, error)) (Result, e
 	// committed prefix before every SQL statement in a replicated deployment.
 	if barrier, ok := e.store.(interface{ ReadBarrier() error }); ok {
 		if err := barrier.ReadBarrier(); err != nil {
-			return Result{}, err
+			return zero, err
 		}
 	}
 	return run(e)
@@ -445,15 +446,23 @@ func (e *Executor) readRows(table schema) ([]storedRow, error) {
 		if !exists {
 			continue
 		}
-		var values map[string]any
-		decoder := json.NewDecoder(bytes.NewReader(data))
-		decoder.UseNumber()
-		if err := decoder.Decode(&values); err != nil {
-			return nil, fmt.Errorf("query: decode row %q: %w", key, err)
+		values, err := decodeRow(key, data)
+		if err != nil {
+			return nil, err
 		}
 		rows = append(rows, storedRow{key: key, values: values})
 	}
 	return rows, nil
+}
+
+func decodeRow(key string, data []byte) (map[string]any, error) {
+	var values map[string]any
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	if err := decoder.Decode(&values); err != nil {
+		return nil, fmt.Errorf("query: decode row %q: %w", key, err)
+	}
+	return values, nil
 }
 
 func (e *Executor) loadSchema(name string) (schema, error) {

@@ -426,3 +426,19 @@ Each cursor page requires a fresh majority barrier and sorts all matching keys
 in memory. Studio's relational table preview still needs record editing and
 pagination. The fault lab, benchmarks, expanded telemetry and release materials
 remain outstanding.
+
+## 2026-12-02 — Milestone 9, relational record editing and pagination
+
+Replaced the first-100-rows preview with a cursor-paged table explorer.
+Studio shows column types and primary keys, searches across the table and
+creates, edits and deletes records through the replicated executor. A content
+version prevents overwriting an intervening edit with different stored bytes.
+The form preserves SQL NULL, empty text and 64-bit integer values.
+
+- `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed. Tests exercise concurrent conflicting updates, durable reopen, typing and primary-key validation, loss of quorum and continuation after the cursor row is deleted.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` ran `go test -race ./...` on Linux and passed.
+- `docker compose up -d --build` and `docker compose -f deployments/compose.five.yml up -d --build` passed. In `frontend`, `npm run test:e2e` passed all three tests against each deployment using the Studio origins on ports 5174 and 5175. The relational test uses a unique temporary table and drops it after verifying pagination, search, insert, SQL/editor conflict, update and confirmed deletion.
+
+Cursor pages reflect independent majority reads. Sorting storage keys and
+scanning to find search matches can cost time proportional to table size.
+Milestone 9 continues with the SQL editor controls and the observability views.
