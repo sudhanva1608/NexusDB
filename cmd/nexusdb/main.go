@@ -38,6 +38,8 @@ func main() {
 	electionMax := flag.Duration("election-max", 3*time.Second, "maximum Raft election timeout")
 	heartbeat := flag.Duration("heartbeat", 150*time.Millisecond, "leader heartbeat interval")
 	rpcTimeout := flag.Duration("rpc-timeout", 600*time.Millisecond, "timeout for a peer RPC")
+	inboundTimeout := flag.Duration("inbound-rpc-timeout", 5*time.Second, "maximum lifetime of an inbound peer connection")
+	maxRPCConnections := flag.Int("max-rpc-connections", 128, "maximum simultaneous inbound peer connections")
 	watchParent := flag.Bool("parent-watch", false, "shut down when the supervising process closes stdin")
 	flag.Parse()
 	peers, err := parsePeers(peersRaw)
@@ -67,6 +69,7 @@ func main() {
 	raftNode, err := raft.New(raft.Config{
 		ElectionTimeoutMin: *electionMin, ElectionTimeoutMax: *electionMax,
 		HeartbeatInterval: *heartbeat, RPCTimeout: *rpcTimeout,
+		InboundRPCTimeout: *inboundTimeout, MaxRPCConnections: *maxRPCConnections,
 		Performance: sampler.Sample, ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers, SnapshotEvery: snapshotEvery, Snapshot: store.Snapshot, Restore: store.Restore, Apply: func(command raft.Command) error {
 			switch command.Operation {
 			case "set":

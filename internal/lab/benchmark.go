@@ -38,6 +38,7 @@ type Benchmark struct {
 	Elapsed       float64           `json:"elapsed_seconds"`
 	Completed     int               `json:"completed"`
 	Failures      int               `json:"failures"`
+	ReplacementSuccesses int       `json:"replacement_leader_successes"`
 	SuccessRate   float64           `json:"successful_ops_per_second"`
 	Reads         Distribution      `json:"read_latency"`
 	Writes        Distribution      `json:"write_latency"`
@@ -114,6 +115,7 @@ func (c *Cluster) Benchmark(ctx context.Context, w Workload) (Benchmark, error) 
 		read bool
 		ms   float64
 		err  error
+		replacement bool
 	}
 	entries := make([]observation, w.Operations)
 	var wg sync.WaitGroup
@@ -153,13 +155,18 @@ func (c *Cluster) Benchmark(ctx context.Context, w Workload) (Benchmark, error) 
 					op = "GET"
 				}
 				start := time.Now()
-				result, e := c.kv(ctx, leader.Load().(string), op, key, payload)
+				serving := leader.Load().(string)
+				result, e := c.kv(ctx, serving, op, key, payload)
 				if e == nil && read && (len(result.Rows) != 1 || len(result.Rows[0]) != 2 || result.Rows[0][1] != payload) {
 					e = errors.New("read verification failed")
 				}
-				entries[i] = observation{read: read, ms: float64(time.Since(start)) / float64(time.Millisecond), err: e}
+				entries[i] = observation{read: read, ms: float64(time.Since(start)) / float64(time.Millisecond), err: e, replacement: serving != target}
 				if e != nil {
-					if node := c.State(ctx).leader(); node != "" {
+					discovery, cancel := context.WithDeadline(ctx, deadline)
+					state, discoveryErr := c.await(discovery, func(state State) bool { return state.leader() != "" })
+					cancel()
+					if discoveryErr != nil { return }
+					if node := state.leader(); node != "" {
 						leader.Store(node)
 					}
 					select {
@@ -192,6 +199,7 @@ func (c *Cluster) Benchmark(ctx context.Context, w Workload) (Benchmark, error) 
 			continue
 		}
 		all = append(all, e.ms)
+		if e.replacement { report.ReplacementSuccesses++ }
 		if e.read {
 			reads = append(reads, e.ms)
 		} else {

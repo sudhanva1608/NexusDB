@@ -272,6 +272,16 @@ func (e *Executor) insert(query ast.Insert) (Result, error) {
 	} else if exists {
 		return Result{}, fmt.Errorf("constraint: duplicate primary key %v", primary)
 	}
+	primaryColumn, _ := table.column(table.PrimaryKey)
+	if primaryColumn.Type == ast.Float {
+		rows, err := e.candidateRows(table, nil)
+		if err != nil { return Result{}, err }
+		for _, row := range rows {
+			if comparison, ok := compareValues(row.values[table.PrimaryKey], primary); ok && comparison == 0 {
+				return Result{}, fmt.Errorf("constraint: duplicate primary key %v", primary)
+			}
+		}
+	}
 	encoded, err := json.Marshal(values)
 	if err != nil {
 		return Result{}, fmt.Errorf("query: encode row: %w", err)
@@ -317,7 +327,7 @@ func (e *Executor) selectRows(query ast.Select) (Result, error) {
 	if err := validateWhere(table, query.Where); err != nil {
 		return Result{}, err
 	}
-	rows, err := e.readRows(table)
+	rows, err := e.candidateRows(table, query.Where)
 	if err != nil {
 		return Result{}, err
 	}
@@ -383,7 +393,7 @@ func (e *Executor) update(query ast.Update) (Result, error) {
 	if err := validateWhere(table, query.Where); err != nil {
 		return Result{}, err
 	}
-	rows, err := e.readRows(table)
+	rows, err := e.candidateRows(table, query.Where)
 	if err != nil {
 		return Result{}, err
 	}
@@ -419,7 +429,7 @@ func (e *Executor) delete(query ast.Delete) (Result, error) {
 	if err := validateWhere(table, query.Where); err != nil {
 		return Result{}, err
 	}
-	rows, err := e.readRows(table)
+	rows, err := e.candidateRows(table, query.Where)
 	if err != nil {
 		return Result{}, err
 	}
@@ -440,8 +450,16 @@ func (e *Executor) delete(query ast.Delete) (Result, error) {
 	return Result{RowsAffected: affected}, nil
 }
 
-func (e *Executor) readRows(table schema) ([]storedRow, error) {
-	keys := e.store.Keys(rowsPrefix(table.Name))
+func (e *Executor) candidateRows(table schema, predicate ast.Expr) ([]storedRow, error) {
+	primary, _ := table.column(table.PrimaryKey)
+	plan := planner.BindPrimaryKey(planner.Plan{Access: planner.FullScan, Predicate: predicate}, primary)
+	var keys []string
+	if plan.Access == planner.PrimaryKeyLookup {
+		if plan.Key.IsNull { return nil, nil }
+		keys = []string{rowKey(table.Name, literalValue(*plan.Key))}
+	} else {
+		keys = e.store.Keys(rowsPrefix(table.Name))
+	}
 	rows := make([]storedRow, 0, len(keys))
 	for _, key := range keys {
 		data, exists, err := e.store.Get(key)

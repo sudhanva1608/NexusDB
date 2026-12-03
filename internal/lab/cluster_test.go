@@ -88,6 +88,10 @@ func TestSupervisedClusterExperiments(t *testing.T) {
 	if err != nil || r.Completed != 20 || r.Failures != 0 || r.Reads.Count+r.Writes.Count != 20 || r.After == nil {
 		t.Fatalf("benchmark: %+v %v", r, err)
 	}
+	r, err = c.Benchmark(ctx, Workload{Clients: 2, Operations: 40, ReadPercent: 50, PayloadBytes: 32, Seconds: 20, Kind: "failure-recovery"})
+	if err != nil || r.Recovery == nil || !r.Recovery.MarkerVerified || r.Completed != 40 || r.ReplacementSuccesses == 0 {
+		t.Fatalf("failure workload did not exercise the replacement leader: %+v %v", r, err)
+	}
 	if err := c.Apply(Action{Kind: "partition", Group: []string{"n1", "bogus"}}); err == nil {
 		t.Fatal("unknown target accepted")
 	}

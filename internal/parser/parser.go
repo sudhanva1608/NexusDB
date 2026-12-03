@@ -20,6 +20,8 @@ func (e *Error) Error() string { return fmt.Sprintf("line %d, column %d: %s", e.
 type Parser struct {
 	tokens []lexer.Token
 	pos    int
+	depth int
+	terms int
 }
 
 func Parse(input string) (ast.Statement, error) {
@@ -31,6 +33,9 @@ func Parse(input string) (ast.Statement, error) {
 }
 
 func ParseTokens(tokens []lexer.Token) (ast.Statement, error) {
+	if len(tokens) > lexer.MaxTokens {
+		return nil, fmt.Errorf("parser: query exceeds token limit")
+	}
 	if len(tokens) == 0 || tokens[len(tokens)-1].Type != lexer.EOF {
 		return nil, fmt.Errorf("parser: token stream must end with EOF")
 	}
@@ -285,7 +290,10 @@ func (p *Parser) selectQuery() (ast.Statement, error) {
 		if err != nil {
 			return nil, err
 		}
-		limit, _ := strconv.Atoi(tok.Value)
+		limit, err := strconv.Atoi(tok.Value)
+		if err != nil {
+			return nil, p.errorAt(tok, "LIMIT is out of range")
+		}
 		query.Limit = &limit
 	}
 	return query, nil
@@ -383,7 +391,16 @@ func (p *Parser) andExpression() (ast.Expr, error) {
 }
 
 func (p *Parser) comparison() (ast.Expr, error) {
+	p.terms++
+	if p.terms > 256 {
+		return nil, p.errorf("WHERE exceeds 256 terms and groups")
+	}
 	if p.match(lexer.LeftParen) {
+		p.depth++
+		defer func() { p.depth-- }()
+		if p.depth > 64 {
+			return nil, p.errorf("WHERE nesting exceeds 64 groups")
+		}
 		inner, err := p.expression()
 		if err != nil {
 			return nil, err
@@ -440,13 +457,16 @@ func (p *Parser) literal() (ast.Literal, error) {
 		}
 		return ast.Literal{Value: tok.Value}, nil
 	case lexer.Integer:
-		value, _ := strconv.ParseInt(tok.Value, 10, 64)
+		text := tok.Value
 		if negative {
-			value = -value
+			text = "-" + text
 		}
+		value, err := strconv.ParseInt(text, 10, 64)
+		if err != nil { return ast.Literal{}, p.errorAt(tok, "integer literal is out of range") }
 		return ast.Literal{Value: value}, nil
 	case lexer.Float:
-		value, _ := strconv.ParseFloat(tok.Value, 64)
+		value, err := strconv.ParseFloat(tok.Value, 64)
+		if err != nil { return ast.Literal{}, p.errorAt(tok, "float literal is out of range") }
 		return ast.Literal{Value: sign * value}, nil
 	case lexer.True:
 		if negative {

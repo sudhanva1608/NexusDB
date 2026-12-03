@@ -118,7 +118,15 @@ type Lexer struct {
 
 func New(input string) *Lexer { return &Lexer{input: []rune(input), line: 1, col: 1} }
 
-func Lex(input string) ([]Token, error) { return New(input).All() }
+const MaxInputBytes = 1 << 20
+const MaxTokens = 16384
+
+func Lex(input string) ([]Token, error) {
+	if len(input) > MaxInputBytes {
+		return nil, &Error{Line: 1, Column: 1, Msg: "query exceeds 1 MiB"}
+	}
+	return New(input).All()
+}
 
 func (l *Lexer) All() ([]Token, error) {
 	var tokens []Token
@@ -128,6 +136,9 @@ func (l *Lexer) All() ([]Token, error) {
 			return nil, err
 		}
 		tokens = append(tokens, tok)
+		if len(tokens) > MaxTokens {
+			return nil, &Error{Line: tok.Line, Column: tok.Column, Msg: "query exceeds token limit"}
+		}
 		if tok.Type == EOF {
 			return tokens, nil
 		}
@@ -167,7 +178,7 @@ func (l *Lexer) Next() (Token, error) {
 		}
 		value := string(l.input[start:l.pos])
 		if typ == Integer {
-			if _, err := strconv.ParseInt(value, 10, 64); err != nil {
+			if magnitude, err := strconv.ParseUint(value, 10, 64); err != nil || magnitude > uint64(1)<<63 {
 				return Token{}, &Error{Line: line, Column: col, Msg: "integer literal is out of range"}
 			}
 		} else if _, err := strconv.ParseFloat(value, 64); err != nil {

@@ -32,6 +32,8 @@ type Config struct {
 	ElectionTimeoutMax time.Duration
 	HeartbeatInterval  time.Duration
 	RPCTimeout         time.Duration
+	InboundRPCTimeout  time.Duration
+	MaxRPCConnections  int
 	Apply              func(Command) error
 	Snapshot           func() ([]byte, error)
 	Restore            func([]byte) error
@@ -92,6 +94,8 @@ type Node struct {
 	votes           int
 	lastError       string
 	listener        net.Listener
+	connectionMu    sync.Mutex
+	connections     map[net.Conn]struct{}
 	resetElection   chan struct{}
 	stop            chan struct{}
 	started         bool
@@ -140,6 +144,11 @@ func New(cfg Config) (*Node, error) {
 	if cfg.RPCTimeout <= 0 {
 		return nil, errors.New("raft: RPC timeout must be positive")
 	}
+	if cfg.InboundRPCTimeout == 0 { cfg.InboundRPCTimeout = 5 * time.Second }
+	if cfg.MaxRPCConnections == 0 { cfg.MaxRPCConnections = 128 }
+	if cfg.InboundRPCTimeout < 0 || cfg.MaxRPCConnections < 1 || cfg.MaxRPCConnections > 4096 {
+		return nil, errors.New("raft: inbound timeout must be positive and connection limit must be 1–4096")
+	}
 	peers := make(map[string]string, len(cfg.Peers))
 	for id, address := range cfg.Peers {
 		if id == "" || address == "" {
@@ -187,7 +196,7 @@ func New(cfg Config) (*Node, error) {
 	for id := range peers {
 		replicateMu[id] = &sync.Mutex{}
 	}
-	return &Node{cfg: cfg, snap: snap, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
+	return &Node{cfg: cfg, snap: snap, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), connections: make(map[net.Conn]struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
 }
 
 func (n *Node) Start() error {
@@ -242,6 +251,9 @@ func (n *Node) Stop() error {
 	if listener != nil {
 		_ = listener.Close()
 	}
+	n.connectionMu.Lock()
+	for connection := range n.connections { connection.Close() }
+	n.connectionMu.Unlock()
 	if started {
 		n.wg.Wait()
 	}
@@ -450,8 +462,33 @@ func (n *Node) acceptLoop(server *rpc.Server) {
 			}
 			continue
 		}
+		n.connectionMu.Lock()
+		select {
+		case <-n.stop:
+			n.connectionMu.Unlock()
+			conn.Close()
+			return
+		default:
+		}
+		if len(n.connections) >= n.cfg.MaxRPCConnections {
+			n.connectionMu.Unlock()
+			conn.Close()
+			continue
+		}
+		n.connections[conn] = struct{}{}
 		n.wg.Add(1)
-		go func() { defer n.wg.Done(); server.ServeConn(conn) }()
+		n.connectionMu.Unlock()
+		go func() {
+			defer n.wg.Done()
+			defer func() {
+				conn.Close()
+				n.connectionMu.Lock()
+				delete(n.connections, conn)
+				n.connectionMu.Unlock()
+			}()
+			conn.SetDeadline(time.Now().Add(n.cfg.InboundRPCTimeout))
+			server.ServeConn(conn)
+		}()
 	}
 }
 

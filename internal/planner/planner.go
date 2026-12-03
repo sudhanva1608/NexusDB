@@ -1,10 +1,10 @@
 // Package planner converts parsed statements into a simple, inspectable
-// execution plan. The current engine uses full table scans for predicates;
-// primary-key access path selection is a later optimization.
+// execution plan with schema-bound primary-key access paths.
 package planner
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/nexusdb/nexusdb/internal/ast"
 )
@@ -27,6 +27,7 @@ type AccessPath string
 const (
 	NoScan   AccessPath = "none"
 	FullScan AccessPath = "full_scan"
+	PrimaryKeyLookup AccessPath = "primary_key"
 )
 
 type Plan struct {
@@ -37,6 +38,35 @@ type Plan struct {
 	Projection []string
 	OrderBy    string
 	Limit      *int
+	Key        *ast.Literal
+}
+
+func BindPrimaryKey(plan Plan, primary ast.ColumnDef) Plan {
+	if plan.Access != FullScan || !primary.PrimaryKey || primary.Type == ast.Float {
+		return plan
+	}
+	var find func(ast.Expr) *ast.Literal
+	find = func(expression ast.Expr) *ast.Literal {
+		switch node := expression.(type) {
+		case ast.Group:
+			return find(node.Inner)
+		case ast.Comparison:
+			if node.Operator == "=" && strings.EqualFold(node.Left, primary.Name) {
+				value := node.Right
+				return &value
+			}
+		case ast.Logical:
+			if node.Operator == "AND" {
+				if value := find(node.Left); value != nil { return value }
+				return find(node.Right)
+			}
+		}
+		return nil
+	}
+	if key := find(plan.Predicate); key != nil {
+		plan.Access, plan.Key = PrimaryKeyLookup, key
+	}
+	return plan
 }
 
 func Build(statement ast.Statement) (Plan, error) {
