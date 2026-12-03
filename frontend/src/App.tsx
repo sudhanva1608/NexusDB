@@ -1,3 +1,4 @@
+import Laboratory from './Laboratory'
 import MemberLogs from './MemberLogs'
 import Performance, { ClusterSummary } from './Performance'
 import RaftInspector from './RaftInspector'
@@ -19,7 +20,7 @@ import {
 
 loader.config({ paths: { vs: '/vendor/monaco/vs' } })
 
-type Page = 'topology' | 'overview' | 'query' | 'data' | 'consensus' | 'metrics' | 'events' | 'settings'
+type Page = 'fault' | 'bench' | 'topology' | 'overview' | 'query' | 'data' | 'consensus' | 'metrics' | 'events' | 'settings'
 type NodeStatus = {
   node_id: string; state: string; listen_address: string; data_dir: string
   consensus: string; raft_role?: string; raft_term?: number; raft_voted_for?: string
@@ -224,6 +225,8 @@ function App() {
           <NavItem active={page === 'consensus'} icon={<GitBranch size={16} />} label="Raft consensus" onClick={() => setPage('consensus')} />
           <NavItem active={page === 'metrics'} icon={<Gauge size={16} />} label="Performance" onClick={() => setPage('metrics')} />
           <NavItem active={page === 'events'} icon={<History size={16} />} label="Logs & events" onClick={() => setPage('events')} />
+          <NavItem active={page === 'fault'} icon={<Activity size={16}/>} label="Fault laboratory" onClick={()=>setPage('fault')}/>
+          <NavItem active={page === 'bench'} icon={<Gauge size={16}/>} label="Benchmark laboratory" onClick={()=>setPage('bench')}/>
         </nav>
         <div className="sidebar-bottom">
           <div className="sidebar-node-card">
@@ -262,6 +265,7 @@ function App() {
           {page === 'consensus' && <RaftInspector key={apiURL} api={apiURL} interval={refreshSeconds} />}
           {page === 'metrics' && <Performance key={apiURL} api={apiURL} interval={refreshSeconds} />}
           {page === 'events' && <MemberLogs key={apiURL} api={apiURL} interval={refreshSeconds}/>}
+          {(page === 'fault' || page === 'bench') && <Laboratory benchmark={page==='bench'}/>}
           {page === 'settings' && <SettingsPage prefs={editorPrefs} setPrefs={setEditorPrefs} nodeID={status?.node_id} apiURL={apiURL} setApiURL={setApiURL} refreshSeconds={refreshSeconds} setRefreshSeconds={setRefreshSeconds} theme={theme} setTheme={setTheme} connected={connected} onSave={saveSettings} saved={settingsSaved} onRefresh={() => void refresh(true)} />}
         </section>
         <footer className="statusbar"><span><span className={`connection-dot ${connected ? 'online' : 'offline'}`} />{connected ? `${status?.node_id} · ${status?.raft_role || 'Raft starting'}` : 'Disconnected'}</span><span>{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for node'}</span><span className="statusbar-right"><span>Go node</span><span className="status-dot-sep">·</span><span>Local workspace</span></span></footer>
@@ -275,7 +279,7 @@ function NavItem({ active, icon, label, badge, onClick }: { active: boolean; ico
 }
 
 function pageTitle(page: Page) {
-  return ({ topology: 'Cluster topology', overview: 'Overview', query: 'Query workspace', data: 'Data explorer', consensus: 'Raft consensus', metrics: 'Performance', events: 'Logs & events', settings: 'Settings' } as const)[page]
+  return ({ fault: 'Fault laboratory', bench: 'Benchmark laboratory', topology: 'Cluster topology', overview: 'Overview', query: 'Query workspace', data: 'Data explorer', consensus: 'Raft consensus', metrics: 'Performance', events: 'Logs & events', settings: 'Settings' } as const)[page]
 }
 
 function PageHeading({ eyebrow, title, description, action }: { eyebrow?: string; title: string; description: string; action?: ReactNode }) {
