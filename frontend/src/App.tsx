@@ -1,3 +1,4 @@
+import Performance, { ClusterSummary } from './Performance'
 import RaftInspector from './RaftInspector'
 import { dialect, registerDialect, registerSuggestions } from './sqlLanguage'
 import EditorSplitter, { clampSplit } from './EditorSplitter'
@@ -27,7 +28,6 @@ type NodeStatus = {
 type QueryResult = { columns: string[]; rows: unknown[][]; rows_affected: number; consensus?: {node: string; term: number; commit_index: number; applied_index: number} }
 type QueryRecord = { at: string; query: string; duration_ns: number; rows_affected: number; error?: string }
 type EventRecord = { at: string; type: string; message: string }
-type Metrics = { queries: number; errors: number; durationSeconds: number }
 type Tab = { id: number; name: string; value: string; running?: boolean; error?: string; result?: QueryResult; duration?: number; mode?: 'table' | 'json' }
 type EditorPrefs = { font: number; wrap: boolean; numbers: boolean }
 type Theme = 'dark' | 'light'
@@ -40,15 +40,6 @@ async function apiRequest<T>(base: string, path: string, init?: RequestInit): Pr
   const body = await response.json().catch(() => ({}))
   if (!response.ok) throw new Error(body.error || `${response.status} ${response.statusText}`)
   return body as T
-}
-
-function parseMetrics(text: string): Metrics {
-  const value = (name: string) => Number(text.match(new RegExp(`^${name}\\s+([0-9.eE+-]+)$`, 'm'))?.[1] || 0)
-  return {
-    queries: value('nexusdb_queries_total'),
-    errors: value('nexusdb_query_errors_total'),
-    durationSeconds: value('nexusdb_query_duration_seconds_sum'),
-  }
 }
 
 function formatDuration(nanos: number): string {
@@ -74,7 +65,6 @@ function App() {
   const [tables, setTables] = useState<string[]>([])
   const [history, setHistory] = useState<QueryRecord[]>([])
   const [events, setEvents] = useState<EventRecord[]>([])
-  const [metrics, setMetrics] = useState<Metrics>({ queries: 0, errors: 0, durationSeconds: 0 })
   const [connected, setConnected] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
@@ -99,21 +89,16 @@ function App() {
   const refresh = useCallback(async (showSpinner = false) => {
     if (showSpinner) setRefreshing(true)
     try {
-      const [node, schema, queryHistory, eventLog, metricText] = await Promise.all([
+      const [node, schema, queryHistory, eventLog] = await Promise.all([
         apiRequest<NodeStatus>(apiURL, '/status'),
         apiRequest<QueryResult>(apiURL, '/schema').catch(() => null),
         apiRequest<{ queries: QueryRecord[] }>(apiURL, '/history'),
         apiRequest<{ events: EventRecord[] }>(apiURL, '/events'),
-        fetch(`${apiURL.replace(/\/$/, '')}/metrics`).then(async (response) => {
-          if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
-          return response.text()
-        }),
       ])
       setStatus(node)
       setTables((schema?.rows ?? []).map((row) => String(row[0] ?? '')))
       setHistory(queryHistory.queries ?? [])
       setEvents(eventLog.events ?? [])
-      setMetrics(parseMetrics(metricText))
       setConnected(true)
       setConnectionError('')
       setLastUpdated(new Date())
@@ -214,7 +199,6 @@ function App() {
 
   const visibleEvents = useMemo(() => events.filter((event) => `${event.type} ${event.message}`.toLowerCase().includes(eventFilter.toLowerCase())), [events, eventFilter])
 
-  const averageQueryMs = metrics.queries ? (metrics.durationSeconds * 1_000) / metrics.queries : 0
 
   return (
     <div className="app-shell">
@@ -270,14 +254,14 @@ function App() {
         </div>
 
         <section className="content-area">
-          {page === 'overview' && <Overview status={status} connected={connected} tables={tables} metrics={metrics} averageQueryMs={averageQueryMs} events={events} history={history} lastUpdated={lastUpdated} onNavigate={setPage} onRunQuery={(query) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: query } : tab)); setPage('query') }} />}
+          {page === 'overview' && <Overview status={status} connected={connected} tables={tables} api={apiURL} interval={refreshSeconds} events={events} history={history} onNavigate={setPage} onRunQuery={(query) => { setTabs((current) => current.map((tab) => tab.id === activeTab ? { ...tab, value: query } : tab)); setPage('query') }} />}
           {page === 'query' && <QueryWorkspace key={apiURL} apiURL={apiURL} tabs={tabs} activeTab={activeTab} activeQuery={activeQuery} result={queryResult ?? null} running={tab.running ?? false} error={tab.error ?? ''} duration={tab.duration ?? null} resultMode={tab.mode ?? 'table'} setResultMode={mode => updateTab(activeTab,{mode})} onSelectTab={setActiveTab} onSetTabValue={setTabValue} onAddTab={addTab} onCloseTab={closeTab} onEditorMount={handleEditorMount} onRun={() => void executeQuery(false)} onRunSelected={() => void executeQuery(true)} onExport={exportCSV} tables={tables} onRefreshTables={() => void refresh(true)} prefs={editorPrefs} theme={theme} history={history} openHistory={addTab} />}
           {page === 'data' && <div className="explorer-switch" aria-label="Explorer view"><button aria-pressed={explorerMode === 'tables'} onClick={() => setExplorerMode('tables')}>Tables</button><button aria-pressed={explorerMode === 'keys'} onClick={() => setExplorerMode('keys')}>Native keys</button></div>}
           {page === 'data' && explorerMode === 'keys' && <NativeKeys key={apiURL} api={apiURL}/>}
           {page === 'data' && explorerMode === 'tables' && <TableExplorer key={apiURL} api={apiURL} tables={tables} refreshSchema={() => void refresh(true)} openQuery={table => { setPage('query'); setTabValue(`SELECT * FROM ${table} LIMIT 100;`) }} />}
           {page === 'topology' && <Topology api={apiURL} />}
           {page === 'consensus' && <RaftInspector key={apiURL} api={apiURL} interval={refreshSeconds} />}
-          {page === 'metrics' && <MetricsPage metrics={metrics} averageQueryMs={averageQueryMs} history={history} connected={connected} />}
+          {page === 'metrics' && <Performance key={apiURL} api={apiURL} interval={refreshSeconds} />}
           {page === 'events' && <EventsPage events={visibleEvents} history={history} filter={eventFilter} setFilter={setEventFilter} connected={connected} />}
           {page === 'settings' && <SettingsPage prefs={editorPrefs} setPrefs={setEditorPrefs} nodeID={status?.node_id} apiURL={apiURL} setApiURL={setApiURL} refreshSeconds={refreshSeconds} setRefreshSeconds={setRefreshSeconds} theme={theme} setTheme={setTheme} connected={connected} onSave={saveSettings} saved={settingsSaved} onRefresh={() => void refresh(true)} />}
         </section>
@@ -299,20 +283,13 @@ function PageHeading({ eyebrow, title, description, action }: { eyebrow?: string
   return <div className="page-heading"><div>{eyebrow && <div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1><p>{description}</p></div>{action && <div className="heading-action">{action}</div>}</div>
 }
 
-function Overview({ status, connected, tables, metrics, averageQueryMs, events, history, lastUpdated, onNavigate, onRunQuery }: {
-  status: NodeStatus | null; connected: boolean; tables: string[]; metrics: Metrics; averageQueryMs: number
-  events: EventRecord[]; history: QueryRecord[]; lastUpdated: Date | null; onNavigate: (page: Page) => void; onRunQuery: (query: string) => void
+function Overview({ status, connected, tables, api, interval, events, history, onNavigate, onRunQuery }: {
+  status: NodeStatus | null; connected: boolean; tables: string[]; api: string; interval: number
+  events: EventRecord[]; history: QueryRecord[]; onNavigate: (page: Page) => void; onRunQuery: (query: string) => void
 }) {
-  const memberCount = status ? (status.raft_peer_count || 0) + 1 : null
   return <>
-    <PageHeading eyebrow="LOCAL NODE" title="Node overview" description="A live view of your NexusDB node and the activity it has reported." action={<button className="button secondary" onClick={() => onNavigate('settings')}><Settings2 size={15} /> Connection settings</button>} />
-    <div className="overview-meta"><span className={`health-pill ${connected ? 'healthy' : 'unhealthy'}`}><span className="connection-dot" />{connected ? 'Node online' : 'Node offline'}</span><span className="meta-separator" />{status?.node_id || 'No node selected'}<span className="meta-separator">·</span>{lastUpdated ? `Last updated ${lastUpdated.toLocaleTimeString()}` : 'No live data yet'}</div>
-    <div className="metrics-grid overview-metrics">
-      <MetricCard label="Raft role" value={status?.raft_role || '—'} icon={<GitBranch size={16} />} detail={status?.raft_leader_id ? `Leader · ${status.raft_leader_id}` : 'Waiting for election'} tone={status?.raft_role === 'leader' ? 'green' : 'neutral'} />
-      <MetricCard label="Current term" value={status?.raft_term == null ? '—' : `#${status.raft_term}`} icon={<Activity size={16} />} detail={memberCount == null ? 'Membership unavailable' : `${memberCount} configured member${memberCount === 1 ? '' : 's'}`} />
-      <MetricCard label="Queries handled" value={connected ? metrics.queries.toLocaleString() : '—'} icon={<Terminal size={16} />} detail="Since node process started" />
-      <MetricCard label="Average query time" value={connected && metrics.queries ? formatDuration(averageQueryMs * 1_000_000) : '—'} icon={<Clock3 size={16} />} detail={`${metrics.errors.toLocaleString()} reported errors`} />
-    </div>
+    <PageHeading title="Cluster overview" description="Membership, workload and storage across the configured nodes." action={<button className="button secondary" onClick={() => onNavigate('settings')}><Settings2 size={15} /> Connection settings</button>} />
+    <ClusterSummary api={api} interval={interval}/>
     <div className="overview-grid">
       <section className="panel cluster-panel">
         <div className="panel-heading"><div><h2>Node state</h2><p>Live state from the local NexusDB process</p></div><button className="icon-button" title="View Raft state" onClick={() => onNavigate('consensus')}><ArrowUpRight size={15} /></button></div>
@@ -329,7 +306,7 @@ function Overview({ status, connected, tables, metrics, averageQueryMs, events, 
         <button className="quick-action" onClick={() => onNavigate('events')}><span className="quick-icon"><History size={16} /></span><span><strong>Review recent activity</strong><small>{events.length} events currently available</small></span><ArrowUpRight size={14} /></button>
       </section>
       <section className="panel activity-panel">
-        <div className="panel-heading"><div><h2>Recent events</h2><p>Latest events emitted by this API process</p></div><button className="text-button" onClick={() => onNavigate('events')}>View all <ArrowUpRight size={13} /></button></div>
+        <div className="panel-heading"><div><h2>Recent query events</h2><p>Latest events emitted by this API process</p></div><button className="text-button" onClick={() => onNavigate('events')}>View all <ArrowUpRight size={13} /></button></div>
         {events.length ? <div className="event-list compact-list">{events.slice(-5).reverse().map((event, index) => <EventRow key={`${event.at}-${index}`} event={event} />)}</div> : <EmptyState icon={<Activity size={17} />} title="No events reported" text="Query activity will appear here." />}
       </section>
       <section className="panel history-panel">
@@ -339,10 +316,6 @@ function Overview({ status, connected, tables, metrics, averageQueryMs, events, 
     </div>
     <div className="overview-bottom-note"><span><HardDrive size={13} /> {tables.length} persisted table{tables.length === 1 ? '' : 's'}</span><span>Metrics are process-local and reset when the node restarts.</span></div>
   </>
-}
-
-function MetricCard({ label, value, icon, detail, tone = 'neutral' }: { label: string; value: string; icon: ReactNode; detail: string; tone?: string }) {
-  return <div className="metric-card"><div className="metric-top"><span>{label}</span><span className="metric-icon">{icon}</span></div><div className={`metric-value ${tone === 'green' ? 'metric-green' : ''}`}>{value}</div><div className="metric-detail">{detail}</div></div>
 }
 
 function EventRow({ event }: { event: EventRecord }) {
@@ -431,20 +404,6 @@ function renderCell(value: unknown) {
   if (typeof value === 'boolean') return <span className={`boolean-value ${value ? 'true' : 'false'}`}>{String(value)}</span>
   if (typeof value === 'object') return <code>{JSON.stringify(value)}</code>
   return String(value)
-}
-
-function MetricsPage({ metrics, averageQueryMs, history, connected }: { metrics: Metrics; averageQueryMs: number; history: QueryRecord[]; connected: boolean }) {
-  return <>
-    <PageHeading eyebrow="OBSERVABILITY" title="Performance" description="Process-local query counters reported by the REST API." action={<span className="data-source-label"><span className="connection-dot" />{connected ? 'Live counters' : 'Unavailable'}</span>} />
-    <div className="metrics-grid performance-metrics">
-      <MetricCard label="Queries total" value={connected ? metrics.queries.toLocaleString() : '—'} icon={<Terminal size={16} />} detail="Since process start" />
-      <MetricCard label="Errors total" value={connected ? metrics.errors.toLocaleString() : '—'} icon={<AlertCircle size={16} />} detail={metrics.queries ? `${((metrics.errors / metrics.queries) * 100).toFixed(1)}% of handled queries` : 'No query samples'} />
-      <MetricCard label="Average observed duration" value={connected && metrics.queries ? formatDuration(averageQueryMs * 1_000_000) : '—'} icon={<Clock3 size={16} />} detail="Cumulative duration ÷ query count" />
-      <MetricCard label="History samples" value={connected ? history.length.toLocaleString() : '—'} icon={<History size={16} />} detail="Bounded to 500 recent requests" />
-    </div>
-    <section className="panel metrics-note-panel"><div className="metrics-note-icon"><Gauge size={19} /></div><div><h2>Available measurements</h2><p>The current node exposes real query totals, errors, and cumulative execution time. It does not yet export latency histograms or CPU, memory, disk, or replication metrics.</p><div className="metric-source"><span className="connection-dot" /> Source: <code>GET /metrics</code></div></div></section>
-    <section className="panel metric-history-panel"><div className="panel-heading"><div><h2>Recent query durations</h2><p>Durations returned by actual node requests</p></div><span className="plain-tag">LAST {Math.min(history.length, 10)}</span></div>{history.length ? <div className="duration-list">{history.slice(-10).reverse().map((query, index) => <div className="duration-row" key={`${query.at}-${index}`}><span className={`duration-state ${query.error ? 'failed' : ''}`} /> <code>{query.query.replace(/\s+/g, ' ').slice(0, 100)}</code><span className="duration-value">{formatDuration(query.duration_ns)}</span><time>{formatTime(query.at)}</time></div>)}</div> : <EmptyState icon={<Clock3 size={17} />} title="No query samples" text="Execute a query to populate process metrics." />}</section>
-  </>
 }
 
 function EventsPage({ events, history, filter, setFilter, connected }: { events: EventRecord[]; history: QueryRecord[]; filter: string; setFilter: (value: string) => void; connected: boolean }) {

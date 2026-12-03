@@ -170,7 +170,7 @@ go run ./cmd/nexusdb -id node1 -listen 127.0.0.1:8080 -data-dir ./data/node1 -co
 ```
 
 The Studio preview consumes `/status`, `/schema`, `/history`, `/events`, and
-`/metrics` for display and sends SQL-like statements to `POST /query`. Those
+`/performance` for display and sends SQL-like statements to `POST /query`. Those
 endpoints describe one local node. Commit index reports local Raft progress;
 inspect the other configured members through `GET /cluster`. Its response
 contains the observer ID, sample time, reachable count, majority size, and
@@ -180,7 +180,14 @@ indexes. Reachability is relative to the observer at the time of its probe.
 immediately and then every two seconds. Each node admits eight streams.
 
 The engine accepts requests concurrently at the HTTP layer, but one `Executor`
-serializes query execution in-process. Metrics cover query counts, errors, and
-duration only. Raft state and indexes are available through `/status`; CPU,
-memory, disk and cluster-wide throughput metrics are not
-available.
+serializes query execution in-process. Performance measurements cover SQL, native key requests and relational explorer operations once they reach the executor.
+
+### Performance measurements
+
+`GET /performance?seconds=60` also accepts 300 and 900 seconds. The observer samples its own process and queries each configured peer concurrently. Each member returns its ID, Raft status, recent protocol events and resource measurements. An unreachable member has a null sample. The cluster view spans independent sample times.
+
+The workload window contains five-second UTC buckets with completed request counts, SQL counts, reads, writes and errors. SQL overlaps the read and write categories. The denominator excludes time before startup and includes only the observed portion of the current bucket. Mean latency uses measured execution time. P50, P95 and P99 are histogram upper bounds in milliseconds. An empty distribution has null percentiles.
+
+Resources include Go heap object bytes, bytes of the four database files, indexed key count (including SQL metadata), startup recovery duration and the most recent retained election win on the node. CPU uses the change in process CPU time over wall time between samplings at least one second apart. One saturated core is 100%. A missing CPU baseline or unavailable measurement yields null.
+
+`GET /metrics` preserves process-lifetime query counters and exposes local heap, stored keys, database file bytes, startup recovery seconds, sampled CPU percent and latency percentile upper bounds over the one-minute window. Unavailable gauges are omitted. Scrapes read local state and do not generate workload events.

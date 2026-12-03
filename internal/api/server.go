@@ -7,12 +7,14 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/nexusdb/nexusdb/internal/executor"
+	"github.com/nexusdb/nexusdb/internal/metrics"
 	"github.com/nexusdb/nexusdb/internal/raft"
 )
 
@@ -20,13 +22,16 @@ const maxQueryBytes = 1 << 20
 const historyLimit = 500
 
 type Options struct {
-	Diagnostics    func(string) (raft.Diagnostics, error)
-	Cluster        func() raft.ClusterView
-	NodeID         string
-	ListenAddress  string
-	DataDir        string
-	AllowedOrigins []string
-	Consensus      func() ConsensusStatus
+	LocalMeasurement func(int) metrics.Report
+	Meter            *metrics.Meter
+	Performance      func(int) raft.Performance
+	Diagnostics      func(string) (raft.Diagnostics, error)
+	Cluster          func() raft.ClusterView
+	NodeID           string
+	ListenAddress    string
+	DataDir          string
+	AllowedOrigins   []string
+	Consensus        func() ConsensusStatus
 }
 
 type ConsensusStatus struct {
@@ -111,6 +116,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/history", s.queryHistory)
 	mux.HandleFunc("/events", s.eventLog)
 	mux.HandleFunc("/metrics", s.metrics)
+	mux.HandleFunc("/performance", s.performance)
 	return s.cors(mux)
 }
 
@@ -179,7 +185,7 @@ func (s *Server) query(w http.ResponseWriter, r *http.Request) {
 	}
 	started := time.Now()
 	result, err := s.engine.Execute(request.Query)
-	s.recordResponse(w, request.Query, started, result, err)
+	s.recordResponse(w, request.Query, operationName(request.Query), true, started, result, err)
 }
 
 func decodeBody(w http.ResponseWriter, r *http.Request, target any) bool {
@@ -207,7 +213,7 @@ func (s *Server) native(w http.ResponseWriter, r *http.Request) {
 	}
 	started := time.Now()
 	result, err := s.engine.ExecuteNative(request)
-	s.recordResponse(w, "KV "+strings.ToUpper(request.Operation)+" "+request.Key, started, result, err)
+	s.recordResponse(w, "KV "+strings.ToUpper(request.Operation)+" "+request.Key, strings.ToUpper(request.Operation), false, started, result, err)
 }
 
 func (s *Server) records(w http.ResponseWriter, r *http.Request) {
@@ -218,7 +224,11 @@ func (s *Server) records(w http.ResponseWriter, r *http.Request) {
 	if !decodeBody(w, r, &req) {
 		return
 	}
+	start := time.Now()
 	page, err := s.engine.Records(req)
+	if m := s.options.Meter; m != nil {
+		m.Observe(time.Now(), strings.ToUpper(req.Operation), false, time.Since(start), err != nil)
+	}
 	if err != nil {
 		writeError(w, queryErrorStatus(err), err.Error())
 		return
@@ -226,8 +236,11 @@ func (s *Server) records(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, page)
 }
 
-func (s *Server) recordResponse(w http.ResponseWriter, label string, started time.Time, result executor.Result, err error) {
+func (s *Server) recordResponse(w http.ResponseWriter, label, operation string, sql bool, started time.Time, result executor.Result, err error) {
 	duration := time.Since(started)
+	if m := s.options.Meter; m != nil {
+		m.Observe(time.Now(), operation, sql, duration, err != nil)
+	}
 	s.queries.Add(1)
 	s.durationNanos.Add(uint64(duration))
 	record := QueryRecord{At: time.Now().UTC(), Query: label, Duration: duration, RowsAffected: result.RowsAffected}
@@ -322,6 +335,65 @@ func (s *Server) metrics(w http.ResponseWriter, r *http.Request) {
 	_, _ = fmt.Fprintf(w, "# HELP nexusdb_queries_total Total query requests.\n# TYPE nexusdb_queries_total counter\nnexusdb_queries_total %d\n", queries)
 	_, _ = fmt.Fprintf(w, "# HELP nexusdb_query_errors_total Query requests that returned an error.\n# TYPE nexusdb_query_errors_total counter\nnexusdb_query_errors_total %d\n", failures)
 	_, _ = fmt.Fprintf(w, "# HELP nexusdb_query_duration_seconds_sum Cumulative query execution duration.\n# TYPE nexusdb_query_duration_seconds_sum counter\nnexusdb_query_duration_seconds_sum %g\n", duration)
+	if sample := s.options.LocalMeasurement; sample != nil {
+		report := sample(60)
+		gauge := func(name string, value any) {
+			fmt.Fprintf(w, "# TYPE nexusdb_%s gauge\nnexusdb_%s %v\n", name, name, value)
+		}
+		gauge("heap_bytes", report.HeapBytes)
+		gauge("stored_keys", report.Keys)
+		gauge("startup_recovery_seconds", report.RecoveryMS/1000)
+		if report.DiskBytes != nil {
+			gauge("database_file_bytes", *report.DiskBytes)
+		}
+		if report.CPU != nil {
+			gauge("process_cpu_percent", *report.CPU)
+		}
+		for _, latency := range []struct {
+			name string
+			ms   *float64
+		}{
+			{"p50", report.Window.P50}, {"p95", report.Window.P95}, {"p99", report.Window.P99},
+		} {
+			if latency.ms != nil {
+				gauge("request_latency_"+latency.name+"_upper_seconds", *latency.ms/1000)
+			}
+		}
+	}
+
+}
+
+func operationName(query string) string {
+	query = strings.TrimSpace(query)
+	for strings.HasPrefix(query, "--") {
+		_, query, _ = strings.Cut(query, "\n")
+		query = strings.TrimSpace(query)
+	}
+	end := strings.IndexFunc(query, func(r rune) bool { return !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') })
+	if end >= 0 {
+		query = query[:end]
+	}
+	return strings.ToUpper(query)
+}
+
+func (s *Server) performance(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodGet) {
+		return
+	}
+	if s.options.Performance == nil {
+		writeError(w, 503, "cluster measurements unavailable")
+		return
+	}
+	seconds := 60
+	if raw := r.URL.Query().Get("seconds"); raw != "" {
+		parsed, err := strconv.Atoi(raw)
+		if err != nil || (parsed != 60 && parsed != 300 && parsed != 900) {
+			writeError(w, 400, "seconds must be 60, 300 or 900")
+			return
+		}
+		seconds = parsed
+	}
+	writeJSON(w, 200, s.options.Performance(seconds))
 }
 
 func (s *Server) appendHistory(record QueryRecord, event Event) {

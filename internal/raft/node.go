@@ -10,6 +10,8 @@ import (
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/nexusdb/nexusdb/internal/metrics"
 )
 
 type Role string
@@ -21,6 +23,7 @@ const (
 )
 
 type Config struct {
+	Performance        func(int) metrics.Report
 	ID                 string
 	ListenAddress      string
 	DataDir            string

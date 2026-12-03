@@ -485,3 +485,16 @@ exact cause was not established.
 The next monitoring work is the cluster overview and performance dashboard.
 Fault and benchmark laboratories, experimental evaluation and release
 validation also remain open.
+
+## 2026-12-03 — Milestone 9, cluster overview and performance
+
+Studio now probes configured members and displays live workload, observed leadership, database file sizes, heap and process CPU samples. A fixed-size in-memory ring measures completed SQL, native and table explorer operations. Histogram estimates, a member selector, time ranges and CSV export use real node samples. The overview reports storage on the observed leader to avoid counting replicas multiple times. See [the telemetry learning guide](docs/learning/telemetry.md) for units and sampling limits.
+
+The initial four-worker browser suite failed five tests during a concurrent build and three on its first isolated rerun. The UI observed unreachable members and the gateway returned a leadership rejection. The node executable previously used a 100 ms peer deadline and a 250–450 ms election timer. It now exposes configurable heartbeat (150 ms), peer RPC (600 ms) and election bounds (1.5–3 s) to tolerate scheduling delays on local Docker Desktop. Longer timeouts increase detection time. This validation does not establish availability under arbitrary load.
+
+- `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed on Windows.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` passed the Linux race suite.
+- In frontend, `npm run build` passed. The chart library loads on demand.
+- `docker compose up -d --build` and `docker compose -f deployments/compose.five.yml up -d --build` succeeded. With PLAYWRIGHT_CHANNEL=msedge, `npm run test:e2e` passed all nine tests on port 5174 (13.1 s) and with STUDIO_URL=http://127.0.0.1:5175 (14.2 s).
+
+Next work includes per-member log filtering, the topology graph, fault and benchmark laboratories, experimental comparison and release validation.

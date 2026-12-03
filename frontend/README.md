@@ -21,8 +21,7 @@ serves that bundle for local inspection.
 
 ## Current scope
 
-- Overview uses live status, table count, query history, events, and Prometheus
-  query counters from the configured node.
+- Overview samples member availability, observed leadership, key count, file bytes, operation latency and SQL rate.
 - Query workspace executes statements through `POST /query` and shows returned
   rows or JSON. Each tab keeps its own result, elapsed time and error. Select
   text and press Ctrl+Enter to run a single statement from a longer draft.
@@ -39,7 +38,7 @@ serves that bundle for local inspection.
 - The Raft inspector selects a cluster member and shows its protocol events,
   election history, retained log metadata, commit index and last applied
   index. Event type and time-range filters apply to the retained sample.
-- The performance and query-event screens currently show local API measurements.
+- Performance shows per-member workload, CPU, heap, disk, recovery and replication measurements. Select a time range and use Export CSV to save the measured buckets.
 - API URL, refresh interval, and theme are stored in browser local storage.
 
 The backend currently runs without authentication. Keep the published HTTP

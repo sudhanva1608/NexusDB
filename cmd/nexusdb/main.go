@@ -16,6 +16,7 @@ import (
 
 	"github.com/nexusdb/nexusdb/internal/api"
 	"github.com/nexusdb/nexusdb/internal/executor"
+	"github.com/nexusdb/nexusdb/internal/metrics"
 	"github.com/nexusdb/nexusdb/internal/raft"
 	"github.com/nexusdb/nexusdb/internal/storage"
 )
@@ -32,6 +33,10 @@ func main() {
 	flag.StringVar(&corsOrigins, "cors-origins", "", "comma-separated allowed browser origins")
 	flag.BoolVar(&allowRemote, "allow-remote", false, "allow a non-loopback listen address (no authentication is configured)")
 	flag.Uint64Var(&snapshotEvery, "snapshot-every", 128, "snapshot after this many applied entries (0 disables automatic snapshots)")
+	electionMin := flag.Duration("election-min", 1500*time.Millisecond, "minimum Raft election timeout")
+	electionMax := flag.Duration("election-max", 3*time.Second, "maximum Raft election timeout")
+	heartbeat := flag.Duration("heartbeat", 150*time.Millisecond, "leader heartbeat interval")
+	rpcTimeout := flag.Duration("rpc-timeout", 600*time.Millisecond, "timeout for a peer RPC")
 	flag.Parse()
 	peers, err := parsePeers(peersRaw)
 	if err != nil {
@@ -50,29 +55,35 @@ func main() {
 			}
 		}
 	}
+	recoveryStart := time.Now()
 	store, err := storage.OpenPersistent(dataDir)
 	if err != nil {
 		slog.Error("open database", "error", err)
 		os.Exit(1)
 	}
-	raftNode, err := raft.New(raft.Config{ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers, SnapshotEvery: snapshotEvery, Snapshot: store.Snapshot, Restore: store.Restore, Apply: func(command raft.Command) error {
-		switch command.Operation {
-		case "set":
-			return store.Set(command.Key, command.Value)
-		case "delete":
-			_, err := store.Delete(command.Key)
-			return err
-		case "noop":
-			return nil
-		default:
-			return fmt.Errorf("unsupported replicated operation %q", command.Operation)
-		}
-	}})
+	sampler := metrics.NewSampler(nodeID, dataDir, store.Len, recoveryStart)
+	raftNode, err := raft.New(raft.Config{
+		ElectionTimeoutMin: *electionMin, ElectionTimeoutMax: *electionMax,
+		HeartbeatInterval: *heartbeat, RPCTimeout: *rpcTimeout,
+		Performance: sampler.Sample, ID: nodeID, ListenAddress: raftListen, DataDir: dataDir, Peers: peers, SnapshotEvery: snapshotEvery, Snapshot: store.Snapshot, Restore: store.Restore, Apply: func(command raft.Command) error {
+			switch command.Operation {
+			case "set":
+				return store.Set(command.Key, command.Value)
+			case "delete":
+				_, err := store.Delete(command.Key)
+				return err
+			case "noop":
+				return nil
+			default:
+				return fmt.Errorf("unsupported replicated operation %q", command.Operation)
+			}
+		}})
 	if err != nil {
 		_ = store.Close()
 		slog.Error("configure Raft", "error", err)
 		os.Exit(1)
 	}
+	sampler.Recovery = time.Since(recoveryStart)
 	if err := raftNode.Start(); err != nil {
 		_ = store.Close()
 		slog.Error("start Raft", "error", err)
@@ -87,7 +98,7 @@ func main() {
 	}
 	engine := executor.New(replicatedStore)
 	origins := splitOrigins(corsOrigins)
-	service := api.New(engine, api.Options{Diagnostics: raftNode.Diagnostics, Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
+	service := api.New(engine, api.Options{Meter: sampler.Meter, LocalMeasurement: sampler.Sample, Performance: raftNode.Performance, Diagnostics: raftNode.Diagnostics, Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
 		status := raftNode.Status()
 		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount, CommitIndex: status.CommitIndex, LastLogIndex: status.LastLogIndex, LastApplied: status.LastApplied}
 	}})
