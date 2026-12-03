@@ -78,27 +78,29 @@ type AppendEntriesResponse struct {
 }
 
 type Node struct {
-	trace         traceHistory
-	snap          Snapshot
-	diskFault     error
-	cfg           Config
-	mu            sync.Mutex
-	state         persistentState
-	log           []LogEntry
-	role          Role
-	leaderID      string
-	votes         int
-	lastError     string
-	listener      net.Listener
-	resetElection chan struct{}
-	stop          chan struct{}
-	started       bool
-	stopped       bool
-	wg            sync.WaitGroup
-	proposalMu    sync.Mutex
-	replicateMu   map[string]*sync.Mutex
-	nextIndex     map[string]uint64
-	matchIndex    map[string]uint64
+	requestSequence uint64
+	requestEvents   []LogEvent
+	trace           traceHistory
+	snap            Snapshot
+	diskFault       error
+	cfg             Config
+	mu              sync.Mutex
+	state           persistentState
+	log             []LogEntry
+	role            Role
+	leaderID        string
+	votes           int
+	lastError       string
+	listener        net.Listener
+	resetElection   chan struct{}
+	stop            chan struct{}
+	started         bool
+	stopped         bool
+	wg              sync.WaitGroup
+	proposalMu      sync.Mutex
+	replicateMu     map[string]*sync.Mutex
+	nextIndex       map[string]uint64
+	matchIndex      map[string]uint64
 }
 
 var (

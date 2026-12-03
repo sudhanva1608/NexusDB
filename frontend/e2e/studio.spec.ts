@@ -86,6 +86,7 @@ test('run SQL with the bundled editor and inspect current cluster membership', a
   await expect(editor).toContainText('SHOW TABLES')
   await page.getByRole('button', { name: 'Cluster topology', exact: true }).click()
   await expect(page.getByRole('heading', { name: `${cluster.members.length} of ${cluster.members.length} nodes reachable` })).toBeVisible()
+  await expect(page.locator('.react-flow__edge')).toHaveCount(cluster.members.length-1)
   const member = cluster.members[cluster.members.length - 1]
   await page.locator('.topology-nodes').getByText(member.id, { exact: true }).click()
   await expect(page.locator('.topology-detail h2')).toHaveText(member.id)

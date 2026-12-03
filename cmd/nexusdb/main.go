@@ -5,6 +5,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net"
 	"net/http"
@@ -37,6 +38,7 @@ func main() {
 	electionMax := flag.Duration("election-max", 3*time.Second, "maximum Raft election timeout")
 	heartbeat := flag.Duration("heartbeat", 150*time.Millisecond, "leader heartbeat interval")
 	rpcTimeout := flag.Duration("rpc-timeout", 600*time.Millisecond, "timeout for a peer RPC")
+	watchParent := flag.Bool("parent-watch", false, "shut down when the supervising process closes stdin")
 	flag.Parse()
 	peers, err := parsePeers(peersRaw)
 	if err != nil {
@@ -98,7 +100,7 @@ func main() {
 	}
 	engine := executor.New(replicatedStore)
 	origins := splitOrigins(corsOrigins)
-	service := api.New(engine, api.Options{Meter: sampler.Meter, LocalMeasurement: sampler.Sample, Performance: raftNode.Performance, Diagnostics: raftNode.Diagnostics, Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
+	service := api.New(engine, api.Options{Logs: raftNode.Logs, RecordRequest: raftNode.RecordRequest, Meter: sampler.Meter, LocalMeasurement: sampler.Sample, Performance: raftNode.Performance, Diagnostics: raftNode.Diagnostics, Cluster: raftNode.ClusterView, NodeID: nodeID, ListenAddress: listen, DataDir: dataDir, AllowedOrigins: origins, Consensus: func() api.ConsensusStatus {
 		status := raftNode.Status()
 		return api.ConsensusStatus{Role: string(status.Role), Term: status.Term, VotedFor: status.VotedFor, LeaderID: status.LeaderID, PeerCount: status.PeerCount, CommitIndex: status.CommitIndex, LastLogIndex: status.LastLogIndex, LastApplied: status.LastApplied}
 	}})
@@ -110,7 +112,13 @@ func main() {
 	}()
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
+	parentClosed := make(chan struct{})
+	if *watchParent {
+		go func() { io.Copy(io.Discard, os.Stdin); close(parentClosed) }()
+	}
 	select {
+	case <-parentClosed:
+		slog.Info("supervisor closed input")
 	case sig := <-stop:
 		slog.Info("shutdown signal received", "signal", sig.String())
 	case err := <-serverErr:

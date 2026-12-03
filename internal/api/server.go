@@ -22,6 +22,8 @@ const maxQueryBytes = 1 << 20
 const historyLimit = 500
 
 type Options struct {
+	Logs             func(string) (raft.MemberLogs, error)
+	RecordRequest    func(string, time.Duration, int)
 	LocalMeasurement func(int) metrics.Report
 	Meter            *metrics.Meter
 	Performance      func(int) raft.Performance
@@ -113,6 +115,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("/cluster", s.cluster)
 	mux.HandleFunc("/raft", s.raftDiagnostics)
 	mux.HandleFunc("/cluster/stream", s.clusterStream)
+	mux.HandleFunc("/logs", s.memberLogs)
 	mux.HandleFunc("/history", s.queryHistory)
 	mux.HandleFunc("/events", s.eventLog)
 	mux.HandleFunc("/metrics", s.metrics)
@@ -129,6 +132,26 @@ func (s *Server) cluster(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, s.options.Cluster())
+}
+
+func (s *Server) memberLogs(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodGet) {
+		return
+	}
+	if s.options.Logs == nil {
+		writeError(w, http.StatusServiceUnavailable, "member logs unavailable")
+		return
+	}
+	view, err := s.options.Logs(r.URL.Query().Get("node"))
+	if errors.Is(err, raft.ErrUnknownMember) {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err != nil {
+		writeError(w, http.StatusServiceUnavailable, err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, view)
 }
 
 func (s *Server) raftDiagnostics(w http.ResponseWriter, r *http.Request) {
@@ -226,9 +249,7 @@ func (s *Server) records(w http.ResponseWriter, r *http.Request) {
 	}
 	start := time.Now()
 	page, err := s.engine.Records(req)
-	if m := s.options.Meter; m != nil {
-		m.Observe(time.Now(), strings.ToUpper(req.Operation), false, time.Since(start), err != nil)
-	}
+	s.observe(strings.ToUpper(req.Operation), false, time.Since(start), err)
 	if err != nil {
 		writeError(w, queryErrorStatus(err), err.Error())
 		return
@@ -236,11 +257,27 @@ func (s *Server) records(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, page)
 }
 
-func (s *Server) recordResponse(w http.ResponseWriter, label, operation string, sql bool, started time.Time, result executor.Result, err error) {
-	duration := time.Since(started)
+func (s *Server) observe(operation string, sql bool, duration time.Duration, err error) {
 	if m := s.options.Meter; m != nil {
 		m.Observe(time.Now(), operation, sql, duration, err != nil)
 	}
+	if record := s.options.RecordRequest; record != nil {
+		code := http.StatusOK
+		if err != nil {
+			code = queryErrorStatus(err)
+		}
+		switch operation {
+		case "SELECT", "SHOW", "DESCRIBE", "GET", "EXISTS", "KEYS", "LIST", "CREATE", "DROP", "INSERT", "UPDATE", "DELETE", "SET":
+		default:
+			operation = "UNKNOWN"
+		}
+		record(operation, duration, code)
+	}
+}
+
+func (s *Server) recordResponse(w http.ResponseWriter, label, operation string, sql bool, started time.Time, result executor.Result, err error) {
+	duration := time.Since(started)
+	s.observe(operation, sql, duration, err)
 	s.queries.Add(1)
 	s.durationNanos.Add(uint64(duration))
 	record := QueryRecord{At: time.Now().UTC(), Query: label, Duration: duration, RowsAffected: result.RowsAffected}

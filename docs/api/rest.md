@@ -191,3 +191,7 @@ The workload window contains five-second UTC buckets with completed request coun
 Resources include Go heap object bytes, bytes of the four database files, indexed key count (including SQL metadata), startup recovery duration and the most recent retained election win on the node. CPU uses the change in process CPU time over wall time between samplings at least one second apart. One saturated core is 100%. A missing CPU baseline or unavailable measurement yields null.
 
 `GET /metrics` preserves process-lifetime query counters and exposes local heap, stored keys, database file bytes, startup recovery seconds, sampled CPU percent and latency percentile upper bounds over the one-minute window. Unavailable gauges are omitted. Scrapes read local state and do not generate workload events.
+
+### Per-member logs
+
+`GET /logs?node=n2` returns up to 500 client request outcomes plus the retained Raft event and election rings, deduplicated by protocol sequence. Omitting the node selects the serving member. Unknown IDs return 400 and unreachable peers return 503. Events include a source, sequence, timestamp, level and type. API entries record supported operation names, HTTP status and elapsed time. Responses omit SQL text, keys and stored values. Histories reset on restart.

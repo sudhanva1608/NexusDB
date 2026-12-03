@@ -1,3 +1,4 @@
+import MemberLogs from './MemberLogs'
 import Performance, { ClusterSummary } from './Performance'
 import RaftInspector from './RaftInspector'
 import { dialect, registerDialect, registerSuggestions } from './sqlLanguage'
@@ -5,14 +6,14 @@ import EditorSplitter, { clampSplit } from './EditorSplitter'
 import TableExplorer from './TableExplorer'
 import Topology from './Topology'
 import NativeKeys from './NativeKeys'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import Editor, { loader, type OnMount } from '@monaco-editor/react'
 import {
-  Activity, AlertCircle, ArrowDown, ArrowUpRight, Check, ChevronDown,
+  Activity, AlertCircle, ArrowUpRight, Check, ChevronDown,
   CircleHelp, Clock3, Command, Database, Download, ExternalLink, FileCode2,
   Gauge, GitBranch, HardDrive, History, LoaderCircle, LockKeyhole, Moon,
-  Play, Plus, RefreshCw, Search, Settings2, ShieldCheck, Table2, Terminal,
+  Play, Plus, RefreshCw, Settings2, ShieldCheck, Table2, Terminal,
   Wifi, WifiOff, X,
 } from 'lucide-react'
 
@@ -77,7 +78,6 @@ function App() {
     const size = Number(localStorage.getItem('nexusdb.editorFont'))
     return {font: [12,13,14,16,18].includes(size) ? size : 13, wrap: localStorage.getItem('nexusdb.editorWrap') !== 'false', numbers: localStorage.getItem('nexusdb.editorNumbers') !== 'false'}
   })
-  const [eventFilter, setEventFilter] = useState('')
   const [settingsSaved, setSettingsSaved] = useState(false)
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null)
   const executeRef = useRef<() => void>(() => undefined)
@@ -197,7 +197,6 @@ function App() {
     void refresh(true)
   }
 
-  const visibleEvents = useMemo(() => events.filter((event) => `${event.type} ${event.message}`.toLowerCase().includes(eventFilter.toLowerCase())), [events, eventFilter])
 
 
   return (
@@ -262,7 +261,7 @@ function App() {
           {page === 'topology' && <Topology api={apiURL} />}
           {page === 'consensus' && <RaftInspector key={apiURL} api={apiURL} interval={refreshSeconds} />}
           {page === 'metrics' && <Performance key={apiURL} api={apiURL} interval={refreshSeconds} />}
-          {page === 'events' && <EventsPage events={visibleEvents} history={history} filter={eventFilter} setFilter={setEventFilter} connected={connected} />}
+          {page === 'events' && <MemberLogs key={apiURL} api={apiURL} interval={refreshSeconds}/>}
           {page === 'settings' && <SettingsPage prefs={editorPrefs} setPrefs={setEditorPrefs} nodeID={status?.node_id} apiURL={apiURL} setApiURL={setApiURL} refreshSeconds={refreshSeconds} setRefreshSeconds={setRefreshSeconds} theme={theme} setTheme={setTheme} connected={connected} onSave={saveSettings} saved={settingsSaved} onRefresh={() => void refresh(true)} />}
         </section>
         <footer className="statusbar"><span><span className={`connection-dot ${connected ? 'online' : 'offline'}`} />{connected ? `${status?.node_id} · ${status?.raft_role || 'Raft starting'}` : 'Disconnected'}</span><span>{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for node'}</span><span className="statusbar-right"><span>Go node</span><span className="status-dot-sep">·</span><span>Local workspace</span></span></footer>
@@ -404,19 +403,6 @@ function renderCell(value: unknown) {
   if (typeof value === 'boolean') return <span className={`boolean-value ${value ? 'true' : 'false'}`}>{String(value)}</span>
   if (typeof value === 'object') return <code>{JSON.stringify(value)}</code>
   return String(value)
-}
-
-function EventsPage({ events, history, filter, setFilter, connected }: { events: EventRecord[]; history: QueryRecord[]; filter: string; setFilter: (value: string) => void; connected: boolean }) {
-  const historyEvents: EventRecord[] = history.map((item) => ({ at: item.at, type: item.error ? 'query.error' : 'query.completed', message: item.error || item.query }))
-  const source = events.length ? events : historyEvents
-  const filtered = source.filter((event) => `${event.type} ${event.message}`.toLowerCase().includes(filter.toLowerCase()))
-  return <>
-    <PageHeading eyebrow="OBSERVABILITY" title="Logs & events" description="Recent query activity recorded by the connected node." action={<span className={`health-pill ${connected ? 'healthy' : 'unhealthy'}`}><span className="connection-dot" />{connected ? 'Live feed' : 'Disconnected'}</span>} />
-    <section className="panel logs-panel"><div className="logs-toolbar"><div className="logs-toolbar-copy"><strong>Node event stream</strong><small>{connected ? `${source.length} recent entries · bounded history` : 'Connect to load events'}</small></div><label className="search-field log-search"><Search size={14} /><input value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Filter events" /></label><button className="filter-button"><ArrowDown size={13} /> Newest first</button></div>
-      {filtered.length ? <div className="logs-table"><div className="logs-table-header"><span>SEVERITY</span><span>EVENT</span><span>DETAILS</span><span>TIME</span></div>{filtered.slice().reverse().map((event, index) => <div className="logs-table-row" key={`${event.at}-${index}`}><span><span className={`severity ${event.type.includes('error') ? 'severity-error' : 'severity-info'}`} />{event.type.includes('error') ? 'ERROR' : 'INFO'}</span><strong>{event.type}</strong><code>{event.message}</code><time>{formatTime(event.at)}</time></div>)}</div> : <EmptyState icon={<History size={17} />} title={connected ? 'No matching events' : 'Event feed unavailable'} text={connected ? 'Try another search or run a query.' : 'Check the API connection in Settings.'} />}
-      <div className="logs-footer"><span>{filtered.length} event{filtered.length === 1 ? '' : 's'}</span><span>Event history is process-local and bounded</span></div>
-    </section>
-  </>
 }
 
 function SettingsPage({ prefs, setPrefs, nodeID, apiURL, setApiURL, refreshSeconds, setRefreshSeconds, theme, setTheme, connected, onSave, saved, onRefresh }: {

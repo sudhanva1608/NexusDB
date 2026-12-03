@@ -511,3 +511,27 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .chart-key span:nth-child(2)::before { background: var(--amber); }
 .chart-key span:nth-child(3)::before { background: var(--blue); }
 .raft-filters > select { color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 6px; }
+
+.log-filters label { display: grid; gap: 5px; color: var(--text-secondary); }
+.log-filters input, .log-filters select { padding: 6px; color: var(--text); border: 1px solid var(--border); background: var(--panel); border-radius: 4px; }
+.member-log { max-height: 65vh; overflow: auto; }
+.log-entry { display: grid; width: 100%; grid-template-columns: 50px minmax(130px,1fr) minmax(140px,2fr) auto; align-items: baseline; gap: 10px; text-align: left; border: 0; border-top: 1px solid var(--border-soft); background: transparent; color: var(--text-secondary); padding: 9px 16px; }
+.log-entry:hover, .log-entry[aria-expanded=true] { background: var(--panel-raised); }
+.log-entry strong { color: var(--text); }
+.log-level { text-transform: uppercase; font: 11px var(--mono); }
+.level-warn { color: var(--amber); }
+.level-error { color: var(--red); }
+.member-log pre { margin: 0; padding: 12px 20px; overflow: auto; background: var(--panel-soft); color: var(--text); }
+@media(max-width: 760px) { .log-entry {grid-template-columns: 45px 1fr auto;} .log-entry span:nth-child(3) {grid-column: 2/-1;grid-row: 2;} }
+
+.topology-nodes.topology-graph { display: block; height: clamp(310px,49vh,500px); padding: 0; background: var(--panel-soft); }
+.topology-graph .react-flow__node.member-graph-node { padding: 0; background: var(--panel); border: 1px solid var(--border); color: var(--text); width: 148px; border-radius: 7px; }
+.topology-graph .react-flow__node.selected-member { border-color: var(--accent); }
+.topology-graph .graph-member { width: 100%; min-width: 0; display: grid; grid-template-columns: 22px 1fr; align-items: center; gap: 4px 9px; padding: 12px; border: 0; }
+.graph-member span { grid-column: 2; font-size: 12px; }
+.topology-graph .react-flow__controls button { display: flex; padding: 5px; min-width: 0; background: var(--panel); color: var(--text); fill: currentColor; }
+@media(max-width: 760px) {
+  .sidebar { justify-content: center; gap: 0; }
+  .primary-nav:nth-of-type(2) { display: flex; }
+  .primary-nav .nav-item { width: clamp(38px,12vw,48px); }
+}

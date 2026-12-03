@@ -498,3 +498,11 @@ The initial four-worker browser suite failed five tests during a concurrent buil
 - `docker compose up -d --build` and `docker compose -f deployments/compose.five.yml up -d --build` succeeded. With PLAYWRIGHT_CHANNEL=msedge, `npm run test:e2e` passed all nine tests on port 5174 (13.1 s) and with STUDIO_URL=http://127.0.0.1:5175 (14.2 s).
 
 Next work includes per-member log filtering, the topology graph, fault and benchmark laboratories, experimental comparison and release validation.
+
+## 2026-12-03 — Milestone 9, topology graph and member logs
+
+React Flow now draws leader-to-follower links from matching-term observations on the live topology stream. The member log combines a bounded 500-request metadata ring with the existing protocol and election rings. The viewer filters by member, severity, local timestamps and text, expands structured details and exports the filtered selection as newline-delimited JSON. The supervisor can optionally signal node shutdown by closing stdin in preparation for isolated process experiments.
+
+- `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed. The ring test writes concurrently and inspects a real RPC peer before and after shutdown.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` passed the Linux race suite for the logs and graph checkpoint.
+- `npm run build` succeeded. Both Compose builds succeeded. With PLAYWRIGHT_CHANNEL=msedge, `npm run test:e2e` passed 10 tests on port 5174 and 10 with STUDIO_URL=http://127.0.0.1:5175. The browser exercised graph edges, node selection, time and severity filters and file contents. An initial five-node run experienced a majority timeout and intermittent sample failures. An isolated rerun passed with the same five workers. Availability under desktop scheduling or I/O contention remains a limitation.

@@ -103,3 +103,5 @@ For a three-node election demo, see [`docs/algorithms/raft-elections.md`](docs/a
 
 The repository instructions are in [`AGENTS.md`](AGENTS.md), and the dated
 implementation checkpoint is in [`DEVELOPMENT.md`](DEVELOPMENT.md).
+
+The topology graph follows the leader reported by each reachable follower. In Logs & events, choose a member, filter by severity and time, inspect an event, or export the filtered rows as NDJSON.
