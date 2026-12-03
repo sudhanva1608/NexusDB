@@ -1,0 +1,4 @@
+FROM python:3.12-slim
+RUN pip install --no-cache-dir matplotlib==3.9.4
+WORKDIR /workspace
+ENTRYPOINT ["python", "experiments/plot.py"]

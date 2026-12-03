@@ -555,4 +555,8 @@ Next: run the reproducible experiment matrix and plot actual results; finish
 the milestone 11 correctness/security review, primary-key lookup optimization,
 fuzz/history tests and CI; then validate release instructions, screenshots and
 deliverables. Milestones 10–12 are not yet complete. A bounded experiment runner
-and plotting source are being prepared; no experiment numbers are claimed yet.
+and plotting source have been added (`cmd/nexus-experiment`, `experiments`).
+The runner built successfully and passed `go vet`; it preserves each trial
+before writing a final manifest/CSV and records the binary hash and build
+revision. Execution and plot validation are pending; no experiment numbers
+are claimed yet.
