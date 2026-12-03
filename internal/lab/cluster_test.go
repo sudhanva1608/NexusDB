@@ -2,7 +2,9 @@ package lab
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -26,6 +28,19 @@ func TestSupervisedClusterExperiments(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer c.Close()
+	defer func() {
+		if !t.Failed() {
+			return
+		}
+		diagnostic, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		defer cancel()
+		state, _ := json.Marshal(c.State(diagnostic))
+		t.Logf("failed trial state: %s", state)
+		for id, member := range c.members {
+			contents, err := os.ReadFile(filepath.Join(member.dir, "process.log"))
+			t.Logf("%s process log (%v): %s", id, err, contents)
+		}
+	}()
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	ready, err := c.await(ctx, func(s State) bool { return s.leader() != "" })

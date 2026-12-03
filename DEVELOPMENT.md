@@ -506,3 +506,53 @@ React Flow now draws leader-to-follower links from matching-term observations on
 - `.tools/go/bin/go.exe test -count=1 ./...` and `.tools/go/bin/go.exe vet ./...` passed. The ring test writes concurrently and inspects a real RPC peer before and after shutdown.
 - `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .` passed the Linux race suite for the logs and graph checkpoint.
 - `npm run build` succeeded. Both Compose builds succeeded. With PLAYWRIGHT_CHANNEL=msedge, `npm run test:e2e` passed 10 tests on port 5174 and 10 with STUDIO_URL=http://127.0.0.1:5175. The browser exercised graph edges, node selection, time and severity filters and file contents. An initial five-node run experienced a majority timeout and intermittent sample failures. An isolated rerun passed with the same five workers. Availability under desktop scheduling or I/O contention remains a limitation.
+
+## 2026-12-03 — Milestones 9–10, isolated laboratory validation
+
+Resumed from clean commit `031e0bb`; no running prior lab process or preserved
+lab test result was available. The existing controller and laboratory pages
+were therefore validated again. Added a dedicated Playwright configuration
+which refuses to reuse existing services, exercises all node/network controls,
+cancels confirmation without changing state, runs both leader scenarios and
+checks the downloaded benchmark JSON. Fixed the scenario select's accessible
+label after that test exposed its inclusion of the option text. Added actual
+TCP delay/drop/restore checks, controller request and busy-action boundary
+tests, failure-time process diagnostics, and controller/learning documentation.
+
+Validation (commands were invoked through the required `rtk proxy` wrapper):
+
+- `.tools/go/bin/go.exe test -v -count=1 -timeout=150s ./internal/lab ./cmd/nexus-controller`
+  passed: the real-process integration test took 11.19 s. The first attempt
+  could not access the Go build cache; the approved retry executed the tests.
+- In `frontend`, `npm.cmd run build` passed. Vite reported two dependency
+  module-directive warnings, with no build failure.
+- In `frontend`, `PLAYWRIGHT_CHANNEL=msedge npm.cmd run test:lab` (Windows:
+  `cmd /c "set PLAYWRIGHT_CHANNEL=msedge&& npm.cmd run test:lab"`) passed,
+  1 test, 23.8 s total. An initial harness launch needed Windows absolute
+  executable paths. The first running test timed out on the scenario label;
+  after fixing that label and rebuilding, all controls passed. The timed-out
+  sandboxed runner was interrupted, and absence of its node/controller/gateway
+  processes was checked before rerunning with browser/process permissions.
+- `.tools/go/bin/go.exe test -count=1 ./internal/lab ./cmd/nexus-controller`
+  passed after adding the TCP and controller boundary cases (9.316 s / 0.454 s).
+- `.tools/go/bin/go.exe test -count=1 ./...` passed on its isolated rerun;
+  lab 11.288 s, Raft 5.792 s. The earlier run overlapped Docker's race build
+  and browser validation and failed at lab seed with HTTP 503/no quorum.
+- `.tools/go/bin/go.exe vet ./...` passed, including the new experiment runner.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .`
+  passed on the isolated rerun, executing `go test -race ./...`: lab 17.623 s,
+  Raft 7.981 s. Its earlier concurrent run failed with lab request errors and
+  Raft election/catch-up timeouts, with no data-race report. These failures
+  remain recorded; neither assertions nor quorum requirements were weakened.
+
+Docker Desktop was initially stopped and was started for Linux validation.
+No existing containers were running after startup. Run resource-sensitive
+validation and experiments sequentially on this desktop. The exact cause of
+the concurrent failures is not established; they are consistent with the
+previously documented scheduling/I/O availability limitation.
+
+Next: run the reproducible experiment matrix and plot actual results; finish
+the milestone 11 correctness/security review, primary-key lookup optimization,
+fuzz/history tests and CI; then validate release instructions, screenshots and
+deliverables. Milestones 10–12 are not yet complete. A bounded experiment runner
+and plotting source are being prepared; no experiment numbers are claimed yet.

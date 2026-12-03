@@ -85,7 +85,7 @@ export default function Laboratory({benchmark}:{benchmark:boolean}) {
         <div className="lab-actions">{members.map(m=><label key={m.id}><input type="checkbox" checked={group.includes(m.id)} onChange={e=>setGroup(g=>e.target.checked?[...g,m.id]:g.filter(n=>n!==m.id))}/> {m.id}</label>)}</div>
         <div className="lab-actions"><button className="button secondary" disabled={busy || !group.length || group.length>=members.length} onClick={()=>void action('Partition the trial network',{kind:'partition',group})}>Partition network</button>
         <button className="button secondary" disabled={busy} onClick={()=>void action('Restore all peer links',{kind:'restore-network'})}>Restore network</button></div></section>
-      <section className="panel lab-block"><h2>Failure scenario</h2><label>Scenario<select value={scenario} onChange={e=>setScenario(e.target.value)}><option value="leader-crash">Crash and restart the leader</option><option value="leader-partition">Isolate and rejoin the leader</option></select></label>
+      <section className="panel lab-block"><h2>Failure scenario</h2><label htmlFor="lab-scenario">Scenario</label><select id="lab-scenario" value={scenario} onChange={e=>setScenario(e.target.value)}><option value="leader-crash">Crash and restart the leader</option><option value="leader-partition">Isolate and rejoin the leader</option></select>
         <button className="button primary" disabled={busy || members.length<3} onClick={()=>void action('Run '+scenario,{kind:'scenario',name:scenario})}>Run scenario</button></section></>}
     </>}
     {busy && <p role="status">Lab action in progress…</p>}

@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "test:lab": "playwright test --config playwright.lab.config.ts",
     "prebuild": "node scripts/editor-assets.mjs",
     "predev": "node scripts/editor-assets.mjs"
   },

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
@@ -29,5 +30,37 @@ func TestLocalControllerBoundary(t *testing.T) {
 		if out.Code != s.want {
 			t.Fatalf("%+v returned %d", s, out.Code)
 		}
+	}
+}
+
+func TestControllerRequestLimitsAndSerialization(t *testing.T) {
+	c := controller{host: "127.0.0.1:5180", busy: make(chan struct{}, 1)}
+	for _, check := range []struct {
+		method, path, body string
+		want               int
+	}{
+		{http.MethodGet, "/action", "", 405},
+		{http.MethodPost, "/state", "", 405},
+		{http.MethodPost, "/unknown", "", 404},
+		{http.MethodPost, "/action", `{"kind":"` + strings.Repeat("x", 8192) + `","confirm":true}`, 400},
+		{http.MethodPost, "/action", `{"kind":"benchmark","confirm":true}`, 400},
+	} {
+		request := httptest.NewRequest(check.method, "http://"+c.host+check.path, strings.NewReader(check.body))
+		request.Header.Set("Content-Type", "application/json")
+		request.Header.Set("X-Nexus-Lab", "1")
+		response := httptest.NewRecorder()
+		c.ServeHTTP(response, request)
+		if response.Code != check.want {
+			t.Fatalf("%s %s: %d", check.method, check.path, response.Code)
+		}
+	}
+	c.busy <- struct{}{}
+	request := httptest.NewRequest(http.MethodPost, "http://"+c.host+"/action", strings.NewReader(`{"kind":"close","confirm":true}`))
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("X-Nexus-Lab", "1")
+	response := httptest.NewRecorder()
+	c.ServeHTTP(response, request)
+	if response.Code != 409 {
+		t.Fatalf("overlapping action: %d", response.Code)
 	}
 }

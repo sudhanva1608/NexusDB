@@ -105,3 +105,19 @@ The repository instructions are in [`AGENTS.md`](AGENTS.md), and the dated
 implementation checkpoint is in [`DEVELOPMENT.md`](DEVELOPMENT.md).
 
 The topology graph follows the leader reported by each reachable follower. In Logs & events, choose a member, filter by severity and time, inspect an event, or export the filtered rows as NDJSON.
+
+### Isolated laboratories
+
+Build and run the optional local controller to use Studio's fault and benchmark
+pages. It creates its own one-, three- or five-node trial and preserves its data
+when closed; it does not control the Compose deployment.
+
+```sh
+go build -o bin/ ./cmd/nexusdb ./cmd/nexus-controller
+./bin/nexus-controller
+```
+
+The controller listens at `http://127.0.0.1:5180`. See the
+[laboratory guide](docs/learning/laboratories.md) and
+[controller API](docs/api/laboratory.md) for controls, test commands and the
+meaning of measured results.
