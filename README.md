@@ -19,8 +19,9 @@ The storage package provides `SET`, `GET`, `DELETE`, `EXISTS`, prefix scanning,
 and count operations over a concurrency-safe index. `OpenPersistent` rebuilds
 that index from a checksummed append-only WAL and syncs each mutation before
 applying it in memory. The query engine supports basic table DDL and row
-operations; reads use full scans, and multi-row mutations are sequential rather
-than transactional. In a multi-node configuration, each key mutation submitted
+operations. Equality predicates on INT, TEXT and BOOLEAN primary keys can use
+direct lookup; other predicates use full scans. Multi-row mutations are
+sequential rather than transactional. In a multi-node configuration, each key mutation submitted
 to the elected leader is appended to its Raft log, acknowledged by a majority,
 and then applied to the local WAL; followers apply committed entries as the
 leader advances the commit index. Read-only SQL is served by the leader after a
@@ -30,10 +31,15 @@ and [learning guides](docs/learning/).
 
 ## Start a local cluster
 
+For a private Linux server, follow the [deployment, backup and recovery guide](docs/deployment.md).
+The supported deployment path uses Linux containers, Docker-managed volumes and
+loopback access through an SSH tunnel. Public exposure and production database
+qualification are outside this evaluation release.
+
 From the repository root, start three database processes and Studio with Docker Compose.
 
 ```sh
-docker compose up -d --build
+docker compose up -d --build --wait --wait-timeout 120
 docker compose exec -T n1 /bin/nexus-cli -url http://studio:5174/api -query "SHOW TABLES"
 ```
 
@@ -99,6 +105,9 @@ The default API URL is `http://127.0.0.1:8080` and can be changed in Settings.
 See [`frontend/README.md`](frontend/README.md) for frontend-specific notes.
 
 See [`docs/api/rest.md`](docs/api/rest.md) for endpoints and security limits.
+See the [security review](docs/security-review.md) for the deployment boundary
+and [release verifier](deployments/verify.mjs) for failover, restart and optional
+backup-restore checks. CI configuration is in [the release checks workflow](.github/workflows/ci.yml).
 For a three-node election demo, see [`docs/algorithms/raft-elections.md`](docs/algorithms/raft-elections.md).
 
 The repository instructions are in [`AGENTS.md`](AGENTS.md), and the dated
@@ -121,3 +130,14 @@ The controller listens at `http://127.0.0.1:5180`. See the
 [laboratory guide](docs/learning/laboratories.md) and
 [controller API](docs/api/laboratory.md) for controls, test commands and the
 meaning of measured results.
+
+The [first documented experiment matrix](experiments/results/2026-12-04-windows/measurements.md)
+includes raw data and plots for one, three and five local nodes. It recorded
+19 setup failures in 84 attempted trials and 722 failed requests in the 65
+reported workloads. Windows file-replacement and five-node quorum failures
+remain open; release validation is not complete.
+
+Raft storage and state-machine failures now stop the affected node from
+participating until restart. The first error remains visible in `/status`.
+See [failure and recovery behavior](docs/algorithms/raft-elections.md#persistence-and-recovery);
+this safeguard does not resolve the experiment's underlying availability issues.

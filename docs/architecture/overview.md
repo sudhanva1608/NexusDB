@@ -58,7 +58,11 @@ UPDATE, and DELETE, including comparisons, AND/OR, ORDER BY, LIMIT, and
 COUNT(*). The planner produces explicit operation and access-path metadata.
 The executor persists JSON schema metadata and rows in the key-value store;
 the primary key determines each row's storage key and is checked for
-uniqueness. Reads and filtered mutations currently use full scans.
+uniqueness. SELECT, UPDATE and DELETE can use direct lookup for an equality
+predicate on an INT, TEXT or BOOLEAN primary key, including equality inside
+an AND expression. The executor still validates and evaluates the complete
+predicate. FLOAT primary keys and predicates without a usable equality use
+full scans; there is no cost-based optimizer or secondary index.
 
 Multi-row UPDATE, DELETE, and DROP apply one key mutation at a time. They are
 not atomic as a group; if an operation fails midway, earlier row changes may

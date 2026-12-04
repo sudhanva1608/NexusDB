@@ -37,6 +37,7 @@ type Options struct {
 }
 
 type ConsensusStatus struct {
+	LastError    string `json:"last_error,omitempty"`
 	Role         string `json:"raft_role"`
 	Term         uint64 `json:"raft_term"`
 	VotedFor     string `json:"raft_voted_for,omitempty"`
@@ -78,6 +79,7 @@ type Event struct {
 }
 
 type Status struct {
+	LastError        string `json:"last_error,omitempty"`
 	NodeID           string `json:"node_id"`
 	State            string `json:"state"`
 	ListenAddress    string `json:"listen_address"`
@@ -106,6 +108,7 @@ func New(engine *executor.Executor, options Options) *Server {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", s.health)
+	mux.HandleFunc("/ready", s.ready)
 	mux.HandleFunc("/query", s.query)
 	mux.HandleFunc("/kv", s.native)
 	mux.HandleFunc("/records", s.records)
@@ -315,7 +318,7 @@ func queryErrorStatus(err error) int {
 	if errors.Is(err, raft.ErrNotLeader) || errors.Is(err, executor.ErrRecordChanged) {
 		return http.StatusConflict
 	}
-	if errors.Is(err, raft.ErrNoQuorum) {
+	if errors.Is(err, raft.ErrNoQuorum) || errors.Is(err, raft.ErrStorageFault) {
 		return http.StatusServiceUnavailable
 	}
 	return http.StatusBadRequest
@@ -328,6 +331,7 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 	status := Status{NodeID: s.options.NodeID, State: "running", ListenAddress: s.options.ListenAddress, DataDir: s.options.DataDir, Consensus: "Raft not configured"}
 	if s.options.Consensus != nil {
 		consensus := s.options.Consensus()
+		status.LastError = consensus.LastError
 		status.Consensus = "Raft " + consensus.Role
 		status.RaftRole = consensus.Role
 		status.RaftTerm = consensus.Term
@@ -339,6 +343,22 @@ func (s *Server) status(w http.ResponseWriter, r *http.Request) {
 		status.RaftLastApplied = consensus.LastApplied
 	}
 	writeJSON(w, http.StatusOK, status)
+}
+
+// Local participation readiness. This does not assert quorum availability;
+// SQL and native reads still require a majority-confirmed read barrier.
+func (s *Server) ready(w http.ResponseWriter, r *http.Request) {
+	if !method(w, r, http.MethodGet) {
+		return
+	}
+	if s.options.Consensus != nil {
+		state := s.options.Consensus()
+		if state.LastError != "" || state.LeaderID == "" || (state.Role != "leader" && state.Role != "follower") {
+			writeError(w, http.StatusServiceUnavailable, "node has not joined a leader or has a local fault")
+			return
+		}
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"status": "ready"})
 }
 
 func (s *Server) queryHistory(w http.ResponseWriter, r *http.Request) {

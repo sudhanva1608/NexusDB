@@ -61,6 +61,9 @@ func (n *Node) localLogs() MemberLogs {
 		}
 		seen[e.Sequence] = true
 		level := "info"
+		if e.Type == "storage.failed" {
+			level = "error"
+		}
 		if e.Type == "log.retry" || e.Type == "log.reconciled" || e.Type == "election.started" {
 			level = "warn"
 		}

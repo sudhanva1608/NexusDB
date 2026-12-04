@@ -560,3 +560,146 @@ The runner built successfully and passed `go vet`; it preserves each trial
 before writing a final manifest/CSV and records the binary hash and build
 revision. Execution and plot validation are pending; no experiment numbers
 are claimed yet.
+
+## 2026-12-04 — Experiment matrix, checkpoints and measured results
+
+Executed the 84-trial matrix against the node built from clean revision
+`42d56df92e8f36a0fb88216d745fe8d8e7488697`: three repetitions of 28
+configurations, one/three/five local processes, snapshot intervals 0/128,
+200 requested operations, 64-byte values and a 30-second submission deadline.
+The [report, raw manifest, CSV, host details and PNG/SVG plots](experiments/results/2026-12-04-windows/measurements.md)
+are preserved in the repository. The node binary hash is recorded in the
+manifest. This was a native Windows run on one Ryzen 5 5600H host and SSD,
+with database files under OneDrive Documents. Docker was stopped and no
+builds or browser tests overlapped the measured run.
+
+All 84 trials were attempted; 65 produced reports and 19 failed during seed
+setup. The runner exited 1 with `completed_with_errors`, as intended. Reported
+workloads submitted 12,933 requests with 722 failures: 656 in workloads
+without injected faults and 66 in recovery workloads. Two reports submitted
+163 and 170 operations before the submission deadline. All six reported
+recovery trials verified the committed marker and served workload requests
+on a replacement leader. No five-node recovery report with snapshots enabled
+was produced: all three attempts failed during setup. Missing reports are
+not zero-throughput samples. Charts now include request-failure rates, run
+status and reported/expected counts; latency excludes failed requests and
+empty latency distributions are omitted.
+
+An app-server restart interrupted this session's first run after 19 saved
+reports. It exposed the runner's lack of an early manifest. Added a synced
+temporary-file manifest checkpoint before starting processes, before each
+trial and after every outcome. It preserves provenance, planned count,
+active trial and completion status. An abrupt interruption leaves `running`
+with no finish time, explicitly incomplete. Tests cover reopening the saved
+metadata, progress replacement, replacement errors and temporary-file cleanup.
+The interrupted files remain under `results/experiment-3768731875`; they were
+not pooled with the final run (`results/experiment-1887837848`). A pre-existing
+matrix from revision `c63dec3` was also kept separate. The full matrix used a
+hidden background runner outside the sandbox after the interruption.
+
+Validation (all shell commands were invoked through `rtk proxy`):
+
+- `.tools/go/bin/go.exe build -o bin/ ./cmd/nexusdb ./cmd/nexus-experiment`
+  passed after retrying with Go-cache access. After adding checkpoints,
+  `.tools/go/bin/go.exe build -o bin/nexus-experiment.exe ./cmd/nexus-experiment`
+  passed; the node executable was unchanged for the measured matrix.
+- `.tools/go/bin/gofmt.exe -w cmd/nexus-experiment/main.go cmd/nexus-experiment/main_test.go`
+  completed; `.tools/go/bin/go.exe test -count=1 ./cmd/nexus-experiment`
+  passed (0.387 s).
+- `.tools/go/bin/go.exe test -count=1 ./...` passed; lab 17.694 s,
+  Raft 7.550 s. `.tools/go/bin/go.exe vet ./...` passed.
+- `bin/nexus-experiment.exe -node ./bin/nexusdb.exe -output results -repeats 3 -operations 200 -seconds 30`
+  completed all attempts, exiting 1 for the 19 recorded setup failures.
+  The measured run lasted from 04:45:57 to 05:00:06 UTC. No experiment or
+  database node processes remained afterward.
+- `.tools/go/bin/go.exe test -race ./...` failed to build `runtime/cgo`:
+  `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`.
+- After the matrix, started Docker Desktop and ran
+  `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .`.
+  It passed `go test -race ./...` on Linux, including the new checkpoint tests;
+  lab 36.841 s, Raft 8.551 s. No data race was reported.
+- `docker build -f experiments/Dockerfile.plots -t nexusdb-local:plots .`
+  and `docker run --rm -v "${PWD}:/workspace" nexusdb-local:plots experiments/results/2026-12-04-windows/manifest.json`
+  passed with matplotlib 3.9.4. PNG layout was inspected. A separate manifest
+  check verified unique trial labels, all 84 outcomes, request accounting,
+  throughput arithmetic, recovery markers and replacement-leader successes.
+
+The previous commit already implemented primary-key lookup, parser limits
+and bounded inbound Raft connections. The full tests above exercised those
+existing changes; README and architecture wording now reflect INT/TEXT/BOOLEAN
+primary-key equality lookup, including AND predicates, while FLOAT and other
+predicates retain scans. This checkpoint does not claim the remaining security
+review, history testing, fuzz campaigns or CI work is complete.
+
+Open issues and next work:
+
+- Four setup failures and several request failures reported denied Windows
+  replacement of `raft.state` or `raft.log`. The issue occurred both inside
+  and outside the sandbox. The filesystem is under OneDrive, but sync activity,
+  antivirus or another cause has not been established. Investigate durable
+  replacement failure behavior before claiming reliability.
+- Fifteen setup failures reported no majority commitment (14 with five nodes,
+  one with three). Five-node request failure rates and elapsed times varied
+  substantially across repetitions. The current data does not establish the
+  cause; capture peer RPC errors and add a focused five-node reproduction.
+- The benchmark is a bounded shared-host microbenchmark, with a fixed order,
+  small working set and some missing reports. It does not isolate snapshot
+  overhead or establish independent-machine capacity or power-loss guarantees.
+- Continue milestone 11 correctness/security review, fuzz/history tests and CI,
+  then release instructions and demo deliverables. Milestones 10–12 remain
+  incomplete; the experiment report is evidence of open failures, not a
+  successful release qualification.
+
+## 2026-12-04 — Milestone 11, storage-failure participation guard
+
+Continued the correctness review from the experiment checkpoint, preserving
+the recorded results and earlier working-tree changes. Found that failed
+term/state persistence could leave a node participating with volatile state.
+For example, after a failed higher-term state replacement, a subsequent
+same-term heartbeat could succeed without making that term durable. Apply
+and applied-checkpoint failures also lacked a consistent restart boundary.
+
+Added a shared first-failure latch for live-node state/log saves, state-machine
+application, snapshot capture and publication/restore. The affected node steps
+down, clears its leader identity, stops campaigning and rejects proposals,
+barriers, votes and AppendEntries until reopened. Late replication replies
+cannot advance a faulted node's state. Status retains the first error and the
+bounded protocol log records one error-level `storage.failed` event. Returned
+storage faults map to HTTP 503; the existing statement leadership check can
+return HTTP 409 on subsequent requests after stepdown. README, Raft and REST
+documentation describe this behavior and uncertain write outcomes.
+
+Tests cover failed election/vote/term publication, leader/follower log and
+commit saves, apply failures after a durable side effect, failed applied
+checkpoints, snapshot stages, concurrent requests after the filesystem
+obstruction is removed, and reopening/replay. A Windows-specific test opens
+`raft.state` without delete sharing, verifies the real replacement denial,
+and verifies that a later heartbeat cannot acknowledge the volatile term.
+This is a controlled failure reproduction; it does not identify the process
+or filesystem condition responsible for the matrix's denied replacements.
+
+Validation (commands invoked through `rtk proxy`, sequentially for test suites):
+
+- `.tools/go/bin/go.exe test -count=1 ./internal/raft ./internal/api` passed
+  (Raft 6.357 s, API 0.994 s). The initial sandbox attempt could not access the
+  Go build cache; validation used approved cache access. The first compiling
+  attempt exposed a Windows syscall constant absent from this Go version;
+  the test now declares its numeric error code locally.
+- `.tools/go/bin/go.exe test -count=1 ./...` passed (lab 17.514 s,
+  Raft 6.724 s), including the Windows handle-denial test.
+- `.tools/go/bin/go.exe vet ./...` passed.
+- `.tools/go/bin/go.exe test -race ./...` failed to build `runtime/cgo`:
+  `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .`
+  ran `go test -race ./...` successfully on Linux (lab 25.581 s, Raft 9.328 s).
+  No data race was reported. The Windows-only handle test is excluded on Linux;
+  the portable failure/concurrency/recovery tests ran with race instrumentation.
+- `gofmt` verification of the touched Go files and `git diff --check` passed.
+
+This change makes detected storage failures stop participation; it does not
+improve Windows replacement availability or qualify the release. The node
+requires a process restart after addressing the underlying error, and a failed
+write may already be committed or applied. Power-loss behavior remains
+unvalidated. Next: retain peer RPC failure details and reproduce the five-node
+quorum failures, then continue the remaining security review, history/fuzz
+testing, CI and release validation. Milestones 10–12 remain incomplete.

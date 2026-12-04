@@ -64,6 +64,21 @@ If the process stops after applying to the WAL but before saving
 `lastApplied`, startup can safely reapply Set/Delete. On startup, committed
 entries beyond `lastApplied` are replayed before the node starts listening.
 
+A live node latches the first failure to persist state, log or snapshot data,
+or to capture, restore or apply the state machine. It steps down, clears its
+leader identity and refuses proposals, read barriers, votes and replication
+acknowledgements until the process is restarted and durable state is reopened.
+The original error remains in `/status` as `last_error`; the protocol trace
+records one `storage.failed` event. Restoring filesystem access alone does not
+resume that instance. Restart may replay a committed Set/Delete whose applied
+checkpoint failed, so these operations must remain idempotent.
+
+This deliberately favors safety over availability. A failed operation may
+already be committed or applied; the error does not mean it was rolled back.
+The Windows test holds a file handle that forbids replacement to verify this
+behavior. It does not identify the source of the denied replacements in the
+experiment matrix, and hardware power-loss durability remains unvalidated.
+
 ## Membership and limits
 
 Membership is static and supplied through `--peers`; each node must use the
@@ -79,3 +94,6 @@ single-node election, three-node election and failover, concurrent replicated
 DDL, INSERT/UPDATE/DELETE application, majority loss, follower catch-up,
 read-barrier quorum behavior, and recovery of committed data from each node's
 WAL and Raft state.
+Failure tests also cover election/vote persistence, leader and follower log and
+commit saves, applied checkpoints, snapshot publication stages, concurrent
+requests after a fault, and reopening after the obstruction is removed.

@@ -1,11 +1,18 @@
-FROM golang:1.23.12-bookworm AS source
+ARG GO_VERSION=1.27.4
+FROM golang:${GO_VERSION}-bookworm AS source
 WORKDIR /src
 COPY go.mod ./
 COPY cmd/ cmd/
 COPY internal/ internal/
 
 FROM source AS race
-RUN go test -race ./...
+RUN go test -race -p 1 -timeout=420s ./...
+
+FROM source AS verify
+RUN go vet ./...
+RUN go test -count=1 -p 1 -timeout=420s ./...
+RUN go test ./internal/parser -run=^$ -fuzz=FuzzParse -fuzztime=15s -parallel=2
+RUN go test ./internal/raft -run=^$ -fuzz=FuzzDecodeLog -fuzztime=15s -parallel=2
 
 FROM source AS build
 RUN CGO_ENABLED=0 go build -trimpath -o /bin/nexusdb ./cmd/nexusdb && CGO_ENABLED=0 go build -trimpath -o /bin/nexus-cli ./cmd/nexus-cli
@@ -31,6 +38,7 @@ RUN CGO_ENABLED=0 go build -trimpath -o /bin/nexus-studio ./cmd/nexus-studio
 
 FROM scratch AS studio
 COPY --from=gateway /bin/nexus-studio /bin/nexus-studio
+COPY --from=build /bin/nexus-cli /bin/nexus-cli
 COPY --from=web /web/dist /web
 USER 65532:65532
 ENTRYPOINT ["/bin/nexus-studio","-listen",":5174","-assets","/web"]

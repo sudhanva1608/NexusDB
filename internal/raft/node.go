@@ -85,6 +85,7 @@ type Node struct {
 	trace           traceHistory
 	snap            Snapshot
 	diskFault       error
+	peerFailures    map[string]RPCFailure
 	cfg             Config
 	mu              sync.Mutex
 	state           persistentState
@@ -144,8 +145,12 @@ func New(cfg Config) (*Node, error) {
 	if cfg.RPCTimeout <= 0 {
 		return nil, errors.New("raft: RPC timeout must be positive")
 	}
-	if cfg.InboundRPCTimeout == 0 { cfg.InboundRPCTimeout = 5 * time.Second }
-	if cfg.MaxRPCConnections == 0 { cfg.MaxRPCConnections = 128 }
+	if cfg.InboundRPCTimeout == 0 {
+		cfg.InboundRPCTimeout = 5 * time.Second
+	}
+	if cfg.MaxRPCConnections == 0 {
+		cfg.MaxRPCConnections = 128
+	}
 	if cfg.InboundRPCTimeout < 0 || cfg.MaxRPCConnections < 1 || cfg.MaxRPCConnections > 4096 {
 		return nil, errors.New("raft: inbound timeout must be positive and connection limit must be 1–4096")
 	}
@@ -252,7 +257,9 @@ func (n *Node) Stop() error {
 		_ = listener.Close()
 	}
 	n.connectionMu.Lock()
-	for connection := range n.connections { connection.Close() }
+	for connection := range n.connections {
+		connection.Close()
+	}
 	n.connectionMu.Unlock()
 	if started {
 		n.wg.Wait()
@@ -310,7 +317,12 @@ func (n *Node) ProposeInTerm(expected uint64, command Command) error {
 	defer n.proposalMu.Unlock()
 
 	n.mu.Lock()
-	if n.role != Leader || n.diskFault != nil || (expected != 0 && expected != n.state.CurrentTerm) {
+	if n.diskFault != nil {
+		err := n.diskFault
+		n.mu.Unlock()
+		return err
+	}
+	if n.role != Leader || (expected != 0 && expected != n.state.CurrentTerm) {
 		n.mu.Unlock()
 		return ErrNotLeader
 	}
@@ -320,7 +332,7 @@ func (n *Node) ProposeInTerm(expected uint64, command Command) error {
 	}
 	entry := LogEntry{Index: n.lastIndexLocked() + 1, Term: n.state.CurrentTerm, Command: cloneCommand(command)}
 	n.log = append(n.log, entry)
-	if err := saveLog(n.cfg.DataDir, n.log); err != nil {
+	if err := n.saveLogLocked(n.log); err != nil {
 		n.log = n.log[:len(n.log)-1]
 		n.lastError = err.Error()
 		n.mu.Unlock()
@@ -346,7 +358,10 @@ func (n *Node) ProposeInTerm(expected uint64, command Command) error {
 
 	n.mu.Lock()
 	defer n.mu.Unlock()
-	if n.stopped || n.diskFault != nil || n.role != Leader || n.state.CurrentTerm != term {
+	if n.diskFault != nil {
+		return n.diskFault
+	}
+	if n.stopped || n.role != Leader || n.state.CurrentTerm != term {
 		return ErrNotLeader
 	}
 	if n.state.CommitIndex < entry.Index {
@@ -392,7 +407,7 @@ func (n *Node) advanceCommitLocked() error {
 		if n.hasMajority(replicated) {
 			previousCommit := n.state.CommitIndex
 			n.state.CommitIndex = index
-			if err := saveState(n.cfg.DataDir, n.state); err != nil {
+			if err := n.saveStateLocked(); err != nil {
 				n.state.CommitIndex = previousCommit
 				return err
 			}
@@ -404,6 +419,9 @@ func (n *Node) advanceCommitLocked() error {
 }
 
 func (n *Node) applyCommittedLocked() error {
+	if n.diskFault != nil {
+		return n.diskFault
+	}
 	for n.state.LastApplied < n.state.CommitIndex {
 		index := n.state.LastApplied + 1
 		if index == 0 || index > n.lastIndexLocked() {
@@ -418,10 +436,10 @@ func (n *Node) applyCommittedLocked() error {
 			err = n.cfg.Apply(command)
 		}
 		if err != nil {
-			return fmt.Errorf("raft: apply committed index %d: %w", index, err)
+			return n.failStorageLocked(fmt.Errorf("raft: apply committed index %d: %w", index, err))
 		}
 		n.state.LastApplied = index
-		if err := saveState(n.cfg.DataDir, n.state); err != nil {
+		if err := n.saveStateLocked(); err != nil {
 			return err
 		}
 	}
@@ -565,7 +583,7 @@ func (n *Node) startElection() {
 	n.leaderID = ""
 	n.votes = 1
 	lastIndex, lastTerm := n.lastLogLocked()
-	if err := saveState(n.cfg.DataDir, n.state); err != nil {
+	if err := n.saveStateLocked(); err != nil {
 		n.role = Follower
 		n.lastError = err.Error()
 		n.mu.Unlock()
@@ -594,6 +612,7 @@ func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64
 	var response RequestVoteResponse
 	err := rpcCall(address, "Raft.RequestVote", RequestVoteRequest{Term: term, CandidateID: n.cfg.ID, LastLogIndex: lastLogIndex, LastLogTerm: lastLogTerm}, &response, n.cfg.RPCTimeout)
 	if err != nil {
+		n.recordRPCFailure(peerID, "RequestVote", err)
 		return
 	}
 	n.mu.Lock()
@@ -603,7 +622,7 @@ func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64
 	}
 	if response.Term > n.state.CurrentTerm {
 		n.becomeFollowerLocked(response.Term, "")
-		if err := saveState(n.cfg.DataDir, n.state); err != nil {
+		if err := n.saveStateLocked(); err != nil {
 			n.lastError = err.Error()
 		}
 		n.mu.Unlock()
@@ -704,6 +723,7 @@ func (n *Node) replicateLockedPeer(peerID string, term uint64) bool {
 
 		var response AppendEntriesResponse
 		if err := rpcCall(address, "Raft.AppendEntries", request, &response, n.cfg.RPCTimeout); err != nil {
+			n.recordRPCFailure(peerID, "AppendEntries", err)
 			var timeout net.Error
 			if !retriedTimeout && errors.As(err, &timeout) && timeout.Timeout() {
 				retriedTimeout = true
@@ -712,9 +732,13 @@ func (n *Node) replicateLockedPeer(peerID string, term uint64) bool {
 			return false
 		}
 		n.mu.Lock()
+		if n.stopped || n.diskFault != nil {
+			n.mu.Unlock()
+			return false
+		}
 		if response.Term > n.state.CurrentTerm {
 			n.becomeFollowerLocked(response.Term, "")
-			if err := saveState(n.cfg.DataDir, n.state); err != nil {
+			if err := n.saveStateLocked(); err != nil {
 				n.lastError = err.Error()
 			}
 			n.mu.Unlock()
@@ -777,7 +801,10 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	response := RequestVoteResponse{Term: n.state.CurrentTerm}
-	if n.stopped || n.diskFault != nil || request.CandidateID == "" || request.CandidateID == n.cfg.ID {
+	if n.diskFault != nil {
+		return response, n.diskFault
+	}
+	if n.stopped || request.CandidateID == "" || request.CandidateID == n.cfg.ID {
 		return response, nil
 	}
 	if _, known := n.cfg.Peers[request.CandidateID]; !known {
@@ -789,7 +816,7 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 	}
 	if request.Term > n.state.CurrentTerm {
 		n.becomeFollowerLocked(request.Term, "")
-		if err := saveState(n.cfg.DataDir, n.state); err != nil {
+		if err := n.saveStateLocked(); err != nil {
 			n.lastError = err.Error()
 			return RequestVoteResponse{Term: n.state.CurrentTerm}, err
 		}
@@ -801,7 +828,7 @@ func (n *Node) requestVoteHandler(request RequestVoteRequest) (RequestVoteRespon
 	}
 	if n.state.VotedFor == "" || n.state.VotedFor == request.CandidateID {
 		n.state.VotedFor = request.CandidateID
-		if err := saveState(n.cfg.DataDir, n.state); err != nil {
+		if err := n.saveStateLocked(); err != nil {
 			n.lastError = err.Error()
 			return RequestVoteResponse{Term: n.state.CurrentTerm}, err
 		}
@@ -818,7 +845,10 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 	n.mu.Lock()
 	defer n.mu.Unlock()
 	response := AppendEntriesResponse{Term: n.state.CurrentTerm}
-	if n.stopped || n.diskFault != nil || request.LeaderID == "" || request.LeaderID == n.cfg.ID {
+	if n.diskFault != nil {
+		return response, n.diskFault
+	}
+	if n.stopped || request.LeaderID == "" || request.LeaderID == n.cfg.ID {
 		return response, nil
 	}
 	if _, known := n.cfg.Peers[request.LeaderID]; !known {
@@ -829,7 +859,7 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 	}
 	if request.Term > n.state.CurrentTerm {
 		n.becomeFollowerLocked(request.Term, request.LeaderID)
-		if err := saveState(n.cfg.DataDir, n.state); err != nil {
+		if err := n.saveStateLocked(); err != nil {
 			n.lastError = err.Error()
 			return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
 		}
@@ -893,7 +923,7 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 		changed = true
 	}
 	if changed {
-		if err := saveLog(n.cfg.DataDir, updatedLog); err != nil {
+		if err := n.saveLogLocked(updatedLog); err != nil {
 			n.lastError = err.Error()
 			return AppendEntriesResponse{Term: n.state.CurrentTerm}, err
 		}
@@ -908,7 +938,7 @@ func (n *Node) appendEntriesHandler(request AppendEntriesRequest) (AppendEntries
 		if newCommit > n.state.CommitIndex {
 			previousCommit := n.state.CommitIndex
 			n.state.CommitIndex = newCommit
-			if err := saveState(n.cfg.DataDir, n.state); err != nil {
+			if err := n.saveStateLocked(); err != nil {
 				n.state.CommitIndex = previousCommit
 				n.lastError = err.Error()
 				return AppendEntriesResponse{Term: n.state.CurrentTerm}, err

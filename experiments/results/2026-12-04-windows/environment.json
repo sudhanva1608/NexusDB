@@ -1,0 +1,15 @@
+{
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "logical_cpus": 12,
+  "physical_memory_bytes": 16473133056,
+  "disk_model": "MTFDKBA512QFM-1BD1AABHA",
+  "disk_media": "SSD",
+  "disk_size_bytes": 512110190592,
+  "data_location": "Repository data/experiments directory under the user's OneDrive Documents folder",
+  "runtime_conditions": "Native Windows processes, loopback TCP proxies, one shared host and disk. Docker Desktop was stopped. No concurrent builds or browser tests were launched during the matrix. Codex desktop and its helper processes remained running; background OS and sync activity were not controlled or measured.",
+  "execution": "Hidden PowerShell runner outside the filesystem sandbox; three repeats, 200 operations per trial, 30-second submission deadline. Checkpointed runner; unchanged node executable built from clean revision 42d56df92e8f36a0fb88216d745fe8d8e7488697.",
+  "excluded_runs": [
+    "experiment-3768731875: this session's initial run was interrupted by an app-server restart after saving 19 reports; no final manifest was produced. One observed seed failure reported Access is denied replacing raft.log. Raw files remain locally preserved and are not pooled into this matrix.",
+    "experiment-2721037005: pre-existing matrix from source revision c63dec3d80697e8a23099a19077ea8d33159a21b; not pooled with the current revision."
+  ]
+}

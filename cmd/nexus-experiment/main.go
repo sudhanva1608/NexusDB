@@ -28,18 +28,21 @@ type trial struct {
 }
 
 type manifest struct {
-	Started    time.Time `json:"started"`
-	Finished   time.Time `json:"finished"`
-	OS         string    `json:"os"`
-	Arch       string    `json:"arch"`
-	CPUs       int       `json:"logical_cpus"`
-	Go         string    `json:"go_version"`
-	Revision   string    `json:"revision"`
-	Modified   bool      `json:"modified"`
-	NodeSHA256 string    `json:"node_sha256"`
-	Arguments  []string  `json:"arguments"`
-	Trials     []trial   `json:"trials"`
-	Errors     []string  `json:"errors"`
+	Started    time.Time  `json:"started"`
+	Finished   *time.Time `json:"finished,omitempty"`
+	Status     string     `json:"status"`
+	Expected   int        `json:"expected_trials"`
+	Active     string     `json:"active_trial,omitempty"`
+	OS         string     `json:"os"`
+	Arch       string     `json:"arch"`
+	CPUs       int        `json:"logical_cpus"`
+	Go         string     `json:"go_version"`
+	Revision   string     `json:"revision"`
+	Modified   bool       `json:"modified"`
+	NodeSHA256 string     `json:"node_sha256"`
+	Arguments  []string   `json:"arguments"`
+	Trials     []trial    `json:"trials"`
+	Errors     []string   `json:"errors"`
 }
 
 func save(path string, value any) error {
@@ -51,6 +54,25 @@ func save(path string, value any) error {
 	encoder.SetIndent("", "  ")
 	err = encoder.Encode(value)
 	return errors.Join(err, file.Close())
+}
+
+// Checkpoint metadata before starting any processes and after each outcome.
+// An interrupted run remains explicitly incomplete, with its active trial named.
+func checkpoint(directory string, record manifest) error {
+	file, err := os.CreateTemp(directory, "manifest-*.tmp")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(file.Name())
+	encoder := json.NewEncoder(file)
+	encoder.SetIndent("", "  ")
+	if err := encoder.Encode(record); err != nil {
+		return errors.Join(err, file.Close())
+	}
+	if err := errors.Join(file.Sync(), file.Close()); err != nil {
+		return err
+	}
+	return os.Rename(file.Name(), filepath.Join(directory, "manifest.json"))
 }
 
 func execute(ctx context.Context, binary, base string, size, snapshots, operations, seconds int, workload lab.Workload) (lab.Benchmark, error) {
@@ -106,7 +128,7 @@ func run() error {
 		return err
 	}
 	fmt.Println("Results:", directory)
-	record := manifest{Started: time.Now().UTC(), OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), Go: runtime.Version(), NodeSHA256: hex.EncodeToString(hash.Sum(nil)), Arguments: os.Args[1:], Errors: []string{}}
+	record := manifest{Started: time.Now().UTC(), Status: "running", Expected: 28 * *repeats, OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), Go: runtime.Version(), NodeSHA256: hex.EncodeToString(hash.Sum(nil)), Arguments: os.Args[1:], Trials: []trial{}, Errors: []string{}}
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, setting := range info.Settings {
 			if setting.Key == "vcs.revision" {
@@ -116,6 +138,9 @@ func run() error {
 				record.Modified = setting.Value == "true"
 			}
 		}
+	}
+	if err := checkpoint(directory, record); err != nil {
+		return err
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
@@ -137,10 +162,18 @@ func run() error {
 						continue
 					}
 					label := fmt.Sprintf("r%d-n%d-s%d-%s", repeat, size, snapshots, workload.Kind)
+					record.Active = label
+					if err := checkpoint(directory, record); err != nil {
+						return err
+					}
 					report, err := execute(ctx, binary, *data, size, snapshots, *operations, *seconds, workload)
+					record.Active = ""
 					if err != nil {
 						record.Errors = append(record.Errors, label+": "+err.Error())
 						fmt.Fprintln(os.Stderr, label, err)
+						if err := checkpoint(directory, record); err != nil {
+							return err
+						}
 						continue
 					}
 					entry := trial{Repeat: repeat, Report: report}
@@ -148,13 +181,24 @@ func run() error {
 						return err
 					}
 					record.Trials = append(record.Trials, entry)
+					if err := checkpoint(directory, record); err != nil {
+						return err
+					}
 					fmt.Printf("%s completed=%d failed=%d successful_ops/s=%.2f p95_ms=%.2f\n", label, report.Completed, report.Failures, report.SuccessRate, report.Latency.P95)
 				}
 			}
 		}
 	}
-	record.Finished = time.Now().UTC()
-	if err := save(filepath.Join(directory, "manifest.json"), record); err != nil {
+	finished := time.Now().UTC()
+	record.Finished = &finished
+	record.Status = "complete"
+	if len(record.Errors) > 0 {
+		record.Status = "completed_with_errors"
+	}
+	if ctx.Err() != nil {
+		record.Status = "interrupted"
+	}
+	if err := checkpoint(directory, record); err != nil {
 		return err
 	}
 	summary, err := os.OpenFile(filepath.Join(directory, "summary.csv"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)

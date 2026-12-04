@@ -80,12 +80,39 @@ type LogMetadata struct {
 }
 
 type Diagnostics struct {
-	Status    Status        `json:"status"`
-	Members   []string      `json:"members"`
-	Snapshot  uint64        `json:"snapshot_index"`
-	Entries   []LogMetadata `json:"entries"`
-	Events    []TraceEvent  `json:"events"`
-	Elections []TraceEvent  `json:"elections"`
+	Status       Status        `json:"status"`
+	Members      []string      `json:"members"`
+	Snapshot     uint64        `json:"snapshot_index"`
+	Entries      []LogMetadata `json:"entries"`
+	Events       []TraceEvent  `json:"events"`
+	Elections    []TraceEvent  `json:"elections"`
+	PeerFailures []RPCFailure  `json:"peer_failures"`
+}
+
+// One retained record per configured peer: bounded independently of log volume.
+// These are historical transport/server errors, not a current health verdict.
+type RPCFailure struct {
+	Peer   string    `json:"peer"`
+	Method string    `json:"method"`
+	At     time.Time `json:"at"`
+	Count  uint64    `json:"count"`
+	Error  string    `json:"error"`
+}
+
+func (n *Node) recordRPCFailure(peer, method string, err error) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	if n.stopped {
+		return
+	}
+	if n.peerFailures == nil {
+		n.peerFailures = make(map[string]RPCFailure)
+	}
+	message := err.Error()
+	if len(message) > 512 {
+		message = message[:512]
+	}
+	n.peerFailures[peer] = RPCFailure{Peer: peer, Method: method, At: time.Now().UTC(), Count: n.peerFailures[peer].Count + 1, Error: message}
 }
 
 func (n *Node) localDiagnostics() Diagnostics {
@@ -94,6 +121,11 @@ func (n *Node) localDiagnostics() Diagnostics {
 	members := append(n.sortedPeerIDsLocked(), n.cfg.ID)
 	sort.Strings(members)
 	d := Diagnostics{Status: n.statusLocked(), Members: members, Snapshot: n.snap.Index, Events: n.trace.events.recent(), Elections: n.trace.elections.recent(), Entries: []LogMetadata{}}
+	for _, peer := range n.sortedPeerIDsLocked() {
+		if failure, ok := n.peerFailures[peer]; ok {
+			d.PeerFailures = append(d.PeerFailures, failure)
+		}
+	}
 	for i := len(n.log) - 1; i >= max(0, len(n.log)-64); i-- {
 		entry := n.log[i]
 		d.Entries = append(d.Entries, LogMetadata{Index: entry.Index, Term: entry.Term, Operation: entry.Command.Operation, ValueBytes: len(entry.Command.Value)})

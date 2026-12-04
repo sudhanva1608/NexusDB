@@ -189,6 +189,35 @@ func TestCORSAllowlist(t *testing.T) {
 	}
 }
 
+func TestReadinessAndStatusExposeLocalConsensusFault(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		state ConsensusStatus
+		want  int
+	}{
+		{"electing", ConsensusStatus{Role: "candidate"}, 503},
+		{"unknown leader", ConsensusStatus{Role: "follower"}, 503},
+		{"leader", ConsensusStatus{Role: "leader", LeaderID: "n1"}, 200},
+		{"follower", ConsensusStatus{Role: "follower", LeaderID: "n2"}, 200},
+		{"faulted", ConsensusStatus{Role: "follower", LastError: "storage failure; restart required"}, 503},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := New(executor.New(storage.New()), Options{Consensus: func() ConsensusStatus { return tc.state }})
+			ready := httptest.NewRecorder()
+			s.Handler().ServeHTTP(ready, httptest.NewRequest("GET", "/ready", nil))
+			if ready.Code != tc.want {
+				t.Fatalf("ready=%d want=%d", ready.Code, tc.want)
+			}
+			status := httptest.NewRecorder()
+			s.Handler().ServeHTTP(status, httptest.NewRequest("GET", "/status", nil))
+			var got Status
+			if err := json.Unmarshal(status.Body.Bytes(), &got); err != nil || got.LastError != tc.state.LastError {
+				t.Fatalf("status fault=%q err=%v", got.LastError, err)
+			}
+		})
+	}
+}
+
 func TestStatusUsesLiveConsensusProvider(t *testing.T) {
 	service := New(executor.New(storage.New()), Options{NodeID: "n1", Consensus: func() ConsensusStatus {
 		return ConsensusStatus{Role: "leader", Term: 9, VotedFor: "n1", LeaderID: "n1", PeerCount: 2, CommitIndex: 17, LastLogIndex: 18, LastApplied: 16}
@@ -213,6 +242,7 @@ func TestQueryMapsConsensusWriteErrorsToRetryableStatuses(t *testing.T) {
 	}{
 		{name: "not leader", err: raft.ErrNotLeader, want: http.StatusConflict},
 		{name: "no quorum", err: raft.ErrNoQuorum, want: http.StatusServiceUnavailable},
+		{name: "storage fault", err: fmt.Errorf("apply: %w", raft.ErrStorageFault), want: http.StatusServiceUnavailable},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			engine := executor.New(writeErrorStore{Store: storage.New(), err: test.err})
@@ -234,6 +264,7 @@ func TestReadEndpointsMapConsensusBarrierErrors(t *testing.T) {
 	}{
 		{name: "not leader", err: raft.ErrNotLeader, want: http.StatusConflict},
 		{name: "no quorum", err: raft.ErrNoQuorum, want: http.StatusServiceUnavailable},
+		{name: "storage fault", err: fmt.Errorf("apply: %w", raft.ErrStorageFault), want: http.StatusServiceUnavailable},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			engine := executor.New(writeErrorStore{Store: storage.New(), err: test.err})

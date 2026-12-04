@@ -32,8 +32,17 @@ type client struct {
 func main() {
 	baseURL := flag.String("url", "http://127.0.0.1:8080", "NexusDB REST API base URL")
 	query := flag.String("query", "", "execute one query and exit")
+	check := flag.String("check", "", "check health or ready and exit")
 	flag.Parse()
 	c := &client{baseURL: strings.TrimRight(*baseURL, "/"), http: &http.Client{Timeout: 30 * time.Second}}
+	if *check != "" {
+		c.http.Timeout = 3 * time.Second
+		if err := c.check(*check); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *query != "" {
 		result, err := c.query(*query)
 		if err != nil {
@@ -47,6 +56,34 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
+}
+
+func (c *client) check(kind string) error {
+	if kind != "health" && kind != "ready" {
+		return fmt.Errorf("check must be health or ready")
+	}
+	resp, err := c.http.Get(c.baseURL + "/" + kind)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("%s returned HTTP %d", kind, resp.StatusCode)
+	}
+	var status struct {
+		Status string `json:"status"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&status); err != nil {
+		return err
+	}
+	want := "ok"
+	if kind == "ready" {
+		want = "ready"
+	}
+	if status.Status != want {
+		return fmt.Errorf("unexpected %s response", kind)
+	}
+	return nil
 }
 
 func interactive(c *client, input io.Reader, output io.Writer) error {

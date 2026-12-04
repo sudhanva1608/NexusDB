@@ -5,7 +5,6 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
-	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -113,7 +112,7 @@ func (n *Node) maybeCompactLocked() error {
 	}
 	data, err := n.cfg.Snapshot()
 	if err != nil {
-		return err
+		return n.failStorageLocked(err)
 	}
 	i := n.state.LastApplied
 	s := Snapshot{Index: i, Term: n.termAtLocked(i), Data: data}
@@ -121,12 +120,15 @@ func (n *Node) maybeCompactLocked() error {
 }
 
 func (n *Node) publishSnapshotLocked(s Snapshot) error {
+	if n.diskFault != nil {
+		return n.diskFault
+	}
 	tail, err := snapshotSuffix(s, n.log)
 	if err != nil {
 		return err
 	}
 	if err := saveSnapshot(n.cfg.DataDir, s); err != nil {
-		return err
+		return n.failStorageLocked(err)
 	}
 	// From here recovery must finish this snapshot before serving requests.
 	if err = saveLog(n.cfg.DataDir, tail); err == nil {
@@ -138,11 +140,7 @@ func (n *Node) publishSnapshotLocked(s Snapshot) error {
 		err = saveState(n.cfg.DataDir, n.state)
 	}
 	if err != nil {
-		n.diskFault = fmt.Errorf("raft: restart required after snapshot publication: %w", err)
-		n.lastError = n.diskFault.Error()
-		n.role = Follower
-		n.leaderID = ""
-		return n.diskFault
+		return n.failStorageLocked(err)
 	}
 	n.snap = s
 	n.log = append([]LogEntry(nil), tail...)

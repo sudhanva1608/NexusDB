@@ -33,3 +33,26 @@ func TestClientQueryAndTableOutput(t *testing.T) {
 		t.Fatalf("table output = %q", output.String())
 	}
 }
+
+func TestHealthCheckValidatesHTTPAndPayload(t *testing.T) {
+	for _, tc := range []struct {
+		kind, body string
+		code       int
+		wantError  bool
+	}{
+		{"health", `{"status":"ok"}`, 200, false},
+		{"ready", `{"status":"ready"}`, 200, false},
+		{"ready", `{"status":"ok"}`, 200, true},
+		{"ready", `{"status":"ready"}`, 503, true},
+		{"health", `<html>login</html>`, 200, true},
+		{"invalid", `{}`, 200, true},
+	} {
+		s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(tc.code); w.Write([]byte(tc.body)) }))
+		c := &client{baseURL: s.URL, http: s.Client()}
+		err := c.check(tc.kind)
+		s.Close()
+		if (err != nil) != tc.wantError {
+			t.Fatalf("%+v: %v", tc, err)
+		}
+	}
+}

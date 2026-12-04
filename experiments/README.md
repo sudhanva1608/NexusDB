@@ -17,10 +17,16 @@ concurrent builds or browser tests. Record CPU model, physical RAM, storage and
 other activity alongside the automatically recorded OS, architecture, logical
 CPU count, Go version, source revision and node executable SHA-256.
 
-Each trial preserves its result JSON immediately. A final `manifest.json`
-contains results and setup/scenario errors; `summary.csv` contains comparable
-metrics. The output directory has a random unique suffix and existing files
-are never overwritten. Trial databases remain under `data/experiments`.
+Each trial preserves its result JSON immediately. `manifest.json` is checkpointed
+before starting processes and before and after every trial. It contains build
+metadata, the expected trial count, completed reports, setup/scenario errors,
+and the active trial. A run interrupted abruptly retains `status: running`
+and no finish time; that is an incomplete run, not a successful experiment.
+The last checkpoint is replaced through a synced temporary file. A checkpoint
+write failure stops the runner; inspect any separately saved trial JSON too.
+At normal completion, `summary.csv` contains comparable metrics. The output
+directory has a random unique suffix; prior run directories and individual trial
+files are never overwritten. Trial databases remain under `data/experiments`.
 An interrupted or failed trial is not a zero-throughput success; inspect the
 manifest errors and process logs. The runner exits unsuccessfully if any trial
 cannot produce its report.
@@ -35,6 +41,8 @@ docker run --rm -v "$PWD:/workspace" nexusdb-local:plots results/experiment-ID/m
 ```
 
 PNG and SVG plots show medians and observed min–max, not confidence intervals.
+Failure-rate panels accompany successful-request latency; the figure reports
+request failures, trial errors, reported/expected counts and run status.
 No numbers are synthesized for missing trials. Raw resource samples preserve
 per-node CPU percentage, heap bytes, database bytes, last election duration,
 startup recovery duration and commit/application indexes. Samples are endpoints,
@@ -51,3 +59,11 @@ machine or disk failures. A request timeout can leave its write outcome unknown.
 
 See [the laboratory learning guide](../docs/learning/laboratories.md) for the
 operation schedule, latency definitions and fault semantics.
+
+## Measured runs
+
+[4 December 2026, native Windows](results/2026-12-04-windows/measurements.md):
+all 84 trials attempted, 65 reports, 19 setup failures and 722 failed requests
+out of 12,933 submitted requests. Raw data, host details and PNG/SVG plots are
+preserved with the report. Five-node quorum failures and denied file replacements
+remain unresolved; this is not a successful reliability qualification.

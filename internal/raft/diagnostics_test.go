@@ -46,6 +46,29 @@ func TestDiagnosticsRetentionAndDetachedMetadata(t *testing.T) {
 	}
 }
 
+func TestPeerRPCFailuresRetainBoundedDetachedEvidence(t *testing.T) {
+	n, err := New(testConfig("n1", freeAddress(t), t.TempDir(), map[string]string{"n2": "127.0.0.1:1"}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 300; i++ {
+		n.recordRPCFailure("n2", "AppendEntries", errors.New(strings.Repeat("x", 1000)))
+	}
+	d := n.localDiagnostics()
+	if len(d.PeerFailures) != 1 || d.PeerFailures[0].Count != 300 || len(d.PeerFailures[0].Error) != 512 {
+		t.Fatalf("unbounded or missing errors: %+v", d.PeerFailures)
+	}
+	d.PeerFailures[0].Error = "changed"
+	if n.localDiagnostics().PeerFailures[0].Error == "changed" {
+		t.Fatal("diagnostics alias live peer errors")
+	}
+	// Exercise an actual failed outgoing RPC as well as retention.
+	n.requestVote("n2", 1, 0, 0)
+	if got := n.localDiagnostics().PeerFailures[0]; got.Count != 301 || got.Method != "RequestVote" {
+		t.Fatalf("missing outgoing failure: %+v", got)
+	}
+}
+
 func TestInspectPeerAndUnavailableMember(t *testing.T) {
 	peer, err := New(testConfig("n2", freeAddress(t), t.TempDir(), nil))
 	if err != nil {

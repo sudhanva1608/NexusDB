@@ -7,8 +7,34 @@ x-node: &node
     - no-new-privileges:true
   cap_drop: [ALL]
   networks: [cluster]
+  restart: unless-stopped
+  stop_grace_period: 20s
+  pids_limit: 128
+  healthcheck:
+    test: ['CMD', '/bin/nexus-cli', '-url', 'http://127.0.0.1:8080', '-check', 'ready']
+    interval: 10s
+    timeout: 4s
+    start_period: 15s
+    retries: 6
 services:
   studio:
+    image: nexusdb-studio:local
+    restart: unless-stopped
+    stop_grace_period: 20s
+    pids_limit: 128
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "/bin/nexus-cli", "-url", "http://127.0.0.1:5174/api", "-check", "ready"]
+      interval: 10s
+      timeout: 4s
+      start_period: 15s
+      retries: 6
+    depends_on:
+      n1: {condition: service_healthy}
+      n2: {condition: service_healthy}
+      n3: {condition: service_healthy}
+      n4: {condition: service_healthy}
+      n5: {condition: service_healthy}
     build:
       context: ..
       dockerfile: deployments/Dockerfile
@@ -50,6 +76,7 @@ services:
 networks:
   cluster:
     driver: bridge
+    internal: true
 volumes:
   n1: {}
   n2: {}

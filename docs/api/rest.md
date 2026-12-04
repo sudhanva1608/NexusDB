@@ -9,6 +9,7 @@ limited to 1 MiB. Each query request contains exactly one SQL-like statement.
 | Method and path | Purpose |
 | --- | --- |
 | `GET /health` | Process health (`{"status":"ok"}`) |
+| `GET /ready` | Local participation readiness; HTTP 503 during startup/elections or a local fault; does not confirm quorum |
 | `POST /query` | Execute one SQL-like statement |
 | `POST /kv` | Execute a native key-value command |
 | `POST /records` | Browse, insert, update or delete a relational record |
@@ -45,7 +46,12 @@ additional entries and do not measure follower catch-up.
 
 Errors return a JSON `error` string. Syntax, schema, and constraint failures
 use HTTP 400; writes rejected on a non-leader use HTTP 409; writes that cannot
-reach a quorum use HTTP 503; unsupported methods use HTTP 405. The API records
+reach a quorum use HTTP 503. A returned Raft storage fault also uses HTTP 503
+and requires restarting the affected process after addressing the underlying
+error. The node steps down; subsequent SQL requests can return HTTP 409 from
+the leadership check. Inspect `/status` for the retained `last_error`.
+Neither response establishes that a failed write was rolled back.
+Unsupported methods use HTTP 405. The API records
 query text in bounded local history, so queries may include sensitive literal
 values; this prototype has no authentication or role system.
 
@@ -64,6 +70,9 @@ member returns HTTP 503. Each reply samples one member under its state lock.
 - `entries` contains metadata for up to 64 newest retained entries, including
   index, term, operation and value length. The reply omits keys and values.
   `snapshot_index` identifies the compacted boundary.
+- `peer_failures` retains one record per configured peer with the last failed
+  vote/append RPC method, error (bounded to 512 bytes), timestamp and cumulative
+  count. Success does not erase historical evidence. It resets on process restart.
 
 Both event windows reset at process startup. Sequence numbers order events
 on the sampled process. Comparing wall clocks across nodes requires clock
