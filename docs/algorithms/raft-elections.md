@@ -79,6 +79,26 @@ The Windows test holds a file handle that forbids replacement to verify this
 behavior. It does not identify the source of the denied replacements in the
 experiment matrix, and hardware power-loss durability remains unvalidated.
 
+## Connection lifecycle
+
+Each node reuses at most one outgoing consensus RPC connection per configured
+peer address. Vote and AppendEntries calls on that connection are serialized;
+the RPC timeout includes waiting for the connection and dialing. Shutdown
+cancels dialing, closes open clients and interrupts in-flight calls. An error
+discards the stream; the next independent call reconnects. The transport never
+automatically retries an uncertain request. Monitoring RPCs retain their
+separate, short-lived connections.
+
+Inbound connections retain their configured count limit. A read deadline is
+renewed at each request header, covering the whole header/body read without
+extension for partial bytes; responses use a separate write deadline. Idle
+connections expire. The first call after a remote idle close can fail and
+discard the cached client before a subsequent call reconnects.
+
+The laboratory proxy delays each client-to-server stream chunk, including on
+reused connections. Partition and shutdown close both sides of active links.
+It models stream disruption, not exact packet or per-RPC latency.
+
 ## Membership and limits
 
 Membership is static and supplied through `--peers`; each node must use the

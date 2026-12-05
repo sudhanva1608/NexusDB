@@ -17,7 +17,7 @@ It has no authentication against other programs running as the local user.
 | close | none | Stop owned processes and preserve data |
 | stop / restart | node | Crash or restart one configured member |
 | disconnect / reconnect | node | Disable or restore that member's Raft links |
-| latency | node, delay_ms: 0–2000 | Delay connection establishment on incident links |
+| latency | node, delay_ms: 0–2000 | Delay client-to-server stream chunks on incident links, including reused connections |
 | partition | group: array of member IDs | Split into two nonempty groups |
 | restore-network | none | Clear partitions, isolation and delay |
 | scenario | name: leader-crash or leader-partition | Write, fault, verify and restore |

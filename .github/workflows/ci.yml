@@ -35,7 +35,7 @@ jobs:
       - run: go test -short -count=1 ./...
   compose:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -50,13 +50,13 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - run: docker compose up -d --build --wait --wait-timeout 120
-      - run: node deployments/verify.mjs
-      - run: npm run test:e2e -- --workers=1
+      - run: node deployments/verify.mjs --backup-restore
+      - run: npm run test:e2e -- --workers=1 --output=test-results/three
         working-directory: frontend
       - run: docker compose stop
       - run: docker compose -f deployments/compose.five.yml up -d --build --wait --wait-timeout 120
-      - run: node deployments/verify.mjs --five
-      - run: npm run test:e2e -- --workers=1
+      - run: node deployments/verify.mjs --five --backup-restore
+      - run: npm run test:e2e -- --workers=1 --output=test-results/five
         working-directory: frontend
         env:
           STUDIO_URL: http://127.0.0.1:5175
@@ -64,6 +64,16 @@ jobs:
         run: |
           docker compose logs --tail=100
           docker compose -f deployments/compose.five.yml logs --tail=100
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: deployment-verification
+          path: |
+            results/release-*/verification.json
+            results/release-*/compose.log
+            frontend/test-results/
+          retention-days: 14
+          if-no-files-found: warn
       - if: always()
         run: |
           docker compose down

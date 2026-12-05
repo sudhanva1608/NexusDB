@@ -64,4 +64,40 @@ func TestLinkDelayPartitionAndRestore(t *testing.T) {
 	if err := probe(); err != nil {
 		t.Fatalf("restored link: %v", err)
 	}
+	// Reuse an established stream: delay and partition must affect later traffic.
+	connection, err := net.DialTimeout("tcp4", proxy.Addr().String(), time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer connection.Close()
+	exchange := func() error {
+		connection.SetDeadline(time.Now().Add(time.Second))
+		if _, err := connection.Write([]byte("x")); err != nil {
+			return err
+		}
+		var response [1]byte
+		_, err := io.ReadFull(connection, response[:])
+		return err
+	}
+	if err := exchange(); err != nil {
+		t.Fatal(err)
+	}
+	proxy.configure(false, 80*time.Millisecond)
+	for i := 0; i < 2; i++ {
+		begin := time.Now()
+		if err := exchange(); err != nil {
+			t.Fatal(err)
+		}
+		if time.Since(begin) < 80*time.Millisecond {
+			t.Fatal("reused stream bypassed delay")
+		}
+	}
+	proxy.configure(true, 0)
+	if err := exchange(); err == nil {
+		t.Fatal("partition preserved established stream")
+	}
+	proxy.configure(false, 0)
+	if err := probe(); err != nil {
+		t.Fatalf("restore after reused stream: %v", err)
+	}
 }

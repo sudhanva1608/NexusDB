@@ -703,3 +703,145 @@ write may already be committed or applied. Power-loss behavior remains
 unvalidated. Next: retain peer RPC failure details and reproduce the five-node
 quorum failures, then continue the remaining security review, history/fuzz
 testing, CI and release validation. Milestones 10–12 remain incomplete.
+
+## 2026-12-05 — Five-node failure reproduction and retained diagnostics
+
+Continued from clean revision `3aa71e1`. That revision already contained bounded
+peer RPC failure records, a five-node release workload, register-history and
+framed-log fuzz tests, security-review documentation and CI configuration.
+Their presence does not establish a passing hosted CI run or release readiness.
+
+Repeated the existing five-node workload three times, sequentially. The first
+two repetitions passed both snapshot settings (0 and 128). In the third,
+snapshot-disabled execution submitted all 200 requests but recorded 15 failures;
+snapshot-enabled execution failed during seed setup. The command exited 1.
+The failed leader retained `AppendEntries` dial errors for every peer:
+`connectex: Only one usage of each socket address (protocol/network address/port)
+is normally permitted.` Each of its four peer records counted 17 failures.
+The subsequent seed failure also retained socket-allocation errors, including
+failed RequestVote calls. A post-run `netstat -an -p tcp` returned 15,861 output
+lines, predominantly loopback TIME_WAIT entries; a later TIME_WAIT count was
+3,515. No competing test suite, build or benchmark ran during this reproduction.
+
+This is direct evidence of transport allocation failures during a reproduced
+quorum failure. `rpcCall` opens a new TCP connection for every request and the
+laboratory proxy opens another forwarding connection. The evidence supports
+investigating connection churn and ephemeral-port pressure. It does not prove
+the cause of every failure in the original matrix or explain Windows durable
+file replacement denials. The first successful repetition also retained three
+AppendEntries timeouts, demonstrating that retained errors alone are not a
+current health verdict.
+
+Added `-nodes 1|3|5` filtering to the experiment runner (0/default preserves the
+full matrix), with correct expected-trial counts. Each attempted trial now
+preserves a separate diagnostics JSON file before recording the outcome. The
+sample is collected before cluster shutdown, with its own five-second context
+even after workload cancellation. Samples retain bounded member status, protocol
+history and peer error details; unavailable samples retain their errors. File
+write failure stops the runner with an incomplete manifest. Abrupt termination
+can still prevent capture. Diagnostics are outside the workload timing window
+and are not a simultaneous cluster snapshot.
+
+Tests exercise real-process successful and canceled trials, evidence reopening,
+overwrite rejection, supported cluster filters and expected counts. The runner
+does not retry failed workload requests or change consensus/quorum requirements.
+
+Validation (all commands through `rtk proxy`):
+
+- `.tools/go/bin/go.exe test -v -count=3 -timeout=600s ./internal/lab -run '^TestFiveNodeReleaseWorkload$'`
+  failed as described above (95.685 s). Its initial sandbox attempt was denied
+  access to the Go cache; the approved run produced the reproduction evidence.
+- `.tools/go/bin/go.exe test -v -count=1 -timeout=120s ./cmd/nexus-experiment`
+  passed (4.743 s).
+- `.tools/go/bin/go.exe test -count=1 -p 1 -timeout=420s ./...` passed,
+  including lab (50.568 s), Raft (10.348 s) and runner (4.284 s).
+- `.tools/go/bin/go.exe vet ./...` passed.
+- `.tools/go/bin/go.exe build -o bin/ ./cmd/nexusdb ./cmd/nexus-experiment`
+  passed.
+- `bin/nexus-experiment.exe -node ./bin/nexusdb.exe -output results -nodes 5 -repeats 1 -operations 200 -seconds 30`
+  attempted all 10 trials and exited 1 with five setup/readiness failures.
+  All five snapshot-disabled trials produced reports (1,000 total requests;
+  four failures in the leader-crash workload, whose marker was verified).
+  The subsequent snapshot-enabled trials produced four seed quorum errors
+  and one readiness deadline error. All 10 diagnostic files contain five
+  member records. The first failed seed sample retains socket-allocation
+  errors to all four leader peers. A contemporaneous TIME_WAIT count was
+  15,959. Fixed trial order means this is not evidence that snapshots caused
+  the failures. The run lasted 03:42:01–03:44:03 UTC and used a binary built
+  from the modified working tree, with its hash recorded in the manifest.
+  [Diagnostic excerpts and provenance](experiments/results/2026-12-05-five-node/diagnostics-summary.json)
+  and [the full first failed seed sample](experiments/results/2026-12-05-five-node/r1-n5-s128-read-heavy-diagnostics.json)
+  are preserved. Full originals remain under `results/experiment-3552445687`.
+  No experiment/node processes remained after completion. Docker Desktop
+  was started before this run for subsequent Linux validation; this run is
+  diagnostic evidence, not a controlled performance comparison.
+- `.tools/go/bin/go.exe test -race -p 1 -timeout=420s ./...` failed to build
+  `runtime/cgo`: `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .`
+  passed, executing `go test -race -p 1 -timeout=420s ./...` on Linux;
+  runner 14.647 s, lab 63.504 s, Raft 11.985 s. No data race was reported.
+  This suite ran after the native experiment, without overlapping workloads.
+- `.tools/go/bin/gofmt.exe -l cmd/nexus-experiment/main.go cmd/nexus-experiment/main_test.go`
+  produced no output; `git diff --check` passed.
+
+Next: investigate bounded connection reuse with deadline, shutdown, reconnect
+and fault-injection semantics preserved; repeat the five-node workload and the
+matrix after any transport change. File replacement availability and broader
+release qualification remain open. No consensus transport change is claimed in
+this checkpoint, and milestones 10–12 remain incomplete.
+
+## 2026-12-05 — Bounded consensus connection reuse
+
+Preserved the preceding experiment changes and evidence. Implemented one
+serialized reusable outgoing consensus connection per peer address. Its timeout
+includes queueing and dialing; shutdown cancels dials and closes active calls.
+Transport errors discard the client without automatic replay; the next call
+reconnects. Monitoring calls remain separate short-lived connections. Inbound
+Gob RPC now renews its read deadline at each request boundary and uses separate
+response-write deadlines, retaining connection count and idle bounds.
+
+Updated laboratory links so delay applies to client-to-server stream chunks on
+existing connections, and partition/shutdown closes both stream endpoints.
+Documented this stream-level model and the possible first-call error after a
+remote idle timeout. Tests cover concurrent connection reuse, request/queue
+timeouts, no transport retry, server errors, idle reconnection, shutdown and
+delay/partition/restore on established links. Existing suites cover replicated
+mutations, persistence/recovery and failure behavior.
+
+Validation (all commands invoked through `rtk proxy`):
+
+- `.tools/go/bin/go.exe test -count=1 -p 1 ./internal/raft ./internal/lab`
+  passed (11.485 s / 53.788 s). The initial sandbox attempt could not access
+  the Go cache; the approved retry completed.
+- `.tools/go/bin/go.exe test -count=1 -p 1 -timeout=420s ./...` passed,
+  including the added established-link test (lab 50.583 s, Raft 11.209 s).
+- `.tools/go/bin/go.exe vet ./...` passed.
+- `.tools/go/bin/go.exe test -v -count=3 -timeout=600s ./internal/lab -run '^TestFiveNodeReleaseWorkload$'`
+  passed (97.700 s): six workloads across snapshot settings 0/128, 1,200
+  requests without failure and six verified leader-crash recovery checks.
+  All six post-workload samples had empty peer failure lists.
+- `.tools/go/bin/go.exe build -o bin/ ./cmd/nexusdb ./cmd/nexus-experiment`
+  passed.
+- `bin/nexus-experiment.exe -node ./bin/nexusdb.exe -output results -nodes 5 -repeats 1 -operations 200 -seconds 30`
+  exited 0: all ten reports, no setup failures, 2,000 requests and eight
+  failures confined to the two injected leader crashes. Both committed markers
+  and replacement-leader service were verified. Four retained peer timeout
+  records occurred in one ordinary workload; no retained socket-allocation
+  errors occurred. See the [report and retained evidence](experiments/results/2026-12-05-connection-reuse/measurements.md).
+  The matrix ran before Docker startup, without overlapping builds/tests.
+- `.tools/go/bin/go.exe test -race -p 1 -timeout=420s ./...` failed to build
+  `runtime/cgo`: `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`.
+
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .`
+  executed `go test -race -p 1 -timeout=420s ./...` successfully on Linux
+  (runner 15.720 s, lab 68.370 s, Raft 13.447 s). No data race was reported.
+  Docker Desktop was started after the native matrix; race validation did not
+  overlap measured workloads.
+- `.tools/go/bin/gofmt.exe -l internal/raft/node.go internal/raft/transport.go internal/raft/transport_test.go internal/lab/link.go internal/lab/link_test.go`
+  produced no output; `git diff --check` passed. Preserved manifest/CSV copies
+  matched their originals, with ten reports and ten five-member diagnostics.
+  No native experiment or database processes remained after validation.
+
+Next: repeat the full 84-trial matrix, investigate Windows file
+replacement availability and finish release qualification. This focused run
+does not establish production readiness; milestones 10–12 remain incomplete.

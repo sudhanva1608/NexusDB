@@ -1,0 +1,1378 @@
+{
+    "description":  "Post-trial diagnostic excerpts from a focused Windows reproduction. Protocol histories and workload resource samples omitted; missing reports are not successful zero-request trials. Original files remain in the source_directory. Docker Desktop was started before this diagnostic run; this is not a controlled performance comparison.",
+    "source_directory":  "results/experiment-3552445687",
+    "started":  "2026-12-05T03:42:01.8947741Z",
+    "finished":  "2026-12-05T03:44:03.720793Z",
+    "status":  "completed_with_errors",
+    "expected_trials":  10,
+    "os":  "windows",
+    "arch":  "amd64",
+    "logical_cpus":  12,
+    "go_version":  "go1.23.12",
+    "revision":  "3aa71e121fce73e98dad51dacc72eef7fc035a4e",
+    "modified":  true,
+    "node_sha256":  "f639c8158c6e503d6db759a089f6f21a941d185c5d2490eb0088f628c06967c9",
+    "arguments":  [
+                      "-node",
+                      "./bin/nexusdb.exe",
+                      "-output",
+                      "results",
+                      "-nodes",
+                      "5",
+                      "-repeats",
+                      "1",
+                      "-operations",
+                      "200",
+                      "-seconds",
+                      "30"
+                  ],
+    "errors":  [
+                   "r1-n5-s128-read-heavy: seed workload: HTTP 503: raft: command was not committed by a majority",
+                   "r1-n5-s128-write-heavy: context deadline exceeded",
+                   "r1-n5-s128-mixed: seed workload: HTTP 503: raft: command was not committed by a majority",
+                   "r1-n5-s128-concurrent: seed workload: HTTP 503: raft: command was not committed by a majority",
+                   "r1-n5-s128-failure-recovery: seed workload: HTTP 503: raft: command was not committed by a majority"
+               ],
+    "outcomes":  [
+                     {
+                         "label":  "r1-n5-s0-concurrent",
+                         "at":  "2026-12-05T03:43:01.2103565Z",
+                         "error":  null,
+                         "report_present":  true,
+                         "completed":  200,
+                         "failures":  0,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "82fbd5c972fa7c033552f486d12b02e8eeb5df9e4e58e6d5bb92feeb2362af58",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  365,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  365
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s0-failure-recovery",
+                         "at":  "2026-12-05T03:43:17.2251616Z",
+                         "error":  null,
+                         "report_present":  true,
+                         "completed":  200,
+                         "failures":  4,
+                         "last_error":  "Post \"http://127.0.0.1:64718/kv\": read tcp 127.0.0.1:65322-\u003e127.0.0.1:64718: wsarecv: An existing connection was forcibly closed by the remote host.",
+                         "recovery":  {
+                                          "name":  "leader-crash",
+                                          "initial_leader":  "n2",
+                                          "serving_leader":  "n3",
+                                          "fault_at":  "2026-12-05T03:43:06.154794Z",
+                                          "available_ms":  1882,
+                                          "catchup_ms":  144,
+                                          "marker_verified":  true,
+                                          "final":  {
+                                                        "members":  [
+                                                                        {
+                                                                            "id":  "n1",
+                                                                            "running":  true,
+                                                                            "isolated":  false,
+                                                                            "delay_ms":  0,
+                                                                            "group":  0,
+                                                                            "role":  "follower",
+                                                                            "term":  2,
+                                                                            "commit_index":  89,
+                                                                            "applied_index":  89
+                                                                        },
+                                                                        {
+                                                                            "id":  "n2",
+                                                                            "running":  true,
+                                                                            "isolated":  false,
+                                                                            "delay_ms":  0,
+                                                                            "group":  0,
+                                                                            "role":  "follower",
+                                                                            "term":  2,
+                                                                            "commit_index":  89,
+                                                                            "applied_index":  89
+                                                                        },
+                                                                        {
+                                                                            "id":  "n3",
+                                                                            "running":  true,
+                                                                            "isolated":  false,
+                                                                            "delay_ms":  0,
+                                                                            "group":  0,
+                                                                            "role":  "leader",
+                                                                            "term":  2,
+                                                                            "commit_index":  89,
+                                                                            "applied_index":  89
+                                                                        },
+                                                                        {
+                                                                            "id":  "n4",
+                                                                            "running":  true,
+                                                                            "isolated":  false,
+                                                                            "delay_ms":  0,
+                                                                            "group":  0,
+                                                                            "role":  "follower",
+                                                                            "term":  2,
+                                                                            "commit_index":  89,
+                                                                            "applied_index":  89
+                                                                        },
+                                                                        {
+                                                                            "id":  "n5",
+                                                                            "running":  true,
+                                                                            "isolated":  false,
+                                                                            "delay_ms":  0,
+                                                                            "group":  0,
+                                                                            "role":  "follower",
+                                                                            "term":  2,
+                                                                            "commit_index":  89,
+                                                                            "applied_index":  89
+                                                                        }
+                                                                    ],
+                                                        "at":  "2026-12-05T03:43:08.2558128Z"
+                                                    }
+                                      },
+                         "diagnostics_sha256":  "4a2351fabd14050b20b1f9064deb3cc67884f730dfe8974a73733bb72d3ad957",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  2,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  365,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  365
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  2,
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  365,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  365
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "leader",
+                                                            "term":  2,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  365,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  365
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:08.1519619Z",
+                                                                       "count":  8,
+                                                                       "error":  "read tcp 127.0.0.1:49210-\u003e127.0.0.1:64735: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  2,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  2,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  365,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  365
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s0-mixed",
+                         "at":  "2026-12-05T03:42:46.2660489Z",
+                         "error":  null,
+                         "report_present":  true,
+                         "completed":  200,
+                         "failures":  0,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "061456aeff58b1789fd4f4e8f5cf7c59ef54fb7da9b9496c794153e33dce27f7",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  365,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  365
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  364,
+                                                            "last_log_index":  365,
+                                                            "last_applied":  364
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s0-read-heavy",
+                         "at":  "2026-12-05T03:42:13.9879509Z",
+                         "error":  null,
+                         "report_present":  true,
+                         "completed":  200,
+                         "failures":  0,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "54caf74a9946fcda97536cea2dd30ef287b5e590fba1b749ff3b5dea9b4544bb",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  284,
+                                                            "last_log_index":  285,
+                                                            "last_applied":  284
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  284,
+                                                            "last_log_index":  285,
+                                                            "last_applied":  284
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  285,
+                                                            "last_log_index":  285,
+                                                            "last_applied":  285
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  284,
+                                                            "last_log_index":  285,
+                                                            "last_applied":  284
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  284,
+                                                            "last_log_index":  285,
+                                                            "last_applied":  284
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s0-write-heavy",
+                         "at":  "2026-12-05T03:42:32.271722Z",
+                         "error":  null,
+                         "report_present":  true,
+                         "completed":  200,
+                         "failures":  0,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "12984fb57d9280ffe68f58c45382fc1acb50f82eb226e622f0d5c62df7a8a6a6",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "leader_id":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  444,
+                                                            "last_log_index":  445,
+                                                            "last_applied":  444
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "leader_id":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  444,
+                                                            "last_log_index":  445,
+                                                            "last_applied":  444
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "leader_id":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  444,
+                                                            "last_log_index":  445,
+                                                            "last_applied":  444
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "leader_id":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  445,
+                                                            "last_log_index":  445,
+                                                            "last_applied":  445
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "leader_id":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  444,
+                                                            "last_log_index":  445,
+                                                            "last_applied":  444
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s128-concurrent",
+                         "at":  "2026-12-05T03:43:54.3659614Z",
+                         "error":  "seed workload: HTTP 503: raft: command was not committed by a majority",
+                         "report_present":  false,
+                         "completed":  null,
+                         "failures":  null,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "e86368bf4fc9f4e7583cf53f0b5b8e2aab7a7dfcfe855d84726a355f3034d8c7",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  2,
+                                                            "last_log_index":  4,
+                                                            "last_applied":  2
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  2,
+                                                            "last_log_index":  4,
+                                                            "last_applied":  2
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  4,
+                                                            "last_log_index":  5,
+                                                            "last_applied":  4
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:54.361219Z",
+                                                                       "count":  7,
+                                                                       "error":  "dial tcp 127.0.0.1:49154: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:54.361219Z",
+                                                                       "count":  8,
+                                                                       "error":  "dial tcp 127.0.0.1:49155: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:54.361219Z",
+                                                                       "count":  8,
+                                                                       "error":  "dial tcp 127.0.0.1:49156: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:54.3654295Z",
+                                                                       "count":  7,
+                                                                       "error":  "read tcp 127.0.0.1:49163-\u003e127.0.0.1:49157: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  2,
+                                                            "last_log_index":  4,
+                                                            "last_applied":  2
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  2,
+                                                            "last_log_index":  4,
+                                                            "last_applied":  2
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s128-failure-recovery",
+                         "at":  "2026-12-05T03:44:03.6701199Z",
+                         "error":  "seed workload: HTTP 503: raft: command was not committed by a majority",
+                         "report_present":  false,
+                         "completed":  null,
+                         "failures":  null,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "70d33eac43ae2cf37547a22488d29be45c21aa6230e7a61cac28f99c10fa7b26",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "leader",
+                                                            "term":  4,
+                                                            "voted_for":  "n1",
+                                                            "leader_id":  "n1",
+                                                            "peer_count":  4,
+                                                            "commit_index":  20,
+                                                            "last_log_index":  21,
+                                                            "last_applied":  20
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:44:03.6695853Z",
+                                                                       "count":  26,
+                                                                       "error":  "read tcp 127.0.0.1:51725-\u003e127.0.0.1:49155: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:44:03.6695853Z",
+                                                                       "count":  26,
+                                                                       "error":  "read tcp 127.0.0.1:51723-\u003e127.0.0.1:49156: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:44:03.6701199Z",
+                                                                       "count":  28,
+                                                                       "error":  "read tcp 127.0.0.1:51726-\u003e127.0.0.1:49157: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:44:03.6701199Z",
+                                                                       "count":  22,
+                                                                       "error":  "read tcp 127.0.0.1:51721-\u003e127.0.0.1:49158: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  4,
+                                                            "voted_for":  "n2",
+                                                            "leader_id":  "n1",
+                                                            "peer_count":  4,
+                                                            "commit_index":  19,
+                                                            "last_log_index":  20,
+                                                            "last_applied":  19
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:02.3132586Z",
+                                                                       "count":  1,
+                                                                       "error":  "read tcp 127.0.0.1:49167-\u003e127.0.0.1:49159: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:02.3143998Z",
+                                                                       "count":  2,
+                                                                       "error":  "read tcp 127.0.0.1:49165-\u003e127.0.0.1:49160: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:02.3104552Z",
+                                                                       "count":  1,
+                                                                       "error":  "read tcp 127.0.0.1:49166-\u003e127.0.0.1:49161: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:02.3132586Z",
+                                                                       "count":  2,
+                                                                       "error":  "read tcp 127.0.0.1:51617-\u003e127.0.0.1:49162: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "follower",
+                                                            "term":  4,
+                                                            "voted_for":  "n1",
+                                                            "leader_id":  "n1",
+                                                            "peer_count":  4,
+                                                            "commit_index":  19,
+                                                            "last_log_index":  20,
+                                                            "last_applied":  19
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  4,
+                                                            "voted_for":  "n1",
+                                                            "leader_id":  "n1",
+                                                            "peer_count":  4,
+                                                            "commit_index":  19,
+                                                            "last_log_index":  20,
+                                                            "last_applied":  19
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:58.9295527Z",
+                                                                       "count":  1,
+                                                                       "error":  "read tcp 127.0.0.1:49167-\u003e127.0.0.1:65498: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:58.9295527Z",
+                                                                       "count":  1,
+                                                                       "error":  "read tcp 127.0.0.1:49165-\u003e127.0.0.1:65523: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  4,
+                                                            "voted_for":  "n1",
+                                                            "leader_id":  "n1",
+                                                            "peer_count":  4,
+                                                            "commit_index":  19,
+                                                            "last_log_index":  20,
+                                                            "last_applied":  19
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:01.9455584Z",
+                                                                       "count":  1,
+                                                                       "error":  "dial tcp 127.0.0.1:49152: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:01.9496692Z",
+                                                                       "count":  2,
+                                                                       "error":  "read tcp 127.0.0.1:49165-\u003e127.0.0.1:49153: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:44:01.9496692Z",
+                                                                       "count":  2,
+                                                                       "error":  "read tcp 127.0.0.1:51617-\u003e127.0.0.1:65524: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s128-mixed",
+                         "at":  "2026-12-05T03:43:51.7415915Z",
+                         "error":  "seed workload: HTTP 503: raft: command was not committed by a majority",
+                         "report_present":  false,
+                         "completed":  null,
+                         "failures":  null,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "92179f0d5e8489d7098c674c8f6ea88846c8d630c58201904d62651eda2c1b95",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "leader_id":  "n2",
+                                                            "peer_count":  4,
+                                                            "commit_index":  1,
+                                                            "last_log_index":  2,
+                                                            "last_applied":  1
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n2",
+                                                            "leader_id":  "n2",
+                                                            "peer_count":  4,
+                                                            "commit_index":  2,
+                                                            "last_log_index":  3,
+                                                            "last_applied":  2
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:51.7410612Z",
+                                                                       "count":  5,
+                                                                       "error":  "read tcp 127.0.0.1:49155-\u003e127.0.0.1:64736: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:51.7410612Z",
+                                                                       "count":  3,
+                                                                       "error":  "dial tcp 127.0.0.1:64737: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:51.7410612Z",
+                                                                       "count":  6,
+                                                                       "error":  "read tcp 127.0.0.1:49157-\u003e127.0.0.1:64738: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:51.7410612Z",
+                                                                       "count":  4,
+                                                                       "error":  "dial tcp 127.0.0.1:64739: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n2",
+                                                            "leader_id":  "n2",
+                                                            "peer_count":  4,
+                                                            "commit_index":  1,
+                                                            "last_log_index":  2,
+                                                            "last_applied":  1
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "candidate",
+                                                            "term":  1,
+                                                            "voted_for":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  0,
+                                                            "last_log_index":  0,
+                                                            "last_applied":  0
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:51.5872703Z",
+                                                                       "count":  1,
+                                                                       "error":  "dial tcp 127.0.0.1:64744: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:51.5824178Z",
+                                                                       "count":  1,
+                                                                       "error":  "dial tcp 127.0.0.1:64745: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n2",
+                                                            "leader_id":  "n2",
+                                                            "peer_count":  4,
+                                                            "commit_index":  0,
+                                                            "last_log_index":  1,
+                                                            "last_applied":  0
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s128-read-heavy",
+                         "at":  "2026-12-05T03:43:19.5165711Z",
+                         "error":  "seed workload: HTTP 503: raft: command was not committed by a majority",
+                         "report_present":  false,
+                         "completed":  null,
+                         "failures":  null,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "8d1251d8a5082e76768dd156bd3686e5ae18e2fef9c15ed88b21f991da2f55c0",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  9,
+                                                            "last_log_index":  10,
+                                                            "last_applied":  9
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  8,
+                                                            "last_log_index":  9,
+                                                            "last_applied":  8
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "leader",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  10,
+                                                            "last_log_index":  11,
+                                                            "last_applied":  10
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:19.5159996Z",
+                                                                       "count":  2,
+                                                                       "error":  "dial tcp 127.0.0.1:64734: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:19.5159996Z",
+                                                                       "count":  4,
+                                                                       "error":  "dial tcp 127.0.0.1:64735: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:19.5159996Z",
+                                                                       "count":  3,
+                                                                       "error":  "dial tcp 127.0.0.1:64736: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "AppendEntries",
+                                                                       "at":  "2026-12-05T03:43:19.5159996Z",
+                                                                       "count":  2,
+                                                                       "error":  "dial tcp 127.0.0.1:64737: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  9,
+                                                            "last_log_index":  10,
+                                                            "last_applied":  9
+                                                        },
+                                             "peer_failures":  null
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "follower",
+                                                            "term":  1,
+                                                            "voted_for":  "n3",
+                                                            "leader_id":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  8,
+                                                            "last_log_index":  9,
+                                                            "last_applied":  8
+                                                        },
+                                             "peer_failures":  null
+                                         }
+                                     ]
+                     },
+                     {
+                         "label":  "r1-n5-s128-write-heavy",
+                         "at":  "2026-12-05T03:43:49.6591863Z",
+                         "error":  "context deadline exceeded",
+                         "report_present":  false,
+                         "completed":  null,
+                         "failures":  null,
+                         "last_error":  null,
+                         "recovery":  null,
+                         "diagnostics_sha256":  "35d0409068b473e5250aa9373c3a6d078f0ac02fc668334ba8f22b42faa33a2f",
+                         "members":  [
+                                         {
+                                             "id":  "n1",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n1",
+                                                            "role":  "candidate",
+                                                            "term":  13,
+                                                            "voted_for":  "n1",
+                                                            "peer_count":  4,
+                                                            "commit_index":  1,
+                                                            "last_log_index":  8,
+                                                            "last_applied":  1
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.5545003Z",
+                                                                       "count":  31,
+                                                                       "error":  "dial tcp 127.0.0.1:65488: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.5528963Z",
+                                                                       "count":  29,
+                                                                       "error":  "dial tcp 127.0.0.1:64743: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.5528963Z",
+                                                                       "count":  30,
+                                                                       "error":  "dial tcp 127.0.0.1:64744: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.5566924Z",
+                                                                       "count":  31,
+                                                                       "error":  "read tcp 127.0.0.1:51615-\u003e127.0.0.1:64745: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n2",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n2",
+                                                            "role":  "candidate",
+                                                            "term":  13,
+                                                            "voted_for":  "n2",
+                                                            "peer_count":  4,
+                                                            "commit_index":  0,
+                                                            "last_log_index":  9,
+                                                            "last_applied":  0
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.3813751Z",
+                                                                       "count":  9,
+                                                                       "error":  "read tcp 127.0.0.1:49157-\u003e127.0.0.1:65524: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.3798616Z",
+                                                                       "count":  10,
+                                                                       "error":  "read tcp 127.0.0.1:49154-\u003e127.0.0.1:65489: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.3798616Z",
+                                                                       "count":  10,
+                                                                       "error":  "read tcp 127.0.0.1:49156-\u003e127.0.0.1:65498: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.3798616Z",
+                                                                       "count":  10,
+                                                                       "error":  "read tcp 127.0.0.1:51615-\u003e127.0.0.1:65523: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n3",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n3",
+                                                            "role":  "candidate",
+                                                            "term":  12,
+                                                            "voted_for":  "n3",
+                                                            "peer_count":  4,
+                                                            "commit_index":  9,
+                                                            "last_log_index":  21,
+                                                            "last_applied":  9
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.9946258Z",
+                                                                       "count":  43,
+                                                                       "error":  "dial tcp 127.0.0.1:64731: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.9946258Z",
+                                                                       "count":  45,
+                                                                       "error":  "dial tcp 127.0.0.1:64732: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.9952537Z",
+                                                                       "count":  47,
+                                                                       "error":  "dial tcp 127.0.0.1:64733: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:48.9987543Z",
+                                                                       "count":  45,
+                                                                       "error":  "read tcp 127.0.0.1:51615-\u003e127.0.0.1:64734: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n4",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n4",
+                                                            "role":  "candidate",
+                                                            "term":  12,
+                                                            "voted_for":  "n4",
+                                                            "peer_count":  4,
+                                                            "commit_index":  0,
+                                                            "last_log_index":  0,
+                                                            "last_applied":  0
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:46.9782179Z",
+                                                                       "count":  8,
+                                                                       "error":  "read tcp 127.0.0.1:49156-\u003e127.0.0.1:64738: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:46.9798059Z",
+                                                                       "count":  9,
+                                                                       "error":  "read tcp 127.0.0.1:49157-\u003e127.0.0.1:64735: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:46.9798059Z",
+                                                                       "count":  9,
+                                                                       "error":  "read tcp 127.0.0.1:49158-\u003e127.0.0.1:64736: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n5",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:46.9755637Z",
+                                                                       "count":  9,
+                                                                       "error":  "dial tcp 127.0.0.1:64737: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   }
+                                                               ]
+                                         },
+                                         {
+                                             "id":  "n5",
+                                             "error":  null,
+                                             "status":  {
+                                                            "id":  "n5",
+                                                            "role":  "candidate",
+                                                            "term":  12,
+                                                            "voted_for":  "n5",
+                                                            "peer_count":  4,
+                                                            "commit_index":  8,
+                                                            "last_log_index":  11,
+                                                            "last_applied":  8
+                                                        },
+                                             "peer_failures":  [
+                                                                   {
+                                                                       "peer":  "n1",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:47.3522722Z",
+                                                                       "count":  8,
+                                                                       "error":  "read tcp 127.0.0.1:51614-\u003e127.0.0.1:64739: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n2",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:47.347636Z",
+                                                                       "count":  7,
+                                                                       "error":  "read tcp 127.0.0.1:51615-\u003e127.0.0.1:64740: wsarecv: An existing connection was forcibly closed by the remote host."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n3",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:47.347636Z",
+                                                                       "count":  8,
+                                                                       "error":  "dial tcp 127.0.0.1:64741: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   },
+                                                                   {
+                                                                       "peer":  "n4",
+                                                                       "method":  "RequestVote",
+                                                                       "at":  "2026-12-05T03:43:47.3465885Z",
+                                                                       "count":  8,
+                                                                       "error":  "dial tcp 127.0.0.1:64742: connectex: Only one usage of each socket address (protocol/network address/port) is normally permitted."
+                                                                   }
+                                                               ]
+                                         }
+                                     ]
+                     }
+                 ]
+}

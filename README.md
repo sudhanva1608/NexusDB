@@ -141,3 +141,13 @@ Raft storage and state-machine failures now stop the affected node from
 participating until restart. The first error remains visible in `/status`.
 See [failure and recovery behavior](docs/algorithms/raft-elections.md#persistence-and-recovery);
 this safeguard does not resolve the experiment's underlying availability issues.
+
+The experiment runner supports focused `-nodes 5` reruns and preserves member
+diagnostics before trial shutdown, including setup failures. A repeated Windows
+five-node check reproduced quorum failures alongside peer socket-address
+allocation errors and a large TCP `TIME_WAIT` population. Consensus RPCs now
+reuse bounded peer connections. Three repeated five-node correctness runs
+passed, and a [focused ten-trial rerun](experiments/results/2026-12-05-connection-reuse/measurements.md)
+completed without setup failures: 2,000 requests, with eight failures confined
+to injected leader crashes. The full matrix must still be repeated; Windows
+file-replacement failures remain unresolved. See the [experiment instructions](experiments/README.md).

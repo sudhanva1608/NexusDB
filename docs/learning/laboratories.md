@@ -26,8 +26,8 @@ shell commands, filesystem paths or Docker commands from HTTP requests.
 
 `link.go` places a TCP proxy on every directed Raft connection. Disconnect and
 partition close active connections and reject new ones. Restore opens the same
-links again. Latency adds a delay before establishing each peer RPC connection;
-it is a connection delay, not a bandwidth limit or per-packet network emulator.
+links again. Latency delays each client-to-server stream chunk, including on
+established connections. It is not an exact per-RPC or per-packet network emulator.
 HTTP inspection stays reachable while Raft links are partitioned.
 
 `scenario.go` writes a unique marker, crashes or isolates the leader, and waits
@@ -58,7 +58,7 @@ recovery; inspect the scenario report as well as the throughput result.
 
 The Go integration test builds a real node executable and verifies partition
 visibility, leader crash, minority rejection, catch-up and measured reads and
-writes. The link test measures imposed connection delay and verifies drop and
+writes. The link test measures imposed stream delay and verifies drop and
 restore using an actual TCP echo server. Controller tests exercise foreign
 origins, rebinding hosts, confirmation, unknown fields, request size, methods,
 and overlapping action rejection. The Playwright lab suite starts its own

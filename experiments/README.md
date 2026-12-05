@@ -17,6 +17,16 @@ concurrent builds or browser tests. Record CPU model, physical RAM, storage and
 other activity alongside the automatically recorded OS, architecture, logical
 CPU count, Go version, source revision and node executable SHA-256.
 
+Use `-nodes 5` to reproduce only the five-node configurations (10 trials per
+repetition). Sizes 1 and 3 are also accepted; omit the flag or use `-nodes 0`
+for the original full matrix. Snapshot intervals, workloads, deadlines and
+failure accounting remain the same. The manifest's expected count reflects
+the selected sizes.
+
+```sh
+./bin/nexus-experiment -node ./bin/nexusdb -output results -nodes 5 -repeats 1 -operations 200 -seconds 30
+```
+
 Each trial preserves its result JSON immediately. `manifest.json` is checkpointed
 before starting processes and before and after every trial. It contains build
 metadata, the expected trial count, completed reports, setup/scenario errors,
@@ -30,6 +40,18 @@ files are never overwritten. Trial databases remain under `data/experiments`.
 An interrupted or failed trial is not a zero-throughput success; inspect the
 manifest errors and process logs. The runner exits unsuccessfully if any trial
 cannot produce its report.
+
+Each attempted trial also writes `<label>-diagnostics.json`, including setup
+failures. The runner samples every member directly before stopping the trial,
+with a separate five-second deadline even if the workload was canceled.
+Unavailable members retain their sampling errors. The bounded samples include
+Raft status, recent protocol events, log metadata and the most recent RPC error
+and cumulative error count for each peer. They omit stored keys and values.
+These are post-trial observations, not an atomic cluster snapshot or proof that
+the latest retained error caused a particular request failure. Historical RPC
+errors may remain after recovery. Sampling is outside measured workload time.
+A diagnostics-file write failure stops the runner and leaves its manifest
+incomplete. Abrupt process termination can still prevent the final sample.
 
 Build and run the standard matplotlib plotting environment, replacing
 `experiment-ID` with the runner's actual directory name. In PowerShell replace
@@ -67,3 +89,20 @@ all 84 trials attempted, 65 reports, 19 setup failures and 722 failed requests
 out of 12,933 submitted requests. Raw data, host details and PNG/SVG plots are
 preserved with the report. Five-node quorum failures and denied file replacements
 remain unresolved; this is not a successful reliability qualification.
+
+[5 December 2026, five-node diagnostic excerpts](results/2026-12-05-five-node/diagnostics-summary.json):
+10 trials attempted, five reports and five setup/readiness failures. All reports
+were from the snapshot-disabled trials, which ran first; the four ordinary
+workloads had no request errors, and the leader-crash workload recorded four
+errors while verifying its recovery marker. The later failures retained Windows
+socket-address allocation errors. The [full first failed seed sample](results/2026-12-05-five-node/r1-n5-s128-read-heavy-diagnostics.json)
+is also preserved. This fixed-order diagnostic run does not establish that
+snapshots caused the failures. See the dated checkpoint in `DEVELOPMENT.md` for
+the repeated-test reproduction and validation limits.
+
+[5 December 2026, connection-reuse rerun](results/2026-12-05-connection-reuse/measurements.md):
+all ten focused five-node trials reported, without setup failures. Of 2,000
+requests, eight failed in injected leader crashes; both recovery markers were
+verified. Ordinary workloads had no request failures, although one retained
+four peer RPC timeouts. The manifest, CSV and diagnostic excerpts are preserved.
+The full 84-trial matrix has not yet been repeated with connection reuse.

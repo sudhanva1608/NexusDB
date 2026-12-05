@@ -2,7 +2,6 @@
 package lab
 
 import (
-	"io"
 	"net"
 	"sync"
 	"time"
@@ -49,37 +48,63 @@ func (l *link) accept() {
 		case l.slots <- struct{}{}:
 			l.active[src] = struct{}{}
 			l.wg.Add(1)
-			go l.forward(src, l.delay)
+			go l.forward(src)
 		default:
 			src.Close()
 		}
 		l.mu.Unlock()
 	}
 }
-func (l *link) forward(src net.Conn, delay time.Duration) {
+func (l *link) forward(src net.Conn) {
 	defer l.wg.Done()
 	defer func() { src.Close(); l.mu.Lock(); delete(l.active, src); l.mu.Unlock(); <-l.slots }()
-	if delay > 0 {
-		select {
-		case <-time.After(delay):
-		case <-l.done:
-			return
-		}
-	}
 	dst, err := net.DialTimeout("tcp4", l.target, time.Second)
 	if err != nil {
 		return
 	}
 	defer dst.Close()
-	// A node creates one connection per RPC. Bound delayed and half-closed calls.
-	deadline := time.Now().Add(10 * time.Second)
-	src.SetDeadline(deadline)
-	dst.SetDeadline(deadline)
+	l.mu.Lock()
+	if l.blocked {
+		l.mu.Unlock()
+		return
+	}
+	l.active[dst] = struct{}{}
+	l.mu.Unlock()
+	defer func() { l.mu.Lock(); delete(l.active, dst); l.mu.Unlock() }()
 	drained := make(chan struct{})
-	go func() { io.Copy(dst, src); dst.(*net.TCPConn).CloseWrite(); close(drained) }()
-	io.Copy(src, dst)
+	go func() { l.copyStream(dst, src, true); dst.Close(); close(drained) }()
+	l.copyStream(src, dst, false)
 	src.Close()
 	<-drained
+}
+
+// Delay each client-to-server chunk, including traffic on reused connections.
+// This is a TCP stream fault injector, not a packet- or RPC-level simulator.
+func (l *link) copyStream(dst, src net.Conn, delayed bool) {
+	buffer := make([]byte, 32*1024)
+	for {
+		src.SetReadDeadline(time.Now().Add(10 * time.Second))
+		n, err := src.Read(buffer)
+		if n > 0 {
+			l.mu.Lock()
+			delay := l.delay
+			l.mu.Unlock()
+			if delayed && delay > 0 {
+				select {
+				case <-time.After(delay):
+				case <-l.done:
+					return
+				}
+			}
+			dst.SetWriteDeadline(time.Now().Add(10 * time.Second))
+			if _, writeErr := dst.Write(buffer[:n]); writeErr != nil {
+				return
+			}
+		}
+		if err != nil {
+			return
+		}
+	}
 }
 func (l *link) configure(blocked bool, delay time.Duration) {
 	l.mu.Lock()

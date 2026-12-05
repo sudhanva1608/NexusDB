@@ -57,14 +57,22 @@ node deployments/verify.mjs --backup-restore
 node deployments/verify.mjs --five --backup-restore
 ```
 
-This creates uniquely named test records, stops the leader, checks the replacement
-leader, restarts the member, stops the full cluster, and verifies persistence.
+This checks the running containers' private port bindings, non-root users,
+read-only filesystems, dropped capabilities, internal networks and managed data
+volumes, and records the exact image IDs. It creates uniquely named test records,
+stops the leader, verifies new writes on the replacement leader, and restarts
+the member. It then removes the majority while leaving the leader running,
+checks that SQL and native reads return 409/503, restores the majority, stops
+the full cluster, and verifies persistence.
 The optional backup step restores into a separate project with fresh volumes.
 It temporarily uses the same loopback ports while the original cluster is stopped.
 Do this during a maintenance window. On success it removes only its own test
 records from the original deployment. Failed checks preserve them for diagnosis.
 
 Evidence and offline archives are written beneath `results/release-<id>/`.
+The report records SHA-256 hashes and sizes for each archive; hashes are checked
+again before restore. These hashes detect accidental changes, not authenticity
+against an attacker who can also alter the report.
 The stopped restore project and its volumes remain for inspection. Protect
 these files as database contents, and move a copy to separate storage.
 

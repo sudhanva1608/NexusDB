@@ -97,6 +97,7 @@ type Node struct {
 	listener        net.Listener
 	connectionMu    sync.Mutex
 	connections     map[net.Conn]struct{}
+	outbound        map[string]*peerRPC
 	resetElection   chan struct{}
 	stop            chan struct{}
 	started         bool
@@ -198,10 +199,12 @@ func New(cfg Config) (*Node, error) {
 		return nil, errors.New("raft: committed log recovery requires an apply function")
 	}
 	replicateMu := make(map[string]*sync.Mutex, len(peers))
+	outbound := make(map[string]*peerRPC, len(peers))
 	for id := range peers {
 		replicateMu[id] = &sync.Mutex{}
+		outbound[peers[id]] = newPeerRPC(peers[id])
 	}
-	return &Node{cfg: cfg, snap: snap, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), connections: make(map[net.Conn]struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
+	return &Node{cfg: cfg, outbound: outbound, snap: snap, state: state, log: log, role: Follower, resetElection: make(chan struct{}, 1), stop: make(chan struct{}), connections: make(map[net.Conn]struct{}), replicateMu: replicateMu, nextIndex: make(map[string]uint64), matchIndex: make(map[string]uint64)}, nil
 }
 
 func (n *Node) Start() error {
@@ -253,6 +256,9 @@ func (n *Node) Stop() error {
 	listener := n.listener
 	n.mu.Unlock()
 	close(n.stop)
+	for _, peer := range n.outbound {
+		peer.close()
+	}
 	if listener != nil {
 		_ = listener.Close()
 	}
@@ -504,8 +510,7 @@ func (n *Node) acceptLoop(server *rpc.Server) {
 				delete(n.connections, conn)
 				n.connectionMu.Unlock()
 			}()
-			conn.SetDeadline(time.Now().Add(n.cfg.InboundRPCTimeout))
-			server.ServeConn(conn)
+			server.ServeCodec(newDeadlineCodec(conn, n.cfg.InboundRPCTimeout))
 		}()
 	}
 }
@@ -610,7 +615,7 @@ func (n *Node) requestVote(peerID string, term, lastLogIndex, lastLogTerm uint64
 	n.traceLocked("vote.request.sent", peerID, lastLogIndex, 0)
 	n.mu.Unlock()
 	var response RequestVoteResponse
-	err := rpcCall(address, "Raft.RequestVote", RequestVoteRequest{Term: term, CandidateID: n.cfg.ID, LastLogIndex: lastLogIndex, LastLogTerm: lastLogTerm}, &response, n.cfg.RPCTimeout)
+	err := n.outbound[address].call("Raft.RequestVote", RequestVoteRequest{Term: term, CandidateID: n.cfg.ID, LastLogIndex: lastLogIndex, LastLogTerm: lastLogTerm}, &response, n.cfg.RPCTimeout)
 	if err != nil {
 		n.recordRPCFailure(peerID, "RequestVote", err)
 		return
@@ -722,7 +727,7 @@ func (n *Node) replicateLockedPeer(peerID string, term uint64) bool {
 		n.mu.Unlock()
 
 		var response AppendEntriesResponse
-		if err := rpcCall(address, "Raft.AppendEntries", request, &response, n.cfg.RPCTimeout); err != nil {
+		if err := n.outbound[address].call("Raft.AppendEntries", request, &response, n.cfg.RPCTimeout); err != nil {
 			n.recordRPCFailure(peerID, "AppendEntries", err)
 			var timeout net.Error
 			if !retriedTimeout && errors.As(err, &timeout) && timeout.Timeout() {

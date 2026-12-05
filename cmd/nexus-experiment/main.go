@@ -27,6 +27,34 @@ type trial struct {
 	Report lab.Benchmark `json:"report"`
 }
 
+type trialEvidence struct {
+	At      time.Time              `json:"at"`
+	Members []lab.MemberDiagnostic `json:"members"`
+	Error   string                 `json:"error,omitempty"`
+}
+
+func clusterSizes(nodes int) ([]int, error) {
+	switch nodes {
+	case 0:
+		return []int{1, 3, 5}, nil
+	case 1, 3, 5:
+		return []int{nodes}, nil
+	default:
+		return nil, errors.New("nodes must be 0 (full matrix), 1, 3 or 5")
+	}
+}
+
+func expectedTrials(sizes []int, repeats int) int {
+	count := 0
+	for _, size := range sizes {
+		count += 10 // Five workloads at each of two snapshot intervals.
+		if size == 1 {
+			count -= 2 // A single node cannot run leader-crash recovery.
+		}
+	}
+	return count * repeats
+}
+
 type manifest struct {
 	Started    time.Time  `json:"started"`
 	Finished   *time.Time `json:"finished,omitempty"`
@@ -75,22 +103,39 @@ func checkpoint(directory string, record manifest) error {
 	return os.Rename(file.Name(), filepath.Join(directory, "manifest.json"))
 }
 
-func execute(ctx context.Context, binary, base string, size, snapshots, operations, seconds int, workload lab.Workload) (lab.Benchmark, error) {
+func execute(ctx context.Context, binary, base string, size, snapshots, operations, seconds int, workload lab.Workload) (report lab.Benchmark, evidence trialEvidence, err error) {
+	defer func() {
+		if evidence.At.IsZero() {
+			evidence.At = time.Now().UTC()
+		}
+		if err != nil {
+			evidence.Error = err.Error()
+		}
+	}()
 	cluster, err := lab.New(binary, base, size, snapshots)
 	if err != nil {
-		return lab.Benchmark{}, err
+		return report, evidence, err
 	}
 	defer cluster.Close()
+	// Sample before shutdown, even when the workload's context has expired.
+	// Diagnostics are outside the measured workload and have their own bound.
+	defer func() {
+		evidence.At = time.Now().UTC()
+		diagnostic, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		evidence.Members = cluster.Diagnostics(diagnostic)
+	}()
 	ready, cancel := context.WithTimeout(ctx, 30*time.Second)
 	err = cluster.WaitReady(ready)
 	cancel()
 	if err != nil {
-		return lab.Benchmark{}, err
+		return report, evidence, err
 	}
 	workload.Operations, workload.Seconds, workload.PayloadBytes = operations, seconds, 64
 	deadline, cancel := context.WithTimeout(ctx, time.Duration(seconds+60)*time.Second)
 	defer cancel()
-	return cluster.Benchmark(deadline, workload)
+	report, err = cluster.Benchmark(deadline, workload)
+	return report, evidence, err
 }
 
 func run() error {
@@ -100,7 +145,12 @@ func run() error {
 	repeats := flag.Int("repeats", 3, "independent trials per configuration (1-20)")
 	operations := flag.Int("operations", 200, "operations per trial (1-5000)")
 	seconds := flag.Int("seconds", 30, "submission deadline per trial (1-120)")
+	nodes := flag.Int("nodes", 0, "cluster size: 1, 3, 5, or 0 for the full matrix")
 	flag.Parse()
+	sizes, err := clusterSizes(*nodes)
+	if err != nil {
+		return err
+	}
 	if *repeats < 1 || *repeats > 20 || *operations < 1 || *operations > 5000 || *seconds < 1 || *seconds > 120 {
 		return errors.New("experiment configuration outside supported limits")
 	}
@@ -128,7 +178,7 @@ func run() error {
 		return err
 	}
 	fmt.Println("Results:", directory)
-	record := manifest{Started: time.Now().UTC(), Status: "running", Expected: 28 * *repeats, OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), Go: runtime.Version(), NodeSHA256: hex.EncodeToString(hash.Sum(nil)), Arguments: os.Args[1:], Trials: []trial{}, Errors: []string{}}
+	record := manifest{Started: time.Now().UTC(), Status: "running", Expected: expectedTrials(sizes, *repeats), OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), Go: runtime.Version(), NodeSHA256: hex.EncodeToString(hash.Sum(nil)), Arguments: os.Args[1:], Trials: []trial{}, Errors: []string{}}
 	if info, ok := debug.ReadBuildInfo(); ok {
 		for _, setting := range info.Settings {
 			if setting.Key == "vcs.revision" {
@@ -152,7 +202,7 @@ func run() error {
 		{Kind: "failure-recovery", Clients: 4, ReadPercent: 50},
 	}
 	for repeat := 1; repeat <= *repeats && ctx.Err() == nil; repeat++ {
-		for _, size := range []int{1, 3, 5} {
+		for _, size := range sizes {
 			for _, snapshots := range []int{0, 128} {
 				for _, workload := range workloads {
 					if ctx.Err() != nil {
@@ -166,7 +216,10 @@ func run() error {
 					if err := checkpoint(directory, record); err != nil {
 						return err
 					}
-					report, err := execute(ctx, binary, *data, size, snapshots, *operations, *seconds, workload)
+					report, evidence, err := execute(ctx, binary, *data, size, snapshots, *operations, *seconds, workload)
+					if saveErr := save(filepath.Join(directory, label+"-diagnostics.json"), evidence); saveErr != nil {
+						return errors.Join(err, saveErr)
+					}
 					record.Active = ""
 					if err != nil {
 						record.Errors = append(record.Errors, label+": "+err.Error())

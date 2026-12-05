@@ -1,0 +1,4798 @@
+{
+  "source": "results/experiment-3172609845",
+  "completed": 16776,
+  "failures": 48,
+  "ordinary_failures": 0,
+  "short_trials": [
+    {
+      "repeat": 3,
+      "workload": {
+        "clients": 4,
+        "operations": 200,
+        "read_percent": 50,
+        "payload_bytes": 64,
+        "seconds": 30,
+        "kind": "failure-recovery"
+      },
+      "cluster": 5,
+      "snapshots": 128,
+      "completed": 176,
+      "recovery": {
+        "name": "leader-crash",
+        "initial_leader": "n3",
+        "serving_leader": "n4",
+        "fault_at": "2026-12-05T17:00:46.5145908Z",
+        "available_ms": 2761,
+        "catchup_ms": 122,
+        "marker_verified": true,
+        "final": {
+          "members": [
+            {
+              "id": "n1",
+              "running": true,
+              "isolated": false,
+              "delay_ms": 0,
+              "group": 0,
+              "role": "follower",
+              "term": 2,
+              "commit_index": 90,
+              "applied_index": 90
+            },
+            {
+              "id": "n2",
+              "running": true,
+              "isolated": false,
+              "delay_ms": 0,
+              "group": 0,
+              "role": "follower",
+              "term": 2,
+              "commit_index": 90,
+              "applied_index": 90
+            },
+            {
+              "id": "n3",
+              "running": true,
+              "isolated": false,
+              "delay_ms": 0,
+              "group": 0,
+              "role": "follower",
+              "term": 2,
+              "commit_index": 90,
+              "applied_index": 90
+            },
+            {
+              "id": "n4",
+              "running": true,
+              "isolated": false,
+              "delay_ms": 0,
+              "group": 0,
+              "role": "leader",
+              "term": 2,
+              "commit_index": 90,
+              "applied_index": 90
+            },
+            {
+              "id": "n5",
+              "running": true,
+              "isolated": false,
+              "delay_ms": 0,
+              "group": 0,
+              "role": "follower",
+              "term": 2,
+              "commit_index": 90,
+              "applied_index": 90
+            }
+          ],
+          "at": "2026-12-05T17:00:49.4475055Z"
+        }
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "file": "r1-n1-s0-concurrent-diagnostics.json",
+      "sha256": "8735a1b7149f2d43f2251a7480bb07b427ab635cab1d5d588a3c18cb9efbe929",
+      "at": "2026-12-05T16:48:16.4140599Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s0-mixed-diagnostics.json",
+      "sha256": "1301aa885f3b42e5f3809f2101ecfe59d357996f375b90acf3ecb0f1446a9246",
+      "at": "2026-12-05T16:48:10.6570354Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s0-read-heavy-diagnostics.json",
+      "sha256": "410a290ad6c592ce45584c7113e0b81f99985c567d883302c7002b6b16ead6f8",
+      "at": "2026-12-05T16:48:00.2634134Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s0-write-heavy-diagnostics.json",
+      "sha256": "3fd7ae9e3f1453ff99c1e1f1c1661ae027086733ba1a3a54e71150b9fb39cece",
+      "at": "2026-12-05T16:48:05.7895115Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-concurrent-diagnostics.json",
+      "sha256": "702a48bfd42c06be45d40aeb21c7bc2eeb46e908bdf4abe5e3f0e4e08b53d767",
+      "at": "2026-12-05T16:48:36.737517Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-mixed-diagnostics.json",
+      "sha256": "3f63bc0212d608c9678ac34ac3c719fed2381e1c27ba3f9b1fe53870500cf8c4",
+      "at": "2026-12-05T16:48:31.1725658Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-read-heavy-diagnostics.json",
+      "sha256": "90767273af760cef2d6c913ca02d1a21b806431ffe31f22bedf0e8a9c8c93f69",
+      "at": "2026-12-05T16:48:20.3002362Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-write-heavy-diagnostics.json",
+      "sha256": "f71a79cee6119262d9c8d3b2b89e345c5777fc6bfc9e1efdbff60ae75ab14ded",
+      "at": "2026-12-05T16:48:25.4169376Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-concurrent-diagnostics.json",
+      "sha256": "a611af16fda3e39ac52f8197ef161c1c09d54c83bc38e69647e488bba6a99a2b",
+      "at": "2026-12-05T16:49:27.8576936Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-failure-recovery-diagnostics.json",
+      "sha256": "75246dac50d9ce599e6aed58e49b71dd065c070c485228970147f72868cb77e4",
+      "at": "2026-12-05T16:49:38.5826337Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:49:33.5266181Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:51182->127.0.0.1:51055: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-mixed-diagnostics.json",
+      "sha256": "c04e2d13c4f9d5c8826f13c1d202b7c1553e9be3a89ba5f22a343a3cfa81811f",
+      "at": "2026-12-05T16:49:18.7405705Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:49:15.1067695Z",
+              "count": 2,
+              "error": "read tcp 127.0.0.1:50999->127.0.0.1:50985: i/o timeout"
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:49:04.6258604Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:50996->127.0.0.1:50986: i/o timeout"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-read-heavy-diagnostics.json",
+      "sha256": "c03d1cbb10e5c43121596aed2151c1cf98d4dbbd36fb7846e5c962a452a21ab7",
+      "at": "2026-12-05T16:48:43.7908221Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-write-heavy-diagnostics.json",
+      "sha256": "cea541acb62e8cc5f4ab1d36bd24b8e33251d24750e16f12ce66d0eb8113e8c1",
+      "at": "2026-12-05T16:49:00.6036684Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-concurrent-diagnostics.json",
+      "sha256": "e1c159894bf2b8417b09681fb5743601a4f92e32802593238c18bfa646156600",
+      "at": "2026-12-05T16:50:13.1311673Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-failure-recovery-diagnostics.json",
+      "sha256": "7e3e876d0d6d5d51ffcaf7b668891e4513e8d9e773458de4fa144414bc99c64f",
+      "at": "2026-12-05T16:50:23.8338952Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:50:18.885424Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:51504->127.0.0.1:51329: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-mixed-diagnostics.json",
+      "sha256": "4f11a5600fb554ec030677d5823f49f3fcb219a9963bcca0d082734f79900599",
+      "at": "2026-12-05T16:50:04.7827436Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-read-heavy-diagnostics.json",
+      "sha256": "4e3e92d95d392034ceb934a0b34a6bb26bfd54d23dfeb1ad3020918f71657ca2",
+      "at": "2026-12-05T16:49:45.977292Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-write-heavy-diagnostics.json",
+      "sha256": "f066a76fad75371c454bd5f036fa1c3fd1eeb459d27f94a8897edaa91fdcd537",
+      "at": "2026-12-05T16:49:56.2655243Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-concurrent-diagnostics.json",
+      "sha256": "bfc3b76b7454c05f34e9a3101c0ed1b0bf3459c4c7734b2aca1302b6489d447b",
+      "at": "2026-12-05T16:51:07.2524189Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-failure-recovery-diagnostics.json",
+      "sha256": "dae8bac9cba316a10d4e8c30425b5ce0d75120beebbc6018072b5847054988d2",
+      "at": "2026-12-05T16:51:19.9446495Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:51:13.3030067Z",
+              "count": 7,
+              "error": "read tcp 127.0.0.1:51971->127.0.0.1:51784: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-mixed-diagnostics.json",
+      "sha256": "ab942736290c1caeaa9808e0ccd0a052f8022d3b16aff6d069b9f9b39672667d",
+      "at": "2026-12-05T16:50:56.5698657Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-read-heavy-diagnostics.json",
+      "sha256": "448576d900ef1c2a19421693fcce93ba5ecb352c58c0595b7aa259f26a75c658",
+      "at": "2026-12-05T16:50:32.4767546Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-write-heavy-diagnostics.json",
+      "sha256": "e1c96a022a78c4407477a2fac41d9b18117784229d86c2a5d4255d03ba2cd929",
+      "at": "2026-12-05T16:50:45.3010806Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-concurrent-diagnostics.json",
+      "sha256": "5886f1cfe89a00de82339ea15180a39e5468993084045a74f724bf487be3348b",
+      "at": "2026-12-05T16:52:03.3396992Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-failure-recovery-diagnostics.json",
+      "sha256": "536a7adb5b38c2c2f28e12faa8c3978c2e1f75abd8b627f7a466157bd7049429",
+      "at": "2026-12-05T16:52:25.2905384Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:52:09.4023094Z",
+              "count": 7,
+              "error": "read tcp 127.0.0.1:52477->127.0.0.1:52265: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-mixed-diagnostics.json",
+      "sha256": "29b53de6c022faf9d44c7247685a28aacb39b801015dd238c0faae62b192e869",
+      "at": "2026-12-05T16:51:51.7659199Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-read-heavy-diagnostics.json",
+      "sha256": "3051d791c6473043dd4664e6a1a5c77f13e2ade5d2426b17daaf367a96333be2",
+      "at": "2026-12-05T16:51:28.6617297Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-write-heavy-diagnostics.json",
+      "sha256": "2fd0c42fe0c934fa0e3a52ae2e6b05b825a7a739c57b51b0ea6004170e733e27",
+      "at": "2026-12-05T16:51:41.4101611Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-concurrent-diagnostics.json",
+      "sha256": "9c2666cffd6ddd4fd37fff7d6a654fc6e31bb446cc2fad118686475632dc3289",
+      "at": "2026-12-05T16:52:46.7902121Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-mixed-diagnostics.json",
+      "sha256": "91c424b42249fe4fff855c212ed4bf633d54d0f40f696c4dc2b656d4fdfbab0a",
+      "at": "2026-12-05T16:52:42.071091Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-read-heavy-diagnostics.json",
+      "sha256": "184550ede7068c235ab0e430eeeb43d2ba575c225e7df63cc0b1010b9204fdd5",
+      "at": "2026-12-05T16:52:30.4725254Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-write-heavy-diagnostics.json",
+      "sha256": "1de29740c9743bfb77a5a4e31ab6af64b66c0ecb1f140d8554ec814ab5d1ab06",
+      "at": "2026-12-05T16:52:36.4016231Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-concurrent-diagnostics.json",
+      "sha256": "68f1c0212fc40cd4704a7206d6935fb42d1506c4baa1dbb78b10025234bbd83c",
+      "at": "2026-12-05T16:53:05.492042Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-mixed-diagnostics.json",
+      "sha256": "870564e73044911863da421fb5bc578c70363544feef6ff0f4c4382d4b326574",
+      "at": "2026-12-05T16:53:01.1993559Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-read-heavy-diagnostics.json",
+      "sha256": "c82a50bb88b5008d8c2c91357703ff5e88d87b365df4357816a16da4e505d849",
+      "at": "2026-12-05T16:52:50.7693209Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-write-heavy-diagnostics.json",
+      "sha256": "3d2388238bafa04e6adc00f83c431ef833f7438e4daabe67b0b84d10019196c7",
+      "at": "2026-12-05T16:52:56.2356184Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-concurrent-diagnostics.json",
+      "sha256": "520b6b595e346d2115ddf7c110cac3a300c8c4b3657211ca901a0852804dc373",
+      "at": "2026-12-05T16:53:40.3818931Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-failure-recovery-diagnostics.json",
+      "sha256": "99586cd6ea59b69ca674b35a165d10894ae2aa502bd83aa060e8ea7d88a53dd7",
+      "at": "2026-12-05T16:53:50.6467748Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:53:45.6243088Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:52787->127.0.0.1:52672: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-mixed-diagnostics.json",
+      "sha256": "74afcdb5e41d0aaaa94b41dee33e36a5d08324cb850a7a8d1400a27a2276d1de",
+      "at": "2026-12-05T16:53:31.8797846Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-read-heavy-diagnostics.json",
+      "sha256": "3a8e3152d03dc7029373c0990611c01b45f32835e786a71fd22f0ab7f008584d",
+      "at": "2026-12-05T16:53:12.5818159Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-write-heavy-diagnostics.json",
+      "sha256": "c2824ff6130c6955dc4edc5640f305e453e20122c5b4e68d4e0bff0c97a275e3",
+      "at": "2026-12-05T16:53:23.598296Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-concurrent-diagnostics.json",
+      "sha256": "c5a36b112480a805bb3c580d60d00ae1cbb56198b598823ca538ff363bea87bd",
+      "at": "2026-12-05T16:54:23.8396251Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-failure-recovery-diagnostics.json",
+      "sha256": "757048dfac5031aa6e0aac5d71844ba4546d65d80fdecdd79abd404574b0359a",
+      "at": "2026-12-05T16:54:34.4725334Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:54:29.0111741Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:53423->127.0.0.1:53329: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-mixed-diagnostics.json",
+      "sha256": "c00fa07df014724f2a56e646ef7a0112cf7c34ec9841931310c21c3054fa64b8",
+      "at": "2026-12-05T16:54:15.6385455Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-read-heavy-diagnostics.json",
+      "sha256": "c5ba0ea83521480a293ec5891d03f90b90a248ec8467441b3de2de3cda82cfce",
+      "at": "2026-12-05T16:53:57.5602531Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-write-heavy-diagnostics.json",
+      "sha256": "750ebb773ab17a116639f2fbb8c8df60c48ff9adc218ff5ee29e2f7246e45169",
+      "at": "2026-12-05T16:54:07.3579224Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-concurrent-diagnostics.json",
+      "sha256": "8a68866403fef5db3c4813f01816f12ae01aec76c524a19dcb8b2deba3bfbfca",
+      "at": "2026-12-05T16:55:18.3659746Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-failure-recovery-diagnostics.json",
+      "sha256": "827dcd823007042c7059c8eb5fd1eccb72a7c5ef32c49148bbe61bf9e7ece1e2",
+      "at": "2026-12-05T16:55:31.0594575Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:55:24.2507269Z",
+              "count": 7,
+              "error": "read tcp 127.0.0.1:53903->127.0.0.1:53716: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-mixed-diagnostics.json",
+      "sha256": "c09551d31d9d6f4f602a9f1bf765f96da49dca9e5f3e724d896dd22cb5b83fca",
+      "at": "2026-12-05T16:55:07.7899872Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-read-heavy-diagnostics.json",
+      "sha256": "e2690675583a7a6c48e9fd05f61c8b815b1194bf2ccf9bd15c065e11f98a6d8d",
+      "at": "2026-12-05T16:54:43.7348092Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-write-heavy-diagnostics.json",
+      "sha256": "1eb13e7df46d9a67ce75d512ee490cb7050b2324960107ee7c2c803053c015c5",
+      "at": "2026-12-05T16:54:56.8208433Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-concurrent-diagnostics.json",
+      "sha256": "005bccc75b86075b148ee3b7d6320f809a3e2ea0bfb3158792786f7a3f79c343",
+      "at": "2026-12-05T16:56:32.4658281Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:56:25.273533Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:54066->127.0.0.1:54020: i/o timeout"
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:56:25.273533Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:54065->127.0.0.1:54023: i/o timeout"
+            },
+            {
+              "peer": "n4",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:56:25.2730248Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:54067->127.0.0.1:54018: i/o timeout"
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:56:25.273533Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:54068->127.0.0.1:54019: i/o timeout"
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-failure-recovery-diagnostics.json",
+      "sha256": "6af10a579e80e17e106c792006701feb70a33191cb817d4b74f6f732eaa8907a",
+      "at": "2026-12-05T16:56:45.1827248Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n4",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:56:38.2703544Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:54349->127.0.0.1:54148: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-mixed-diagnostics.json",
+      "sha256": "dd3fa47c16bccd38582efb044f57dc14c8bb16e28c4f0cba13d3f4d8b66a77c4",
+      "at": "2026-12-05T16:56:04.5604409Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-read-heavy-diagnostics.json",
+      "sha256": "b99097abeb0762966e404c6b3b0efe3d1451be491786afbc5779157614cd493d",
+      "at": "2026-12-05T16:55:39.3858655Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-write-heavy-diagnostics.json",
+      "sha256": "c5a3253e3ce34b4d4af78b0774405047ca1d6f47a59fec40a98424eb1e2a3afa",
+      "at": "2026-12-05T16:55:52.6128263Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-concurrent-diagnostics.json",
+      "sha256": "1ec988027b5f1ce2a5eb6c8b412d9cfa093d631420328ef61006b07540a65afc",
+      "at": "2026-12-05T16:57:06.7539466Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-mixed-diagnostics.json",
+      "sha256": "3898cf9fad728ce70e9654578e7ecd1a5172370b8c6246a1bc6b5aed0036bf66",
+      "at": "2026-12-05T16:57:01.2336371Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-read-heavy-diagnostics.json",
+      "sha256": "b262984932d9f4d0da4f5796a79545e1b9f1735a30dce5383d0628c2dc4b3fd5",
+      "at": "2026-12-05T16:56:50.1908959Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-write-heavy-diagnostics.json",
+      "sha256": "6ed4015d4e8fcf9bad740ba05329c3bc0ae8fb180dd3441080c7dd94fecc2c93",
+      "at": "2026-12-05T16:56:56.5532131Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-concurrent-diagnostics.json",
+      "sha256": "db238779b05904ca13e7bac26e98630b35c47c80779913f2d46c0075e27d3ce9",
+      "at": "2026-12-05T16:57:26.4237066Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-mixed-diagnostics.json",
+      "sha256": "4aa0d55ed40ad0e3ef4712d3c786bcffa6d39666973cfcb4d6607af48cda2973",
+      "at": "2026-12-05T16:57:21.659941Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-read-heavy-diagnostics.json",
+      "sha256": "bbd366d7e0a6b44f170da7ea09024519ba82def22d8cbd63b3faca435feff4db",
+      "at": "2026-12-05T16:57:11.1209403Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-write-heavy-diagnostics.json",
+      "sha256": "b8809f3fd6cbd986c27bef592cb133b5077dad673f3a0a99af783eaacd9846d6",
+      "at": "2026-12-05T16:57:17.0326925Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-concurrent-diagnostics.json",
+      "sha256": "d4bfe69425f17f4ff253c712ad3f9580f43d08168c6c342a20c4b92daf4098eb",
+      "at": "2026-12-05T16:58:02.0719143Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-failure-recovery-diagnostics.json",
+      "sha256": "3c364e748864a4e2a6fc0561ef5f5dfcfc2e6816e44da54e101085e3f240b896",
+      "at": "2026-12-05T16:58:14.1468435Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:58:09.1552908Z",
+              "count": 7,
+              "error": "read tcp 127.0.0.1:64931->127.0.0.1:64745: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-mixed-diagnostics.json",
+      "sha256": "81910aea93192d229597899348fc54177bfc3f3a2568103ea91502a5a95b54c3",
+      "at": "2026-12-05T16:57:52.4958672Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-read-heavy-diagnostics.json",
+      "sha256": "3479607753dd42603bc2f4c3bcc43c5525ac57cf33bed7a18c692de1b4a61a68",
+      "at": "2026-12-05T16:57:33.4520458Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-write-heavy-diagnostics.json",
+      "sha256": "aea7640767433697fa1f207223ff73e459d3fd38380ea14890683f7efad20102",
+      "at": "2026-12-05T16:57:43.7514023Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-concurrent-diagnostics.json",
+      "sha256": "a0b8bf0df15b2a82b32d5931269676fa0ec3953b7931ff0af7390ab6300bdcd1",
+      "at": "2026-12-05T16:58:49.0976488Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-failure-recovery-diagnostics.json",
+      "sha256": "1fc07b2e12091fb71cfd2cb6d4fea8894a89c2be6df63d70aa53896c2281ea8e",
+      "at": "2026-12-05T16:59:00.3451751Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:58:55.2818003Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:65243->127.0.0.1:65076: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-mixed-diagnostics.json",
+      "sha256": "9fd9beb996ea4e975716704dcd4032fd3f506213bdb053f0764843e43cc77f8f",
+      "at": "2026-12-05T16:58:40.4503577Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-read-heavy-diagnostics.json",
+      "sha256": "a0086b3bed4adae398819d1cc53f855779709d69209370fe3b12faf12ce4740e",
+      "at": "2026-12-05T16:58:20.830309Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-write-heavy-diagnostics.json",
+      "sha256": "fc637ade1985b033c532eb8073cb18635f21ddb8cae7a39fd1e6ed1117523ad1",
+      "at": "2026-12-05T16:58:32.0592713Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-concurrent-diagnostics.json",
+      "sha256": "17859f2c6343e04479a19ec0ddc85e5e93ae65e938568dcae00a7603440c064c",
+      "at": "2026-12-05T16:59:43.39297Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-failure-recovery-diagnostics.json",
+      "sha256": "b4b21f612c3e9c52efafc70b9939a5c960a65ab5dc917e835695396cfd368549",
+      "at": "2026-12-05T16:59:57.0746857Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-05T16:59:50.0368728Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:64222->127.0.0.1:63959: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-mixed-diagnostics.json",
+      "sha256": "699d35a834a7a357865c35cfa8608c0a9c101135490af7856c5f77e5b16e702b",
+      "at": "2026-12-05T16:59:32.6396959Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-read-heavy-diagnostics.json",
+      "sha256": "7633a8d793a3b65d6931133e25ca4fe27410ec5eb345eab169e7aa55f1261e23",
+      "at": "2026-12-05T16:59:09.3471179Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-write-heavy-diagnostics.json",
+      "sha256": "ff3ea55c03958bfdf2bf2623783750d35d8f7a141e8d453986cc8e3052c7eca2",
+      "at": "2026-12-05T16:59:22.1844334Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-concurrent-diagnostics.json",
+      "sha256": "62e7953deddb831f718d8ead922275672468494a03b1787c26f2b2b080b0775d",
+      "at": "2026-12-05T17:00:41.4780186Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-failure-recovery-diagnostics.json",
+      "sha256": "61ff061ad52d2825f8fc70d3715ef3492bdf5739f7eb403619443290560fe65c",
+      "at": "2026-12-05T17:01:16.4955204Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 328,
+            "last_log_index": 329,
+            "last_applied": 328
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 328,
+            "last_log_index": 329,
+            "last_applied": 328
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 328,
+            "last_log_index": 329,
+            "last_applied": 328
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 329,
+            "last_log_index": 329,
+            "last_applied": 329
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-05T17:01:00.8248838Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:64765->127.0.0.1:64524: i/o timeout"
+            },
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-05T17:01:00.8248838Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:64763->127.0.0.1:64525: i/o timeout"
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-05T17:01:00.8248838Z",
+              "count": 9,
+              "error": "read tcp 127.0.0.1:64806->127.0.0.1:64526: i/o timeout"
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-05T17:01:00.8248838Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:64762->127.0.0.1:64523: i/o timeout"
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n5",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 328,
+            "last_log_index": 329,
+            "last_applied": 328
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "RequestVote",
+              "at": "2026-12-05T17:00:49.159567Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:64770->127.0.0.1:64509: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-mixed-diagnostics.json",
+      "sha256": "f212b1c5ea7fdb130d837407c7d2188fb2563e9371f92d9228a9dcf56ad07d71",
+      "at": "2026-12-05T17:00:29.3716499Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-read-heavy-diagnostics.json",
+      "sha256": "d8e008a81a8756b85856ce794d4e74b1e73e82fb441c4155fbc9455f6c22639c",
+      "at": "2026-12-05T17:00:05.5498873Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-write-heavy-diagnostics.json",
+      "sha256": "f8d6279e3307d540fc8f172a84ba11529829d5b8bada47e188c3e325ea5314b8",
+      "at": "2026-12-05T17:00:18.5092639Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    }
+  ]
+}
