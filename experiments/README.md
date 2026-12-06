@@ -105,4 +105,12 @@ all ten focused five-node trials reported, without setup failures. Of 2,000
 requests, eight failed in injected leader crashes; both recovery markers were
 verified. Ordinary workloads had no request failures, although one retained
 four peer RPC timeouts. The manifest, CSV and diagnostic excerpts are preserved.
-The full 84-trial matrix has not yet been repeated with connection reuse.
+
+[6 December 2026, full connection-reuse rerun](results/2026-12-06-full-rerun/measurements.md):
+84 attempts, 73 reports and 11 setup/readiness failures; 137 of 14,063 submitted
+requests failed, including 93 in ordinary workloads. All 11 reported crash
+trials verified recovery. The retained samples include 30 member storage faults
+across 23 trials, but no earlier socket-address allocation messages. The full
+rerun reproduced replacement denials outside the sandbox. Raw measurements,
+host provenance and failure diagnostics are preserved; release qualification
+remains incomplete.

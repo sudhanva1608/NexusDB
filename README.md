@@ -149,5 +149,9 @@ allocation errors and a large TCP `TIME_WAIT` population. Consensus RPCs now
 reuse bounded peer connections. Three repeated five-node correctness runs
 passed, and a [focused ten-trial rerun](experiments/results/2026-12-05-connection-reuse/measurements.md)
 completed without setup failures: 2,000 requests, with eight failures confined
-to injected leader crashes. The full matrix must still be repeated; Windows
-file-replacement failures remain unresolved. See the [experiment instructions](experiments/README.md).
+to injected leader crashes. The [full 84-trial rerun](experiments/results/2026-12-06-full-rerun/measurements.md)
+produced 73 reports and 11 setup/readiness failures, with 137 failed requests
+out of 14,063 submitted (93 outside injected crashes). Diagnostics retained
+Windows replacement denials on 30 member samples across 23 trials, including
+trials with no request failures. File-replacement availability and release
+qualification remain unresolved. See the [experiment instructions](experiments/README.md).

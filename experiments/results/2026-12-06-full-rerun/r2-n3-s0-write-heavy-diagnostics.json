@@ -1,0 +1,508 @@
+{
+  "at": "2026-12-06T07:39:51.5019655Z",
+  "members": [
+    {
+      "id": "n1",
+      "view": {
+        "status": {
+          "id": "n1",
+          "role": "leader",
+          "term": 1,
+          "voted_for": "n1",
+          "leader_id": "n1",
+          "peer_count": 2,
+          "commit_index": 2,
+          "last_log_index": 3,
+          "last_applied": 2
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 3,
+            "term": 1,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:39:51.484941Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:39:51.4812475Z",
+            "type": "append.ack",
+            "term": 1,
+            "role": "leader",
+            "peer": "n2",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:39:51.4778322Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 2
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:39:51.4742689Z",
+            "type": "append.ack",
+            "term": 1,
+            "role": "leader",
+            "peer": "n3",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:39:51.4584806Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:39:51.4533584Z",
+            "type": "append.ack",
+            "term": 1,
+            "role": "leader",
+            "peer": "n2",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:39:51.4501764Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 1
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:39:51.445721Z",
+            "type": "append.ack",
+            "term": 1,
+            "role": "leader",
+            "peer": "n3",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:39:51.4420022Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:39:51.4349289Z",
+            "type": "heartbeat",
+            "term": 1,
+            "role": "leader",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:39:51.4343087Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 2,
+            "duration_ns": 11140900
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:51.4343087Z",
+            "type": "vote.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0,
+            "count": 2
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:39:51.4231678Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:51.4231678Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:51.4231678Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:39:51.4343087Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 2,
+            "duration_ns": 11140900
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:51.4231678Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": [
+          {
+            "peer": "n2",
+            "method": "AppendEntries",
+            "at": "2026-12-06T07:39:51.5013623Z",
+            "count": 1,
+            "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-339908575\\n2\\raft.state.tmp data\\experiments\\trial-339908575\\n2\\raft.state: Access is denied."
+          },
+          {
+            "peer": "n3",
+            "method": "AppendEntries",
+            "at": "2026-12-06T07:39:51.4900091Z",
+            "count": 1,
+            "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-339908575\\n3\\raft.log.tmp data\\experiments\\trial-339908575\\n3\\raft.log: Access is denied."
+          }
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "view": {
+        "status": {
+          "id": "n2",
+          "role": "follower",
+          "term": 1,
+          "voted_for": "n1",
+          "peer_count": 2,
+          "commit_index": 1,
+          "last_log_index": 3,
+          "last_applied": 1,
+          "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-339908575\\n2\\raft.state.tmp data\\experiments\\trial-339908575\\n2\\raft.state: Access is denied."
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 3,
+            "term": 1,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:39:51.5008274Z",
+            "type": "storage.failed",
+            "term": 1,
+            "role": "follower",
+            "index": 1
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:39:51.4737084Z",
+            "type": "append.received",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:39:51.4737084Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 1
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:39:51.4462504Z",
+            "type": "append.received",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:39:51.4349289Z",
+            "type": "heartbeat",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:51.4349289Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:39:51.4337112Z",
+            "type": "vote.granted",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:51.424985Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:51.424985Z",
+            "type": "vote.request.received",
+            "term": 0,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:51.4349289Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:51.424985Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    },
+    {
+      "id": "n3",
+      "view": {
+        "status": {
+          "id": "n3",
+          "role": "follower",
+          "term": 1,
+          "voted_for": "n1",
+          "peer_count": 2,
+          "commit_index": 1,
+          "last_log_index": 2,
+          "last_applied": 1,
+          "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-339908575\\n3\\raft.log.tmp data\\experiments\\trial-339908575\\n3\\raft.log: Access is denied."
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 2,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:39:51.4894418Z",
+            "type": "storage.failed",
+            "term": 1,
+            "role": "follower",
+            "index": 1
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:39:51.4723644Z",
+            "type": "append.received",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:39:51.4723644Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 1
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:39:51.445721Z",
+            "type": "append.received",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:39:51.4355189Z",
+            "type": "heartbeat",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:51.4355189Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:39:51.4343087Z",
+            "type": "vote.granted",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:51.424985Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:51.424985Z",
+            "type": "vote.request.received",
+            "term": 0,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:51.4355189Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:51.424985Z",
+            "type": "state.follower",
+            "term": 1,
+            "role": "follower",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    }
+  ],
+  "error": "seed workload: HTTP 503: raft: command was not committed by a majority"
+}

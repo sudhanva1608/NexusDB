@@ -1,0 +1,2380 @@
+{
+  "at": "2026-12-06T07:45:35.7836891Z",
+  "members": [
+    {
+      "id": "n1",
+      "view": {
+        "status": {
+          "id": "n1",
+          "role": "follower",
+          "term": 1,
+          "voted_for": "n1",
+          "peer_count": 0,
+          "commit_index": 153,
+          "last_log_index": 154,
+          "last_applied": 153,
+          "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-972028904\\n1\\raft.state.tmp data\\experiments\\trial-972028904\\n1\\raft.state: Access is denied."
+        },
+        "members": [
+          "n1"
+        ],
+        "snapshot_index": 128,
+        "entries": [
+          {
+            "index": 154,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 153,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 152,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 151,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 150,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 149,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 148,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 147,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 146,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 145,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 144,
+            "term": 1,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 143,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 142,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 141,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 140,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 139,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 138,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 137,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 136,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 135,
+            "term": 1,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 134,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 133,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 132,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 131,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 130,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 129,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 311,
+            "at": "2026-12-06T07:45:20.9337735Z",
+            "type": "storage.failed",
+            "term": 1,
+            "role": "follower",
+            "index": 153
+          },
+          {
+            "sequence": 310,
+            "at": "2026-12-06T07:45:20.7897482Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 154,
+            "count": 1
+          },
+          {
+            "sequence": 309,
+            "at": "2026-12-06T07:45:20.5276122Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 153
+          },
+          {
+            "sequence": 308,
+            "at": "2026-12-06T07:45:20.2193798Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 153,
+            "count": 1
+          },
+          {
+            "sequence": 307,
+            "at": "2026-12-06T07:45:20.0536929Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 152
+          },
+          {
+            "sequence": 306,
+            "at": "2026-12-06T07:45:19.9510258Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 152,
+            "count": 1
+          },
+          {
+            "sequence": 305,
+            "at": "2026-12-06T07:45:19.7638646Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 151
+          },
+          {
+            "sequence": 304,
+            "at": "2026-12-06T07:45:19.632242Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 151,
+            "count": 1
+          },
+          {
+            "sequence": 303,
+            "at": "2026-12-06T07:45:19.4867907Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 150
+          },
+          {
+            "sequence": 302,
+            "at": "2026-12-06T07:45:19.2289845Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 150,
+            "count": 1
+          },
+          {
+            "sequence": 301,
+            "at": "2026-12-06T07:45:18.7190333Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 149
+          },
+          {
+            "sequence": 300,
+            "at": "2026-12-06T07:45:18.5143141Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 149,
+            "count": 1
+          },
+          {
+            "sequence": 299,
+            "at": "2026-12-06T07:45:18.1692089Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 148
+          },
+          {
+            "sequence": 298,
+            "at": "2026-12-06T07:45:17.9187062Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 148,
+            "count": 1
+          },
+          {
+            "sequence": 297,
+            "at": "2026-12-06T07:45:17.3568962Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 147
+          },
+          {
+            "sequence": 296,
+            "at": "2026-12-06T07:45:17.2910867Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 147,
+            "count": 1
+          },
+          {
+            "sequence": 295,
+            "at": "2026-12-06T07:45:17.1535885Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 146
+          },
+          {
+            "sequence": 294,
+            "at": "2026-12-06T07:45:17.0860012Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 146,
+            "count": 1
+          },
+          {
+            "sequence": 293,
+            "at": "2026-12-06T07:45:17.0762398Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 145
+          },
+          {
+            "sequence": 292,
+            "at": "2026-12-06T07:45:17.0073985Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 145,
+            "count": 1
+          },
+          {
+            "sequence": 291,
+            "at": "2026-12-06T07:45:16.9263779Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 144
+          },
+          {
+            "sequence": 290,
+            "at": "2026-12-06T07:45:16.9193613Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 144,
+            "count": 1
+          },
+          {
+            "sequence": 289,
+            "at": "2026-12-06T07:45:16.7721163Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 143
+          },
+          {
+            "sequence": 288,
+            "at": "2026-12-06T07:45:16.7000176Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 143,
+            "count": 1
+          },
+          {
+            "sequence": 287,
+            "at": "2026-12-06T07:45:16.6138281Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 142
+          },
+          {
+            "sequence": 286,
+            "at": "2026-12-06T07:45:16.6007403Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 142,
+            "count": 1
+          },
+          {
+            "sequence": 285,
+            "at": "2026-12-06T07:45:16.5273546Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 141
+          },
+          {
+            "sequence": 284,
+            "at": "2026-12-06T07:45:16.4460859Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 141,
+            "count": 1
+          },
+          {
+            "sequence": 283,
+            "at": "2026-12-06T07:45:16.2870643Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 140
+          },
+          {
+            "sequence": 282,
+            "at": "2026-12-06T07:45:16.2119861Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 140,
+            "count": 1
+          },
+          {
+            "sequence": 281,
+            "at": "2026-12-06T07:45:16.1679173Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 139
+          },
+          {
+            "sequence": 280,
+            "at": "2026-12-06T07:45:16.0896629Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 139,
+            "count": 1
+          },
+          {
+            "sequence": 279,
+            "at": "2026-12-06T07:45:15.9984334Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 138
+          },
+          {
+            "sequence": 278,
+            "at": "2026-12-06T07:45:15.9799669Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 138,
+            "count": 1
+          },
+          {
+            "sequence": 277,
+            "at": "2026-12-06T07:45:15.8770688Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 137
+          },
+          {
+            "sequence": 276,
+            "at": "2026-12-06T07:45:15.8063501Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 137,
+            "count": 1
+          },
+          {
+            "sequence": 275,
+            "at": "2026-12-06T07:45:15.7938926Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 136
+          },
+          {
+            "sequence": 274,
+            "at": "2026-12-06T07:45:15.7245511Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 136,
+            "count": 1
+          },
+          {
+            "sequence": 273,
+            "at": "2026-12-06T07:45:15.6083116Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 135
+          },
+          {
+            "sequence": 272,
+            "at": "2026-12-06T07:45:15.5329732Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 135,
+            "count": 1
+          },
+          {
+            "sequence": 271,
+            "at": "2026-12-06T07:45:15.1482193Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 134
+          },
+          {
+            "sequence": 270,
+            "at": "2026-12-06T07:45:15.0080756Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 134,
+            "count": 1
+          },
+          {
+            "sequence": 269,
+            "at": "2026-12-06T07:45:14.7823458Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 133
+          },
+          {
+            "sequence": 268,
+            "at": "2026-12-06T07:45:14.7132242Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 133,
+            "count": 1
+          },
+          {
+            "sequence": 267,
+            "at": "2026-12-06T07:45:14.6314241Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 132
+          },
+          {
+            "sequence": 266,
+            "at": "2026-12-06T07:45:14.5967561Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 132,
+            "count": 1
+          },
+          {
+            "sequence": 265,
+            "at": "2026-12-06T07:45:14.2486558Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 131
+          },
+          {
+            "sequence": 264,
+            "at": "2026-12-06T07:45:13.7466971Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 131,
+            "count": 1
+          },
+          {
+            "sequence": 263,
+            "at": "2026-12-06T07:45:13.373506Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 130
+          },
+          {
+            "sequence": 262,
+            "at": "2026-12-06T07:45:13.2989668Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 130,
+            "count": 1
+          },
+          {
+            "sequence": 261,
+            "at": "2026-12-06T07:45:13.1809501Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 129
+          },
+          {
+            "sequence": 260,
+            "at": "2026-12-06T07:45:13.1044103Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 129,
+            "count": 1
+          },
+          {
+            "sequence": 259,
+            "at": "2026-12-06T07:45:12.9945686Z",
+            "type": "snapshot.published",
+            "term": 1,
+            "role": "leader",
+            "index": 128
+          },
+          {
+            "sequence": 258,
+            "at": "2026-12-06T07:45:12.6996604Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 128
+          },
+          {
+            "sequence": 257,
+            "at": "2026-12-06T07:45:12.4521556Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 128,
+            "count": 1
+          },
+          {
+            "sequence": 256,
+            "at": "2026-12-06T07:45:12.0848415Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 127
+          },
+          {
+            "sequence": 255,
+            "at": "2026-12-06T07:45:12.0107434Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 127,
+            "count": 1
+          },
+          {
+            "sequence": 254,
+            "at": "2026-12-06T07:45:11.8620048Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 126
+          },
+          {
+            "sequence": 253,
+            "at": "2026-12-06T07:45:11.8585899Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 126,
+            "count": 1
+          },
+          {
+            "sequence": 252,
+            "at": "2026-12-06T07:45:11.7903438Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 125
+          },
+          {
+            "sequence": 251,
+            "at": "2026-12-06T07:45:11.718379Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 125,
+            "count": 1
+          },
+          {
+            "sequence": 250,
+            "at": "2026-12-06T07:45:11.6467859Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 124
+          },
+          {
+            "sequence": 249,
+            "at": "2026-12-06T07:45:11.3431424Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 124,
+            "count": 1
+          },
+          {
+            "sequence": 248,
+            "at": "2026-12-06T07:45:11.2078913Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 123
+          },
+          {
+            "sequence": 247,
+            "at": "2026-12-06T07:45:11.1355275Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 123,
+            "count": 1
+          },
+          {
+            "sequence": 246,
+            "at": "2026-12-06T07:45:11.0038674Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 122
+          },
+          {
+            "sequence": 245,
+            "at": "2026-12-06T07:45:10.8059566Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 122,
+            "count": 1
+          },
+          {
+            "sequence": 244,
+            "at": "2026-12-06T07:45:10.5905114Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 121
+          },
+          {
+            "sequence": 243,
+            "at": "2026-12-06T07:45:10.4638433Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 121,
+            "count": 1
+          },
+          {
+            "sequence": 242,
+            "at": "2026-12-06T07:45:09.9192031Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 120
+          },
+          {
+            "sequence": 241,
+            "at": "2026-12-06T07:45:09.5414535Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 120,
+            "count": 1
+          },
+          {
+            "sequence": 240,
+            "at": "2026-12-06T07:45:09.3476952Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 119
+          },
+          {
+            "sequence": 239,
+            "at": "2026-12-06T07:45:09.285366Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 119,
+            "count": 1
+          },
+          {
+            "sequence": 238,
+            "at": "2026-12-06T07:45:09.2785397Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 118
+          },
+          {
+            "sequence": 237,
+            "at": "2026-12-06T07:45:09.2120358Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 118,
+            "count": 1
+          },
+          {
+            "sequence": 236,
+            "at": "2026-12-06T07:45:09.2026404Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 117
+          },
+          {
+            "sequence": 235,
+            "at": "2026-12-06T07:45:09.1345554Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 117,
+            "count": 1
+          },
+          {
+            "sequence": 234,
+            "at": "2026-12-06T07:45:09.0670142Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 116
+          },
+          {
+            "sequence": 233,
+            "at": "2026-12-06T07:45:09.0638996Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 116,
+            "count": 1
+          },
+          {
+            "sequence": 232,
+            "at": "2026-12-06T07:45:08.5100064Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 115
+          },
+          {
+            "sequence": 231,
+            "at": "2026-12-06T07:45:08.2013135Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 115,
+            "count": 1
+          },
+          {
+            "sequence": 230,
+            "at": "2026-12-06T07:45:07.9987424Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 114
+          },
+          {
+            "sequence": 229,
+            "at": "2026-12-06T07:45:07.9941827Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 114,
+            "count": 1
+          },
+          {
+            "sequence": 228,
+            "at": "2026-12-06T07:45:07.9855027Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 113
+          },
+          {
+            "sequence": 227,
+            "at": "2026-12-06T07:45:07.9217121Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 113,
+            "count": 1
+          },
+          {
+            "sequence": 226,
+            "at": "2026-12-06T07:45:07.9088347Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 112
+          },
+          {
+            "sequence": 225,
+            "at": "2026-12-06T07:45:07.904028Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 112,
+            "count": 1
+          },
+          {
+            "sequence": 224,
+            "at": "2026-12-06T07:45:07.8917772Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 111
+          },
+          {
+            "sequence": 223,
+            "at": "2026-12-06T07:45:07.8852454Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 111,
+            "count": 1
+          },
+          {
+            "sequence": 222,
+            "at": "2026-12-06T07:45:07.818138Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 110
+          },
+          {
+            "sequence": 221,
+            "at": "2026-12-06T07:45:07.8122994Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 110,
+            "count": 1
+          },
+          {
+            "sequence": 220,
+            "at": "2026-12-06T07:45:07.8027114Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 109
+          },
+          {
+            "sequence": 219,
+            "at": "2026-12-06T07:45:07.7995171Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 109,
+            "count": 1
+          },
+          {
+            "sequence": 218,
+            "at": "2026-12-06T07:45:07.7241781Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 108
+          },
+          {
+            "sequence": 217,
+            "at": "2026-12-06T07:45:07.7204975Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 108,
+            "count": 1
+          },
+          {
+            "sequence": 216,
+            "at": "2026-12-06T07:45:07.7104112Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 107
+          },
+          {
+            "sequence": 215,
+            "at": "2026-12-06T07:45:07.7071278Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 107,
+            "count": 1
+          },
+          {
+            "sequence": 214,
+            "at": "2026-12-06T07:45:07.6957826Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 106
+          },
+          {
+            "sequence": 213,
+            "at": "2026-12-06T07:45:07.631194Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 106,
+            "count": 1
+          },
+          {
+            "sequence": 212,
+            "at": "2026-12-06T07:45:07.6116732Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 105
+          },
+          {
+            "sequence": 211,
+            "at": "2026-12-06T07:45:07.6045644Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 105,
+            "count": 1
+          },
+          {
+            "sequence": 210,
+            "at": "2026-12-06T07:45:07.5359248Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 104
+          },
+          {
+            "sequence": 209,
+            "at": "2026-12-06T07:45:07.532002Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 104,
+            "count": 1
+          },
+          {
+            "sequence": 208,
+            "at": "2026-12-06T07:45:07.5244345Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 103
+          },
+          {
+            "sequence": 207,
+            "at": "2026-12-06T07:45:07.5172055Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 103,
+            "count": 1
+          },
+          {
+            "sequence": 206,
+            "at": "2026-12-06T07:45:07.4496284Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 102
+          },
+          {
+            "sequence": 205,
+            "at": "2026-12-06T07:45:07.4381387Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 102,
+            "count": 1
+          },
+          {
+            "sequence": 204,
+            "at": "2026-12-06T07:45:07.4279831Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 101
+          },
+          {
+            "sequence": 203,
+            "at": "2026-12-06T07:45:07.3604926Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 101,
+            "count": 1
+          },
+          {
+            "sequence": 202,
+            "at": "2026-12-06T07:45:07.3512832Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 100
+          },
+          {
+            "sequence": 201,
+            "at": "2026-12-06T07:45:07.3474761Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 100,
+            "count": 1
+          },
+          {
+            "sequence": 200,
+            "at": "2026-12-06T07:45:07.3393022Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 99
+          },
+          {
+            "sequence": 199,
+            "at": "2026-12-06T07:45:07.3360708Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 99,
+            "count": 1
+          },
+          {
+            "sequence": 198,
+            "at": "2026-12-06T07:45:07.2634526Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 98
+          },
+          {
+            "sequence": 197,
+            "at": "2026-12-06T07:45:07.2601564Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 98,
+            "count": 1
+          },
+          {
+            "sequence": 196,
+            "at": "2026-12-06T07:45:07.2516952Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 97
+          },
+          {
+            "sequence": 195,
+            "at": "2026-12-06T07:45:07.2464298Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 97,
+            "count": 1
+          },
+          {
+            "sequence": 194,
+            "at": "2026-12-06T07:45:07.1749548Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 96
+          },
+          {
+            "sequence": 193,
+            "at": "2026-12-06T07:45:07.1717596Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 96,
+            "count": 1
+          },
+          {
+            "sequence": 192,
+            "at": "2026-12-06T07:45:07.1003988Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 95
+          },
+          {
+            "sequence": 191,
+            "at": "2026-12-06T07:45:07.0932256Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 95,
+            "count": 1
+          },
+          {
+            "sequence": 190,
+            "at": "2026-12-06T07:45:07.0863208Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 94
+          },
+          {
+            "sequence": 189,
+            "at": "2026-12-06T07:45:07.0826769Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 94,
+            "count": 1
+          },
+          {
+            "sequence": 188,
+            "at": "2026-12-06T07:45:07.0719874Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 93
+          },
+          {
+            "sequence": 187,
+            "at": "2026-12-06T07:45:06.9997174Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 93,
+            "count": 1
+          },
+          {
+            "sequence": 186,
+            "at": "2026-12-06T07:45:06.9851254Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 92
+          },
+          {
+            "sequence": 185,
+            "at": "2026-12-06T07:45:06.9778047Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 92,
+            "count": 1
+          },
+          {
+            "sequence": 184,
+            "at": "2026-12-06T07:45:06.9440098Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 91
+          },
+          {
+            "sequence": 183,
+            "at": "2026-12-06T07:45:06.8786089Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 91,
+            "count": 1
+          },
+          {
+            "sequence": 182,
+            "at": "2026-12-06T07:45:06.8648257Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 90
+          },
+          {
+            "sequence": 181,
+            "at": "2026-12-06T07:45:06.861299Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 90,
+            "count": 1
+          },
+          {
+            "sequence": 180,
+            "at": "2026-12-06T07:45:06.7900832Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 89
+          },
+          {
+            "sequence": 179,
+            "at": "2026-12-06T07:45:06.7831367Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 89,
+            "count": 1
+          },
+          {
+            "sequence": 178,
+            "at": "2026-12-06T07:45:06.6495625Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 88
+          },
+          {
+            "sequence": 177,
+            "at": "2026-12-06T07:45:06.6427791Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 88,
+            "count": 1
+          },
+          {
+            "sequence": 176,
+            "at": "2026-12-06T07:45:06.6248535Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 87
+          },
+          {
+            "sequence": 175,
+            "at": "2026-12-06T07:45:06.6178784Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 87,
+            "count": 1
+          },
+          {
+            "sequence": 174,
+            "at": "2026-12-06T07:45:06.5456128Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 86
+          },
+          {
+            "sequence": 173,
+            "at": "2026-12-06T07:45:06.5412205Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 86,
+            "count": 1
+          },
+          {
+            "sequence": 172,
+            "at": "2026-12-06T07:45:06.5307428Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 85
+          },
+          {
+            "sequence": 171,
+            "at": "2026-12-06T07:45:06.5271052Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 85,
+            "count": 1
+          },
+          {
+            "sequence": 170,
+            "at": "2026-12-06T07:45:06.4558561Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 84
+          },
+          {
+            "sequence": 169,
+            "at": "2026-12-06T07:45:06.4510767Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 84,
+            "count": 1
+          },
+          {
+            "sequence": 168,
+            "at": "2026-12-06T07:45:06.4386995Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 83
+          },
+          {
+            "sequence": 167,
+            "at": "2026-12-06T07:45:06.4291698Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 83,
+            "count": 1
+          },
+          {
+            "sequence": 166,
+            "at": "2026-12-06T07:45:06.355938Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 82
+          },
+          {
+            "sequence": 165,
+            "at": "2026-12-06T07:45:06.3504485Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 82,
+            "count": 1
+          },
+          {
+            "sequence": 164,
+            "at": "2026-12-06T07:45:06.3409238Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 81
+          },
+          {
+            "sequence": 163,
+            "at": "2026-12-06T07:45:06.3353999Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 81,
+            "count": 1
+          },
+          {
+            "sequence": 162,
+            "at": "2026-12-06T07:45:06.3217573Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 80
+          },
+          {
+            "sequence": 161,
+            "at": "2026-12-06T07:45:06.3181456Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 80,
+            "count": 1
+          },
+          {
+            "sequence": 160,
+            "at": "2026-12-06T07:45:06.2473479Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 79
+          },
+          {
+            "sequence": 159,
+            "at": "2026-12-06T07:45:06.2433213Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 79,
+            "count": 1
+          },
+          {
+            "sequence": 158,
+            "at": "2026-12-06T07:45:06.2331814Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 78
+          },
+          {
+            "sequence": 157,
+            "at": "2026-12-06T07:45:06.2124239Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 78,
+            "count": 1
+          },
+          {
+            "sequence": 156,
+            "at": "2026-12-06T07:45:06.1438756Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 77
+          },
+          {
+            "sequence": 155,
+            "at": "2026-12-06T07:45:06.1403326Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 77,
+            "count": 1
+          },
+          {
+            "sequence": 154,
+            "at": "2026-12-06T07:45:06.1301956Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 76
+          },
+          {
+            "sequence": 153,
+            "at": "2026-12-06T07:45:06.1266812Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 76,
+            "count": 1
+          },
+          {
+            "sequence": 152,
+            "at": "2026-12-06T07:45:06.0575713Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 75
+          },
+          {
+            "sequence": 151,
+            "at": "2026-12-06T07:45:06.0540312Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 75,
+            "count": 1
+          },
+          {
+            "sequence": 150,
+            "at": "2026-12-06T07:45:06.0473571Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 74
+          },
+          {
+            "sequence": 149,
+            "at": "2026-12-06T07:45:06.0436157Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 74,
+            "count": 1
+          },
+          {
+            "sequence": 148,
+            "at": "2026-12-06T07:45:06.0366962Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 73
+          },
+          {
+            "sequence": 147,
+            "at": "2026-12-06T07:45:05.973424Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 73,
+            "count": 1
+          },
+          {
+            "sequence": 146,
+            "at": "2026-12-06T07:45:05.9668871Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 72
+          },
+          {
+            "sequence": 145,
+            "at": "2026-12-06T07:45:05.9634404Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 72,
+            "count": 1
+          },
+          {
+            "sequence": 144,
+            "at": "2026-12-06T07:45:05.9580603Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 71
+          },
+          {
+            "sequence": 143,
+            "at": "2026-12-06T07:45:05.9548885Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 71,
+            "count": 1
+          },
+          {
+            "sequence": 142,
+            "at": "2026-12-06T07:45:05.8865047Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 70
+          },
+          {
+            "sequence": 141,
+            "at": "2026-12-06T07:45:05.8832207Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 70,
+            "count": 1
+          },
+          {
+            "sequence": 140,
+            "at": "2026-12-06T07:45:05.8767231Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 69
+          },
+          {
+            "sequence": 139,
+            "at": "2026-12-06T07:45:05.8734935Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 69,
+            "count": 1
+          },
+          {
+            "sequence": 138,
+            "at": "2026-12-06T07:45:05.8677383Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 68
+          },
+          {
+            "sequence": 137,
+            "at": "2026-12-06T07:45:05.8645808Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 68,
+            "count": 1
+          },
+          {
+            "sequence": 136,
+            "at": "2026-12-06T07:45:05.7987471Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 67
+          },
+          {
+            "sequence": 135,
+            "at": "2026-12-06T07:45:05.7946922Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 67,
+            "count": 1
+          },
+          {
+            "sequence": 134,
+            "at": "2026-12-06T07:45:05.7894304Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 66
+          },
+          {
+            "sequence": 133,
+            "at": "2026-12-06T07:45:05.7854154Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 66,
+            "count": 1
+          },
+          {
+            "sequence": 132,
+            "at": "2026-12-06T07:45:05.7161255Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 65
+          },
+          {
+            "sequence": 131,
+            "at": "2026-12-06T07:45:05.7124649Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 65,
+            "count": 1
+          },
+          {
+            "sequence": 130,
+            "at": "2026-12-06T07:45:05.7069326Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 64
+          },
+          {
+            "sequence": 129,
+            "at": "2026-12-06T07:45:05.702611Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 64,
+            "count": 1
+          },
+          {
+            "sequence": 128,
+            "at": "2026-12-06T07:45:05.6954102Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 63
+          },
+          {
+            "sequence": 127,
+            "at": "2026-12-06T07:45:05.6919625Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 63,
+            "count": 1
+          },
+          {
+            "sequence": 126,
+            "at": "2026-12-06T07:45:05.6275441Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 62
+          },
+          {
+            "sequence": 125,
+            "at": "2026-12-06T07:45:05.6239833Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 62,
+            "count": 1
+          },
+          {
+            "sequence": 124,
+            "at": "2026-12-06T07:45:05.6162678Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 61
+          },
+          {
+            "sequence": 123,
+            "at": "2026-12-06T07:45:05.6130901Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 61,
+            "count": 1
+          },
+          {
+            "sequence": 122,
+            "at": "2026-12-06T07:45:05.5468354Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 60
+          },
+          {
+            "sequence": 121,
+            "at": "2026-12-06T07:45:05.5432905Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 60,
+            "count": 1
+          },
+          {
+            "sequence": 120,
+            "at": "2026-12-06T07:45:05.5353896Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 59
+          },
+          {
+            "sequence": 119,
+            "at": "2026-12-06T07:45:05.5319765Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 59,
+            "count": 1
+          },
+          {
+            "sequence": 118,
+            "at": "2026-12-06T07:45:05.5259348Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 58
+          },
+          {
+            "sequence": 117,
+            "at": "2026-12-06T07:45:05.4619078Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 58,
+            "count": 1
+          },
+          {
+            "sequence": 116,
+            "at": "2026-12-06T07:45:05.4548389Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 57
+          },
+          {
+            "sequence": 115,
+            "at": "2026-12-06T07:45:05.451016Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 57,
+            "count": 1
+          },
+          {
+            "sequence": 114,
+            "at": "2026-12-06T07:45:05.4457475Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 56
+          },
+          {
+            "sequence": 113,
+            "at": "2026-12-06T07:45:05.4420405Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 56,
+            "count": 1
+          },
+          {
+            "sequence": 112,
+            "at": "2026-12-06T07:45:05.3748909Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 55
+          },
+          {
+            "sequence": 111,
+            "at": "2026-12-06T07:45:05.3716838Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 55,
+            "count": 1
+          },
+          {
+            "sequence": 110,
+            "at": "2026-12-06T07:45:05.3660075Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 54
+          },
+          {
+            "sequence": 109,
+            "at": "2026-12-06T07:45:05.3626617Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 54,
+            "count": 1
+          },
+          {
+            "sequence": 108,
+            "at": "2026-12-06T07:45:05.3548227Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 53
+          },
+          {
+            "sequence": 107,
+            "at": "2026-12-06T07:45:05.2918878Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 53,
+            "count": 1
+          },
+          {
+            "sequence": 106,
+            "at": "2026-12-06T07:45:05.2839247Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 52
+          },
+          {
+            "sequence": 105,
+            "at": "2026-12-06T07:45:05.2210614Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 52,
+            "count": 1
+          },
+          {
+            "sequence": 104,
+            "at": "2026-12-06T07:45:05.2133138Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 51
+          },
+          {
+            "sequence": 103,
+            "at": "2026-12-06T07:45:05.2105345Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 51,
+            "count": 1
+          },
+          {
+            "sequence": 102,
+            "at": "2026-12-06T07:45:05.2008917Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 50
+          },
+          {
+            "sequence": 101,
+            "at": "2026-12-06T07:45:05.1966714Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 50,
+            "count": 1
+          },
+          {
+            "sequence": 100,
+            "at": "2026-12-06T07:45:05.1314787Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 49
+          },
+          {
+            "sequence": 99,
+            "at": "2026-12-06T07:45:05.1281827Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 49,
+            "count": 1
+          },
+          {
+            "sequence": 98,
+            "at": "2026-12-06T07:45:05.1218776Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 48
+          },
+          {
+            "sequence": 97,
+            "at": "2026-12-06T07:45:05.1185864Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 48,
+            "count": 1
+          },
+          {
+            "sequence": 96,
+            "at": "2026-12-06T07:45:05.0500535Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 47
+          },
+          {
+            "sequence": 95,
+            "at": "2026-12-06T07:45:05.0466773Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 47,
+            "count": 1
+          },
+          {
+            "sequence": 94,
+            "at": "2026-12-06T07:45:05.0408613Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 46
+          },
+          {
+            "sequence": 93,
+            "at": "2026-12-06T07:45:05.0373904Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 46,
+            "count": 1
+          },
+          {
+            "sequence": 92,
+            "at": "2026-12-06T07:45:04.9715564Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 45
+          },
+          {
+            "sequence": 91,
+            "at": "2026-12-06T07:45:04.9683739Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 45,
+            "count": 1
+          },
+          {
+            "sequence": 90,
+            "at": "2026-12-06T07:45:04.9631209Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 44
+          },
+          {
+            "sequence": 89,
+            "at": "2026-12-06T07:45:04.7480324Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 44,
+            "count": 1
+          },
+          {
+            "sequence": 88,
+            "at": "2026-12-06T07:45:04.7405984Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 43
+          },
+          {
+            "sequence": 87,
+            "at": "2026-12-06T07:45:04.7367608Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 43,
+            "count": 1
+          },
+          {
+            "sequence": 86,
+            "at": "2026-12-06T07:45:04.7312534Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 42
+          },
+          {
+            "sequence": 85,
+            "at": "2026-12-06T07:45:04.7282285Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 42,
+            "count": 1
+          },
+          {
+            "sequence": 84,
+            "at": "2026-12-06T07:45:04.7213026Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 41
+          },
+          {
+            "sequence": 83,
+            "at": "2026-12-06T07:45:04.7180988Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 41,
+            "count": 1
+          },
+          {
+            "sequence": 82,
+            "at": "2026-12-06T07:45:04.7117296Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 40
+          },
+          {
+            "sequence": 81,
+            "at": "2026-12-06T07:45:04.707396Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 40,
+            "count": 1
+          },
+          {
+            "sequence": 80,
+            "at": "2026-12-06T07:45:04.6983928Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 39
+          },
+          {
+            "sequence": 79,
+            "at": "2026-12-06T07:45:04.4648298Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 39,
+            "count": 1
+          },
+          {
+            "sequence": 78,
+            "at": "2026-12-06T07:45:04.4594451Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 38
+          },
+          {
+            "sequence": 77,
+            "at": "2026-12-06T07:45:04.4561823Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 38,
+            "count": 1
+          },
+          {
+            "sequence": 76,
+            "at": "2026-12-06T07:45:04.4485351Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 37
+          },
+          {
+            "sequence": 75,
+            "at": "2026-12-06T07:45:04.4447888Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 37,
+            "count": 1
+          },
+          {
+            "sequence": 74,
+            "at": "2026-12-06T07:45:04.381043Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 36
+          },
+          {
+            "sequence": 73,
+            "at": "2026-12-06T07:45:04.3776696Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 36,
+            "count": 1
+          },
+          {
+            "sequence": 72,
+            "at": "2026-12-06T07:45:04.3701366Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 35
+          },
+          {
+            "sequence": 71,
+            "at": "2026-12-06T07:45:04.3078662Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 35,
+            "count": 1
+          },
+          {
+            "sequence": 70,
+            "at": "2026-12-06T07:45:04.3008497Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 34
+          },
+          {
+            "sequence": 69,
+            "at": "2026-12-06T07:45:04.2970667Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 34,
+            "count": 1
+          },
+          {
+            "sequence": 68,
+            "at": "2026-12-06T07:45:03.9316612Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 33
+          },
+          {
+            "sequence": 67,
+            "at": "2026-12-06T07:45:03.926631Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 33,
+            "count": 1
+          },
+          {
+            "sequence": 66,
+            "at": "2026-12-06T07:45:03.9210557Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 32
+          },
+          {
+            "sequence": 65,
+            "at": "2026-12-06T07:45:03.9171135Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 32,
+            "count": 1
+          },
+          {
+            "sequence": 64,
+            "at": "2026-12-06T07:45:03.8496083Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 31
+          },
+          {
+            "sequence": 63,
+            "at": "2026-12-06T07:45:03.8462091Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 31,
+            "count": 1
+          },
+          {
+            "sequence": 62,
+            "at": "2026-12-06T07:45:03.8398366Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 30
+          },
+          {
+            "sequence": 61,
+            "at": "2026-12-06T07:45:03.8348005Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 30,
+            "count": 1
+          },
+          {
+            "sequence": 60,
+            "at": "2026-12-06T07:45:03.7682908Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 29
+          },
+          {
+            "sequence": 59,
+            "at": "2026-12-06T07:45:03.7632268Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 29,
+            "count": 1
+          },
+          {
+            "sequence": 58,
+            "at": "2026-12-06T07:45:03.7561338Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 28
+          },
+          {
+            "sequence": 57,
+            "at": "2026-12-06T07:45:03.7511229Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 28,
+            "count": 1
+          },
+          {
+            "sequence": 56,
+            "at": "2026-12-06T07:45:03.685563Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 27
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:45:01.0876545Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 1
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:45:01.0876545Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    }
+  ]
+}

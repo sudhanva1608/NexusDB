@@ -1,0 +1,16 @@
+{
+  "cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+  "physical_memory_bytes": 16473133056,
+  "disk": "MTFDKBA512QFM-1BD1AABHA",
+  "disk_media_type": "SSD",
+  "disk_size_bytes": 512110190592,
+  "volume": "C:",
+  "filesystem": "NTFS",
+  "volume_size_bytes": 426205245440,
+  "volume_free_bytes_before_rerun": 21149941760,
+  "workspace": "C:/Users/sudha/OneDrive/Documents/ChatGPT/NexusDB",
+  "activity": "No experiment/node or Docker Desktop/backend processes were present before the initial run. Builds and test suites did not overlap either matrix attempt. Host inventory and diagnostic reads occurred during the attempts. Other OS/background activity was not controlled.",
+  "interrupted_attempt": "results/experiment-425483771",
+  "rerun": "results/experiment-2907669693",
+  "execution": "Initial attempt used the filesystem sandbox and was interrupted after replacement denials. The full rerun used approved execution outside the sandbox. Identical binaries were used. This is not a controlled isolation experiment."
+}

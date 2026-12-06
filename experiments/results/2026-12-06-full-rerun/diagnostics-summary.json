@@ -1,0 +1,4854 @@
+{
+  "source": "results/experiment-2907669693",
+  "completed": 14063,
+  "failures": 137,
+  "ordinary_failures": 93,
+  "recoveries": 11,
+  "groups": {
+    "n1-s0": {
+      "reports": 10,
+      "completed": 1747,
+      "failures": 5,
+      "ordinary_failures": 5
+    },
+    "n1-s128": {
+      "reports": 10,
+      "completed": 1757,
+      "failures": 5,
+      "ordinary_failures": 5
+    },
+    "n3-s0": {
+      "reports": 12,
+      "completed": 2400,
+      "failures": 93,
+      "ordinary_failures": 81
+    },
+    "n3-s128": {
+      "reports": 15,
+      "completed": 2959,
+      "failures": 14,
+      "ordinary_failures": 2
+    },
+    "n5-s0": {
+      "reports": 14,
+      "completed": 2800,
+      "failures": 12,
+      "ordinary_failures": 0
+    },
+    "n5-s128": {
+      "reports": 12,
+      "completed": 2400,
+      "failures": 8,
+      "ordinary_failures": 0
+    }
+  },
+  "diagnostics": [
+    {
+      "file": "r1-n1-s0-concurrent-diagnostics.json",
+      "sha256": "25a54160aadd85294e96dbe18ffc370b18a77a618e54a0d2f82982e44473a796",
+      "at": "2026-12-06T07:33:05.109538Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s0-mixed-diagnostics.json",
+      "sha256": "6199c77567d4e4a5bd4c0546f4be2fef2895d316f48b17a49a94f37b2c57e2de",
+      "at": "2026-12-06T07:33:00.2623285Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s0-read-heavy-diagnostics.json",
+      "sha256": "deec6cb66c29e201ec16710ca746d57c8c72d3fe64bd7b30bbe135709fd69c19",
+      "at": "2026-12-06T07:32:49.0157882Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s0-write-heavy-diagnostics.json",
+      "sha256": "25915f2c79a261d365ffc77f434f4108b0b35d7a498f4a31a9e6b3600b5acfc4",
+      "at": "2026-12-06T07:32:55.1479808Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-concurrent-diagnostics.json",
+      "sha256": "71f1d3e7821fff2d11eaae032287696f36e49f9991ef33d97c6c45a29d623d52",
+      "at": "2026-12-06T07:33:27.0761811Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-mixed-diagnostics.json",
+      "sha256": "a53e0e5bf5daf9e07ff7cdfe76938cdd33ba67379471d7f54ba799555d7d6b07",
+      "at": "2026-12-06T07:33:21.6609784Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-read-heavy-diagnostics.json",
+      "sha256": "e4734aa2a9051e298bb67ee6d10cbdda1109205112bab5f11255a9411393a328",
+      "at": "2026-12-06T07:33:10.056396Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n1-s128-write-heavy-diagnostics.json",
+      "sha256": "c4ecc4c62045e356026124a43744048c53a03365da91659abddd2e0eb8f26084",
+      "at": "2026-12-06T07:33:16.232138Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-concurrent-diagnostics.json",
+      "sha256": "1736090216b16bbfc02b9046c1f6726785c646778ebf730aa36ff8d93ff657c3",
+      "at": "2026-12-06T07:34:03.4177829Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-failure-recovery-diagnostics.json",
+      "sha256": "e8bcde626bc1005394fcb54b35e16196c30a74a6b8fc204fa5f09da8dcb6028e",
+      "at": "2026-12-06T07:34:14.6444255Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:34:09.1625493Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:63017->127.0.0.1:62898: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-mixed-diagnostics.json",
+      "sha256": "e46df107d664de7e7c75d6145dc7f6104616e4c6fb4afa6a268b42131f155804",
+      "at": "2026-12-06T07:33:54.6409759Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-read-heavy-diagnostics.json",
+      "sha256": "6d20049a4f4919fafe33ae9334ffe1ef113e11f41b1b5a2eebf2b215db12d924",
+      "at": "2026-12-06T07:33:34.3244964Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s0-write-heavy-diagnostics.json",
+      "sha256": "71e7536ce3cff2137c91dd28cb1e65a2eb5d72d4201706ad56b53a9529fa4c65",
+      "at": "2026-12-06T07:33:45.5123694Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-concurrent-diagnostics.json",
+      "sha256": "553a959f64b68772b01035a3b976dc133c26bcf43e33a7f406c55e24432fb461",
+      "at": "2026-12-06T07:34:51.4944322Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-failure-recovery-diagnostics.json",
+      "sha256": "e34bdae9b586935f7a1668ff5d14fddc26a2f2ff99aa04946c92fdcca7e9c9e9",
+      "at": "2026-12-06T07:35:02.2361831Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:34:56.738817Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:63272->127.0.0.1:63161: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-mixed-diagnostics.json",
+      "sha256": "d0acd6bc474ed5ea2fe70f598d2323b6cf629fb0ff3315b9182e27980ee52d05",
+      "at": "2026-12-06T07:34:42.5662803Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-read-heavy-diagnostics.json",
+      "sha256": "e6c3bbb52edab672fd2801db665d10f746d923e9ee00b6caaec16578bae494be",
+      "at": "2026-12-06T07:34:21.811546Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n3-s128-write-heavy-diagnostics.json",
+      "sha256": "67cfc89e51a1f9540a0464157405172ca5de1028bc4486249469f242ed93748f",
+      "at": "2026-12-06T07:34:33.6236373Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-concurrent-diagnostics.json",
+      "sha256": "b37c9d0f8f905a4f289f3bf00f5ecdc5d8c77b2aca45dd917b7c039c68424e05",
+      "at": "2026-12-06T07:35:48.8264865Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-failure-recovery-diagnostics.json",
+      "sha256": "e137397ce561d31d2f86e326f32c5ee438e6c326a53bc18797979537cff29897",
+      "at": "2026-12-06T07:36:02.2145917Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:35:54.3071657Z",
+              "count": 7,
+              "error": "read tcp 127.0.0.1:63743->127.0.0.1:63563: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-mixed-diagnostics.json",
+      "sha256": "9b8b4bbce7b5593e1f74aa98ec1892e2a6aed9b360fc12a979e9a17903c9cc24",
+      "at": "2026-12-06T07:35:36.8196774Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-read-heavy-diagnostics.json",
+      "sha256": "e82c8ffce3aa5473b58a1631d47a0b61191012a0d0783c5a538b44bddfdb4854",
+      "at": "2026-12-06T07:35:10.9836559Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s0-write-heavy-diagnostics.json",
+      "sha256": "3ef3deefa660210f9da05574aeb75d44f63a5c0b28cf60ceb79e452053cb1af5",
+      "at": "2026-12-06T07:35:25.126594Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-concurrent-diagnostics.json",
+      "sha256": "2006d9e4fc3ca549a929931a5f625fc988e15212ebdd87e1b80e0409db370683",
+      "at": "2026-12-06T07:36:52.2474948Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:36:45.2484199Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:63980->127.0.0.1:63964: i/o timeout"
+            },
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:36:45.2484199Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:63981->127.0.0.1:63965: i/o timeout"
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:36:45.2484199Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:63982->127.0.0.1:63966: i/o timeout"
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:36:45.2484199Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:63979->127.0.0.1:63967: i/o timeout"
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-failure-recovery-diagnostics.json",
+      "sha256": "9b4bbdbf0eeae1048a40f9678c4279684118dbb5f0a1d6e302fb92628fe7912d",
+      "at": "2026-12-06T07:37:06.1893908Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:36:58.4534043Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:59828->127.0.0.1:59643: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-mixed-diagnostics.json",
+      "sha256": "63922e17802cfde7177b63396d94a8934bd5521a700cd8a054e7bcad8baf914d",
+      "at": "2026-12-06T07:36:38.2796477Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-read-heavy-diagnostics.json",
+      "sha256": "bf2e011a9c22a52979733d5a766ff1f1ef36c81b982a349aead00ec1e5888440",
+      "at": "2026-12-06T07:36:11.2561495Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r1-n5-s128-write-heavy-diagnostics.json",
+      "sha256": "9c7d53ad2317a5a53e89ff958fd761fade83933ad1dad013124e334de2e05bef",
+      "at": "2026-12-06T07:36:25.335597Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-concurrent-diagnostics.json",
+      "sha256": "69ab3b0c158dea0b827e18b352fb912a93ae93f061eab6b4c3e97aba9a075759",
+      "at": "2026-12-06T07:37:27.2577614Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-mixed-diagnostics.json",
+      "sha256": "28e5b048ed9c11470585244e810e2d174979c36b059e5fb7cc42969fee666868",
+      "at": "2026-12-06T07:37:22.7348348Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-read-heavy-diagnostics.json",
+      "sha256": "41d523eaf3d03a4747fbbe8d3096260b6f6b8652651a86dad39631a27f9ada3f",
+      "at": "2026-12-06T07:37:11.4835243Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s0-write-heavy-diagnostics.json",
+      "sha256": "8d0219052195455c5ccead0f13a4ce735d7cace166c8622695b04cc7ede0009a",
+      "at": "2026-12-06T07:37:17.5730068Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-concurrent-diagnostics.json",
+      "sha256": "7cb855fc08046676a859548cff3120e06ecd713d124fb9b6bbf87cc5b7bbc0e7",
+      "at": "2026-12-06T07:37:48.179006Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-mixed-diagnostics.json",
+      "sha256": "eb070433bc3e0c8b20bf0aa1d2406506d7cdcce1b12917d1d900dc14c7c00766",
+      "at": "2026-12-06T07:37:43.0323568Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-read-heavy-diagnostics.json",
+      "sha256": "1610f95657513f9278582360d1ae25320c9a4841e05133b753b7b65c40ee8904",
+      "at": "2026-12-06T07:37:31.1760767Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n1-s128-write-heavy-diagnostics.json",
+      "sha256": "a9470fd94eae99fb8d76c2be8426c63c01d2011a6394f7ff54b8fee7bb421a8b",
+      "at": "2026-12-06T07:37:37.314271Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 0,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-concurrent-diagnostics.json",
+      "sha256": "ca8e840222938e998153b5820ee9f8314f9df676d7d68a363055ec67da78dee1",
+      "at": "2026-12-06T07:40:10.2751672Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-failure-recovery-diagnostics.json",
+      "sha256": "7f4b526879f55e71a1411d50eef46e225d8b6463109acb63629656703eac6572",
+      "at": "2026-12-06T07:40:21.3344559Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:40:15.9445061Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:57518->127.0.0.1:57389: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-mixed-diagnostics.json",
+      "sha256": "c3d6b95e87f16faed9f1e14cf7e286419aec50fbec34852a801583e347c14fe9",
+      "at": "2026-12-06T07:40:00.7107085Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-read-heavy-diagnostics.json",
+      "sha256": "0a9a036a2617e44f9fb9ebffd8ca42e70d2a99be5989f4947b220868ed3c3873",
+      "at": "2026-12-06T07:39:49.5899981Z",
+      "error": "context deadline exceeded",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "candidate",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 0,
+            "last_log_index": 0,
+            "last_applied": 0
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "candidate",
+            "term": 1,
+            "voted_for": "n2",
+            "peer_count": 2,
+            "commit_index": 0,
+            "last_log_index": 0,
+            "last_applied": 0
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "candidate",
+            "term": 1,
+            "voted_for": "n3",
+            "peer_count": 2,
+            "commit_index": 0,
+            "last_log_index": 0,
+            "last_applied": 0
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s0-write-heavy-diagnostics.json",
+      "sha256": "d594983875549ff2984d53a16c257b1483f19cfd28707f6b6846a6f711a3e342",
+      "at": "2026-12-06T07:39:51.5019655Z",
+      "error": "seed workload: HTTP 503: raft: command was not committed by a majority",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 2,
+            "last_log_index": 3,
+            "last_applied": 2
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:39:51.5013623Z",
+              "count": 1,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-339908575\\n2\\raft.state.tmp data\\experiments\\trial-339908575\\n2\\raft.state: Access is denied."
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:39:51.4900091Z",
+              "count": 1,
+              "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-339908575\\n3\\raft.log.tmp data\\experiments\\trial-339908575\\n3\\raft.log: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 1,
+            "last_log_index": 3,
+            "last_applied": 1,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-339908575\\n2\\raft.state.tmp data\\experiments\\trial-339908575\\n2\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 1,
+            "last_log_index": 2,
+            "last_applied": 1,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-339908575\\n3\\raft.log.tmp data\\experiments\\trial-339908575\\n3\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-concurrent-diagnostics.json",
+      "sha256": "f178bb80afa3bb230c71326e0f4060fb803990489f399ba86c187a5785b6bd5c",
+      "at": "2026-12-06T07:41:00.0297081Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-failure-recovery-diagnostics.json",
+      "sha256": "197e63ff3f981f0a76a9e4a5b90bd03ce7674d8193031630f50584e039c74687",
+      "at": "2026-12-06T07:41:12.1632596Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:41:06.5559745Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:54383->127.0.0.1:54302: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-mixed-diagnostics.json",
+      "sha256": "d95c1c4398b66a9b5831cdc2ecfbc345b3b02fa29141d91a76491e59cbae83bb",
+      "at": "2026-12-06T07:40:49.5773039Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-read-heavy-diagnostics.json",
+      "sha256": "4bdd76e27b996d09fae9749ba6300bd648b02b1b1ec664ebc73930985eb2241b",
+      "at": "2026-12-06T07:40:29.5185703Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n3-s128-write-heavy-diagnostics.json",
+      "sha256": "e4f7603c5bcca61646bdbf392dacf0c41a879283729655b4cab041d2e3b68fce",
+      "at": "2026-12-06T07:40:40.598202Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-concurrent-diagnostics.json",
+      "sha256": "9ba613a5d429cddc806e663c702225e01448abc99df753b18d02bcc0f0251e3c",
+      "at": "2026-12-06T07:42:06.2229739Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-failure-recovery-diagnostics.json",
+      "sha256": "265a50ccd4d08517788073b22663ab1645448db6468fba7bce0f2e5b90b3cceb",
+      "at": "2026-12-06T07:42:19.6983729Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:42:12.4609316Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:54971->127.0.0.1:54835: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-mixed-diagnostics.json",
+      "sha256": "57e0b22b336af8003918c7f7800ac82a4e5d92f1f65c5ed7af467544013d1f0b",
+      "at": "2026-12-06T07:41:54.7983302Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-read-heavy-diagnostics.json",
+      "sha256": "52142d4f96a5f2aa8ad3e277d4937dc2098b9145fc86030db9a830441b8f677c",
+      "at": "2026-12-06T07:41:21.1580627Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s0-write-heavy-diagnostics.json",
+      "sha256": "56b55e0a96d773bb2061c8a76ff54df119625b753249ff506f73e16ccb7bc153",
+      "at": "2026-12-06T07:41:41.0460056Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": [
+            {
+              "peer": "n4",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:41:40.9713554Z",
+              "count": 1,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-677522631\\n4\\raft.state.tmp data\\experiments\\trial-677522631\\n4\\raft.state: Access is denied."
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:41:40.8986755Z",
+              "count": 80,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-677522631\\n5\\raft.state.tmp data\\experiments\\trial-677522631\\n5\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "peer_count": 4,
+            "commit_index": 443,
+            "last_log_index": 445,
+            "last_applied": 443,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-677522631\\n4\\raft.state.tmp data\\experiments\\trial-677522631\\n4\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "peer_count": 4,
+            "commit_index": 400,
+            "last_log_index": 401,
+            "last_applied": 400,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-677522631\\n5\\raft.state.tmp data\\experiments\\trial-677522631\\n5\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-concurrent-diagnostics.json",
+      "sha256": "1201a42c51453e7e33cc95a8261b2f87e50c247867f83deed44769e857e5a8e8",
+      "at": "2026-12-06T07:43:24.1700373Z",
+      "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-1926767995\\n3\\raft.log.tmp data\\experiments\\trial-1926767995\\n3\\raft.log: Access is denied.",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 4,
+            "last_log_index": 5,
+            "last_applied": 4
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 4,
+            "last_log_index": 5,
+            "last_applied": 4
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "peer_count": 4,
+            "commit_index": 5,
+            "last_log_index": 5,
+            "last_applied": 5,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-1926767995\\n3\\raft.log.tmp data\\experiments\\trial-1926767995\\n3\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 5,
+            "last_log_index": 5,
+            "last_applied": 5
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 5,
+            "last_log_index": 5,
+            "last_applied": 5
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-failure-recovery-diagnostics.json",
+      "sha256": "6b83158358164191bffc4d818a7b7eca816933920c16e071bf2fec8973b1c5d4",
+      "at": "2026-12-06T07:43:33.8160954Z",
+      "error": "seed workload: HTTP 503: raft: command was not committed by a majority",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "peer_count": 4,
+            "commit_index": 14,
+            "last_log_index": 16,
+            "last_applied": 14,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n1\\raft.state.tmp data\\experiments\\trial-592737795\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 15,
+            "last_log_index": 16,
+            "last_applied": 15
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "peer_count": 4,
+            "commit_index": 9,
+            "last_log_index": 9,
+            "last_applied": 9,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n3\\raft.state.tmp data\\experiments\\trial-592737795\\n3\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 15,
+            "last_log_index": 16,
+            "last_applied": 15
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:33.8134424Z",
+              "count": 2,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n1\\raft.state.tmp data\\experiments\\trial-592737795\\n1\\raft.state: Access is denied."
+            },
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:31.8025025Z",
+              "count": 1,
+              "error": "read tcp 127.0.0.1:62899->127.0.0.1:61500: i/o timeout"
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:33.7341492Z",
+              "count": 15,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n3\\raft.state.tmp data\\experiments\\trial-592737795\\n3\\raft.state: Access is denied."
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:33.8122615Z",
+              "count": 2,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n5\\raft.state.tmp data\\experiments\\trial-592737795\\n5\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n4",
+            "peer_count": 4,
+            "commit_index": 14,
+            "last_log_index": 16,
+            "last_applied": 14,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n5\\raft.state.tmp data\\experiments\\trial-592737795\\n5\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-mixed-diagnostics.json",
+      "sha256": "2e114c5641a2fc8e8b7e6b7cd4f069ff7269d158d4ea062fa750c8a883789d0c",
+      "at": "2026-12-06T07:43:11.7018953Z",
+      "error": "seed workload: HTTP 503: raft: command was not committed by a majority",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 41,
+            "last_log_index": 42,
+            "last_applied": 41
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:11.7018953Z",
+              "count": 2,
+              "error": "read tcp 127.0.0.1:59195->127.0.0.1:59147: i/o timeout"
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:11.7018953Z",
+              "count": 2,
+              "error": "read tcp 127.0.0.1:59194->127.0.0.1:59148: i/o timeout"
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:43:11.7009574Z",
+              "count": 2,
+              "error": "read tcp 127.0.0.1:59193->127.0.0.1:59146: i/o timeout"
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "error": "Get \"http://127.0.0.1:59138/raft\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        },
+        {
+          "id": "n3",
+          "error": "Get \"http://127.0.0.1:59140/raft\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 41,
+            "last_log_index": 42,
+            "last_applied": 41
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "error": "Get \"http://127.0.0.1:59144/raft\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-read-heavy-diagnostics.json",
+      "sha256": "d271721d3a3c7a14ac75c368aa663fe51777ebb0ee479b576432823657678faf",
+      "at": "2026-12-06T07:42:38.906901Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r2-n5-s128-write-heavy-diagnostics.json",
+      "sha256": "a706941cf77df4f85b988e4a8231db29cf6cb70e36e1bbaffbd1a9fca1af03db",
+      "at": "2026-12-06T07:43:04.1366876Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-concurrent-diagnostics.json",
+      "sha256": "defa08e8626965c64c39ac6a8a5a5e8e9fe6a460c170ed16bef09d7da1f9d10c",
+      "at": "2026-12-06T07:44:58.3159868Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 215,
+            "last_log_index": 215,
+            "last_applied": 215,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-2409169712\\n1\\raft.state.tmp data\\experiments\\trial-2409169712\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-mixed-diagnostics.json",
+      "sha256": "3a4b63d2b18e12ff751ed17d0dea3e2d164e18b4caf390159669ccb96fd00da1",
+      "at": "2026-12-06T07:44:22.6430062Z",
+      "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4111195879\\n1\\raft.state.tmp data\\experiments\\trial-4111195879\\n1\\raft.state: Access is denied.",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 6,
+            "last_log_index": 6,
+            "last_applied": 6,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4111195879\\n1\\raft.state.tmp data\\experiments\\trial-4111195879\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-read-heavy-diagnostics.json",
+      "sha256": "95cc52859a6b1faa18b7ea2cd8e12e4cc2c2a159dacf547da4a0134774716a7b",
+      "at": "2026-12-06T07:43:42.8183032Z",
+      "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4289783898\\n1\\raft.state.tmp data\\experiments\\trial-4289783898\\n1\\raft.state: Access is denied.",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 56,
+            "last_log_index": 56,
+            "last_applied": 56,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4289783898\\n1\\raft.state.tmp data\\experiments\\trial-4289783898\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s0-write-heavy-diagnostics.json",
+      "sha256": "799df9823005be73a37a2402aa60fd60301d44299c26c3ecb8e2ef521e5d7779",
+      "at": "2026-12-06T07:44:18.5960255Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 148,
+            "last_log_index": 148,
+            "last_applied": 148,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-1764003870\\n1\\raft.state.tmp data\\experiments\\trial-1764003870\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-concurrent-diagnostics.json",
+      "sha256": "482a857c28961d7ecc451f24c0c131ac44da492ecfc499e498ab7e8997509d73",
+      "at": "2026-12-06T07:46:40.9866135Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 174,
+            "last_log_index": 175,
+            "last_applied": 174,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-1319365063\\n1\\raft.state.tmp data\\experiments\\trial-1319365063\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-mixed-diagnostics.json",
+      "sha256": "f290cf867717cf1f7e314d512d15c3f07ab40bdb6aa2175463930ca03ce49a0e",
+      "at": "2026-12-06T07:46:05.8403321Z",
+      "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3552293862\\n1\\raft.log.tmp data\\experiments\\trial-3552293862\\n1\\raft.log: Access is denied.",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 1,
+            "last_log_index": 1,
+            "last_applied": 1,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3552293862\\n1\\raft.log.tmp data\\experiments\\trial-3552293862\\n1\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-read-heavy-diagnostics.json",
+      "sha256": "76b632723adf57f013739aaadfc88e1104c14da4b373717cb459a7cc2ba23899",
+      "at": "2026-12-06T07:45:35.7836891Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 0,
+            "commit_index": 153,
+            "last_log_index": 154,
+            "last_applied": 153,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-972028904\\n1\\raft.state.tmp data\\experiments\\trial-972028904\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n1-s128-write-heavy-diagnostics.json",
+      "sha256": "b24fcf0177ba824709940b9f8b29adecd0ce031da6c8942f5a2746be57262a06",
+      "at": "2026-12-06T07:45:54.6849486Z",
+      "error": "seed workload: Post \"http://127.0.0.1:53650/kv\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+      "members": [
+        {
+          "id": "n1",
+          "error": "Get \"http://127.0.0.1:53650/raft\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)"
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-concurrent-diagnostics.json",
+      "sha256": "e93a794aaaa7ced36423c3bd7d33a455b322cf03da06d1b88f8d3909a12d6717",
+      "at": "2026-12-06T07:47:44.989072Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-failure-recovery-diagnostics.json",
+      "sha256": "710c61276db92fba4a9a651f9a943ea31b6356cfad4e8bef70a93f7574fb7130",
+      "at": "2026-12-06T07:47:58.941344Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:47:50.7622705Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:62486->127.0.0.1:62382: wsarecv: An established connection was aborted by the software in your host machine."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-mixed-diagnostics.json",
+      "sha256": "13058767bc977025f2dec7752694fda605d03e1aff69614d8c6ee6b0edbbb374",
+      "at": "2026-12-06T07:47:29.910638Z",
+      "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-726087705\\n3\\raft.log.tmp data\\experiments\\trial-726087705\\n3\\raft.log: Access is denied.",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 14,
+            "last_log_index": 15,
+            "last_applied": 14
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 14,
+            "last_log_index": 15,
+            "last_applied": 14
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "peer_count": 2,
+            "commit_index": 15,
+            "last_log_index": 15,
+            "last_applied": 15,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-726087705\\n3\\raft.log.tmp data\\experiments\\trial-726087705\\n3\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-read-heavy-diagnostics.json",
+      "sha256": "edaf2014e46fa71514690a84664d071508a366d1d32e3348eead60707e7775cb",
+      "at": "2026-12-06T07:46:55.48509Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s0-write-heavy-diagnostics.json",
+      "sha256": "861447ff3c57afd6c2a305f0057e3fa14c4fbd0ce25bc3872efdfde0c84bed2b",
+      "at": "2026-12-06T07:47:24.4217735Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 277,
+            "last_log_index": 278,
+            "last_applied": 277,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4079538014\\n1\\raft.state.tmp data\\experiments\\trial-4079538014\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 292,
+            "last_log_index": 372,
+            "last_applied": 292
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:47:24.3874517Z",
+              "count": 155,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4079538014\\n1\\raft.state.tmp data\\experiments\\trial-4079538014\\n1\\raft.state: Access is denied."
+            },
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:47:24.3874517Z",
+              "count": 96,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4079538014\\n3\\raft.state.tmp data\\experiments\\trial-4079538014\\n3\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "peer_count": 2,
+            "commit_index": 291,
+            "last_log_index": 293,
+            "last_applied": 291,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4079538014\\n3\\raft.state.tmp data\\experiments\\trial-4079538014\\n3\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-concurrent-diagnostics.json",
+      "sha256": "084f7fe209234c63cb5591b2539994f89dba013d8f226d0f951e722efbbf9e9c",
+      "at": "2026-12-06T07:49:09.2004102Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:49:09.1819044Z",
+              "count": 356,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-3556061703\\n3\\raft.state.tmp data\\experiments\\trial-3556061703\\n3\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 43,
+            "last_log_index": 45,
+            "last_applied": 43,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-3556061703\\n3\\raft.state.tmp data\\experiments\\trial-3556061703\\n3\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-failure-recovery-diagnostics.json",
+      "sha256": "130ecf2f2617daef035083a52fc8f3d88cbd5bc03cc439336aa35dd13a396d8d",
+      "at": "2026-12-06T07:49:22.76723Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:49:15.363146Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:55361->127.0.0.1:55188: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-mixed-diagnostics.json",
+      "sha256": "45067dc6844dc5d13124da1065a60a92d83d7c84e51420e2a8f1a2a152feaeff",
+      "at": "2026-12-06T07:48:58.3302605Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 363,
+            "last_log_index": 364,
+            "last_applied": 363
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 2,
+            "commit_index": 364,
+            "last_log_index": 364,
+            "last_applied": 364
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:48:58.3117561Z",
+              "count": 264,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-1459422629\\n3\\raft.state.tmp data\\experiments\\trial-1459422629\\n3\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "peer_count": 2,
+            "commit_index": 128,
+            "last_log_index": 128,
+            "last_applied": 128,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-1459422629\\n3\\raft.state.tmp data\\experiments\\trial-1459422629\\n3\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-read-heavy-diagnostics.json",
+      "sha256": "28c7e23df5c5ca8bf6ff3e4ff616c0b7bafe65523f21cd66fdce4fc737e9f55c",
+      "at": "2026-12-06T07:48:32.2205772Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 240,
+            "last_log_index": 240,
+            "last_applied": 240,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-2589363577\\n1\\raft.state.tmp data\\experiments\\trial-2589363577\\n1\\raft.state: Access is denied."
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:48:06.9512563Z",
+              "count": 162,
+              "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-2589363577\\n2\\raft.log.tmp data\\experiments\\trial-2589363577\\n2\\raft.log: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 2,
+            "commit_index": 102,
+            "last_log_index": 102,
+            "last_applied": 102,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-2589363577\\n2\\raft.log.tmp data\\experiments\\trial-2589363577\\n2\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "candidate",
+            "term": 12,
+            "voted_for": "n3",
+            "peer_count": 2,
+            "commit_index": 239,
+            "last_log_index": 240,
+            "last_applied": 239
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "RequestVote",
+              "at": "2026-12-06T07:48:30.3484033Z",
+              "count": 11,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-2589363577\\n1\\raft.state.tmp data\\experiments\\trial-2589363577\\n1\\raft.state: Access is denied."
+            },
+            {
+              "peer": "n2",
+              "method": "RequestVote",
+              "at": "2026-12-06T07:48:30.3484033Z",
+              "count": 11,
+              "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-2589363577\\n2\\raft.log.tmp data\\experiments\\trial-2589363577\\n2\\raft.log: Access is denied."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "file": "r3-n3-s128-write-heavy-diagnostics.json",
+      "sha256": "ee41c9bc28db648d6fafd69b37999dc82836da4167351de22e280c20c9cda829",
+      "at": "2026-12-06T07:48:46.4103372Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 2,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-concurrent-diagnostics.json",
+      "sha256": "d76e7f23d0c149df78112dabe14959dfdd8c0511879acc9bfcd5e8abfc6127dd",
+      "at": "2026-12-06T07:50:27.5622207Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:50:27.5360189Z",
+              "count": 447,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-3745189134\\n3\\raft.state.tmp data\\experiments\\trial-3745189134\\n3\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "peer_count": 4,
+            "commit_index": 5,
+            "last_log_index": 7,
+            "last_applied": 5,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-3745189134\\n3\\raft.state.tmp data\\experiments\\trial-3745189134\\n3\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n1",
+            "leader_id": "n1",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-failure-recovery-diagnostics.json",
+      "sha256": "243cb907f19a92542d8bb49cb1038d8c3e572c53744b59a1177504550dda5fec",
+      "at": "2026-12-06T07:50:45.3138489Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:50:35.7539934Z",
+              "count": 8,
+              "error": "read tcp 127.0.0.1:58621->127.0.0.1:58510: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-mixed-diagnostics.json",
+      "sha256": "cab5ded8cb4b9c1184fc7463c3a9c1f356c96dc3bb392ffd9bcf953e9a06151d",
+      "at": "2026-12-06T07:50:11.0923141Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:50:11.0754257Z",
+              "count": 180,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-1889695185\\n5\\raft.state.tmp data\\experiments\\trial-1889695185\\n5\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "peer_count": 4,
+            "commit_index": 221,
+            "last_log_index": 223,
+            "last_applied": 221,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-1889695185\\n5\\raft.state.tmp data\\experiments\\trial-1889695185\\n5\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-read-heavy-diagnostics.json",
+      "sha256": "b6d35bc5d3d9588c441d1ac32971e22c1a269d643446572ab2e65ba2a185af9b",
+      "at": "2026-12-06T07:49:27.2437708Z",
+      "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3462279847\\n4\\raft.log.tmp data\\experiments\\trial-3462279847\\n4\\raft.log: Access is denied.",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 53,
+            "last_log_index": 54,
+            "last_applied": 53
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 53,
+            "last_log_index": 54,
+            "last_applied": 53
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 53,
+            "last_log_index": 54,
+            "last_applied": 53
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "peer_count": 4,
+            "commit_index": 54,
+            "last_log_index": 54,
+            "last_applied": 54,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3462279847\\n4\\raft.log.tmp data\\experiments\\trial-3462279847\\n4\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 53,
+            "last_log_index": 54,
+            "last_applied": 53
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s0-write-heavy-diagnostics.json",
+      "sha256": "633f913309f2cacddaac667fd3dc0e665d3262d99c45f7b189dbaef0d883b6da",
+      "at": "2026-12-06T07:49:51.0446945Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": [
+            {
+              "peer": "n3",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:49:50.9987588Z",
+              "count": 316,
+              "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-1088604409\\n3\\raft.log.tmp data\\experiments\\trial-1088604409\\n3\\raft.log: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "peer_count": 4,
+            "commit_index": 197,
+            "last_log_index": 198,
+            "last_applied": 197,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-1088604409\\n3\\raft.log.tmp data\\experiments\\trial-1088604409\\n3\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-concurrent-diagnostics.json",
+      "sha256": "3509084b3f9f7cd2eb58c82fbcfd4a80a0f57a9aa414c921eab34807ef063103",
+      "at": "2026-12-06T07:51:41.7769837Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n4",
+            "leader_id": "n4",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:51:41.7552202Z",
+              "count": 343,
+              "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3044088655\\n5\\raft.log.tmp data\\experiments\\trial-3044088655\\n5\\raft.log: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n4",
+            "peer_count": 4,
+            "commit_index": 82,
+            "last_log_index": 83,
+            "last_applied": 82,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3044088655\\n5\\raft.log.tmp data\\experiments\\trial-3044088655\\n5\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-failure-recovery-diagnostics.json",
+      "sha256": "d9fe470363085895baa1b0b176fc3afdec6f7872feb25bf7cd6515b23c1b0988",
+      "at": "2026-12-06T07:51:56.8017545Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 2,
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": [
+            {
+              "peer": "n1",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:51:48.5873524Z",
+              "count": 7,
+              "error": "read tcp 127.0.0.1:59875->127.0.0.1:59752: wsarecv: An existing connection was forcibly closed by the remote host."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 2,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-mixed-diagnostics.json",
+      "sha256": "1bbf6a31f5f107f30c2208975cb79b35ac9d7d9ac3ec8cf31718e786de04f45a",
+      "at": "2026-12-06T07:51:25.9719367Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 365,
+            "last_log_index": 365,
+            "last_applied": 365
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n3",
+            "leader_id": "n3",
+            "peer_count": 4,
+            "commit_index": 364,
+            "last_log_index": 365,
+            "last_applied": 364
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-read-heavy-diagnostics.json",
+      "sha256": "a1a98309b1c7dc6dbfcd6e925911a1027a9b91af05bfd626fea738dbd5068437",
+      "at": "2026-12-06T07:50:57.7716955Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 285,
+            "last_log_index": 285,
+            "last_applied": 285
+          },
+          "peer_failures": [
+            {
+              "peer": "n4",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:50:57.7463415Z",
+              "count": 300,
+              "error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3772536022\\n4\\raft.log.tmp data\\experiments\\trial-3772536022\\n4\\raft.log: Access is denied."
+            },
+            {
+              "peer": "n5",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:50:57.7436426Z",
+              "count": 81,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-3772536022\\n5\\raft.state.tmp data\\experiments\\trial-3772536022\\n5\\raft.state: Access is denied."
+            }
+          ]
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "leader_id": "n2",
+            "peer_count": 4,
+            "commit_index": 284,
+            "last_log_index": 285,
+            "last_applied": 284
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "peer_count": 4,
+            "commit_index": 36,
+            "last_log_index": 37,
+            "last_applied": 36,
+            "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3772536022\\n4\\raft.log.tmp data\\experiments\\trial-3772536022\\n4\\raft.log: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n2",
+            "peer_count": 4,
+            "commit_index": 218,
+            "last_log_index": 219,
+            "last_applied": 218,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-3772536022\\n5\\raft.state.tmp data\\experiments\\trial-3772536022\\n5\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        }
+      ]
+    },
+    {
+      "file": "r3-n5-s128-write-heavy-diagnostics.json",
+      "sha256": "8417947d0e1608a04b7e974130c898bc4bbfeb406af479f3b42156d8f41dc7c0",
+      "at": "2026-12-06T07:51:13.528792Z",
+      "members": [
+        {
+          "id": "n1",
+          "status": {
+            "id": "n1",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n2",
+          "status": {
+            "id": "n2",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "peer_count": 4,
+            "commit_index": 429,
+            "last_log_index": 430,
+            "last_applied": 429,
+            "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-756237751\\n2\\raft.state.tmp data\\experiments\\trial-756237751\\n2\\raft.state: Access is denied."
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n3",
+          "status": {
+            "id": "n3",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n4",
+          "status": {
+            "id": "n4",
+            "role": "follower",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 444,
+            "last_log_index": 445,
+            "last_applied": 444
+          },
+          "peer_failures": null
+        },
+        {
+          "id": "n5",
+          "status": {
+            "id": "n5",
+            "role": "leader",
+            "term": 1,
+            "voted_for": "n5",
+            "leader_id": "n5",
+            "peer_count": 4,
+            "commit_index": 445,
+            "last_log_index": 445,
+            "last_applied": 445
+          },
+          "peer_failures": [
+            {
+              "peer": "n2",
+              "method": "AppendEntries",
+              "at": "2026-12-06T07:51:13.5020449Z",
+              "count": 18,
+              "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-756237751\\n2\\raft.state.tmp data\\experiments\\trial-756237751\\n2\\raft.state: Access is denied."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

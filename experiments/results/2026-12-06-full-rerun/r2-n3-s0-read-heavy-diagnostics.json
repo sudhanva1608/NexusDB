@@ -1,0 +1,216 @@
+{
+  "at": "2026-12-06T07:39:49.5899981Z",
+  "members": [
+    {
+      "id": "n1",
+      "view": {
+        "status": {
+          "id": "n1",
+          "role": "candidate",
+          "term": 1,
+          "voted_for": "n1",
+          "peer_count": 2,
+          "commit_index": 0,
+          "last_log_index": 0,
+          "last_applied": 0
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "snapshot_index": 0,
+        "entries": [],
+        "events": [
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:39:49.5354501Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:49.5339109Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:49.5339109Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:49.5339109Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    },
+    {
+      "id": "n2",
+      "view": {
+        "status": {
+          "id": "n2",
+          "role": "candidate",
+          "term": 1,
+          "voted_for": "n2",
+          "peer_count": 2,
+          "commit_index": 0,
+          "last_log_index": 0,
+          "last_applied": 0
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "snapshot_index": 0,
+        "entries": [],
+        "events": [
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:49.5943912Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:39:49.5268327Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:49.5268327Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:49.5268327Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:49.5268327Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    },
+    {
+      "id": "n3",
+      "view": {
+        "status": {
+          "id": "n3",
+          "role": "candidate",
+          "term": 1,
+          "voted_for": "n3",
+          "peer_count": 2,
+          "commit_index": 0,
+          "last_log_index": 0,
+          "last_applied": 0
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "snapshot_index": 0,
+        "entries": [],
+        "events": [
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:39:49.5933682Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:39:49.5920166Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:39:49.5748222Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:39:49.5734892Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:49.5734892Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:39:49.5734892Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    }
+  ],
+  "error": "context deadline exceeded"
+}

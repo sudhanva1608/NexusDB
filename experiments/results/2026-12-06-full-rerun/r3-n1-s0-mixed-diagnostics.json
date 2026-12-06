@@ -1,0 +1,213 @@
+{
+  "at": "2026-12-06T07:44:22.6430062Z",
+  "members": [
+    {
+      "id": "n1",
+      "view": {
+        "status": {
+          "id": "n1",
+          "role": "follower",
+          "term": 1,
+          "voted_for": "n1",
+          "peer_count": 0,
+          "commit_index": 6,
+          "last_log_index": 6,
+          "last_applied": 6,
+          "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4111195879\\n1\\raft.state.tmp data\\experiments\\trial-4111195879\\n1\\raft.state: Access is denied."
+        },
+        "members": [
+          "n1"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 6,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 5,
+            "term": 1,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 4,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 3,
+            "term": 1,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:44:22.6430062Z",
+            "type": "storage.failed",
+            "term": 1,
+            "role": "follower",
+            "index": 6
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:44:22.5755685Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 6
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:44:22.5722097Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:44:22.4992792Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 5
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:44:22.4961179Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:44:22.42582Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 4
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:44:22.4180723Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:44:22.2789731Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 3
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:44:22.2748107Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:44:22.2015041Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 2
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:44:22.1966771Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:44:22.0574061Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 1
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:44:21.989019Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:44:21.9846947Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 1
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:44:21.9846947Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:44:21.9846947Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 1
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:44:21.9846947Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    }
+  ],
+  "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-4111195879\\n1\\raft.state.tmp data\\experiments\\trial-4111195879\\n1\\raft.state: Access is denied."
+}

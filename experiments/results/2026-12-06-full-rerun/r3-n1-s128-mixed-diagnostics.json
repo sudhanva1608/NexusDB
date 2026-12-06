@@ -1,0 +1,98 @@
+{
+  "at": "2026-12-06T07:46:05.8403321Z",
+  "members": [
+    {
+      "id": "n1",
+      "view": {
+        "status": {
+          "id": "n1",
+          "role": "follower",
+          "term": 1,
+          "voted_for": "n1",
+          "peer_count": 0,
+          "commit_index": 1,
+          "last_log_index": 1,
+          "last_applied": 1,
+          "last_error": "raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3552293862\\n1\\raft.log.tmp data\\experiments\\trial-3552293862\\n1\\raft.log: Access is denied."
+        },
+        "members": [
+          "n1"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 1,
+            "term": 1,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:46:05.8396211Z",
+            "type": "storage.failed",
+            "term": 1,
+            "role": "follower",
+            "index": 1
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:46:05.6177676Z",
+            "type": "commit.advanced",
+            "term": 1,
+            "role": "leader",
+            "index": 1
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:46:05.5910089Z",
+            "type": "log.appended",
+            "term": 1,
+            "role": "leader",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:46:05.3726485Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 1
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:46:05.3726485Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:46:05.3726485Z",
+            "type": "election.won",
+            "term": 1,
+            "role": "leader",
+            "index": 0,
+            "count": 1
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:46:05.3726485Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    }
+  ],
+  "error": "seed workload: HTTP 503: raft: storage failure; restart required: raft: replace log: rename data\\experiments\\trial-3552293862\\n1\\raft.log.tmp data\\experiments\\trial-3552293862\\n1\\raft.log: Access is denied."
+}

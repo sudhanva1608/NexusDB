@@ -845,3 +845,66 @@ Validation (all commands invoked through `rtk proxy`):
 Next: repeat the full 84-trial matrix, investigate Windows file
 replacement availability and finish release qualification. This focused run
 does not establish production readiness; milestones 10–12 remain incomplete.
+
+## 2026-12-06 — Full matrix rerun after connection reuse
+
+Continued from clean revision `fbf65da`. Rebuilt the node and experiment runner
+and repeated all 84 trials using unchanged engine and workload code. The full
+run exited 1 with 73 reports and 11 setup/readiness failures. Of 14,063 submitted
+requests, 137 failed: 93 in ordinary workloads and 44 in injected leader crashes.
+All 11 reported crash trials verified their committed marker and successful
+requests on a different leader; the remaining crash trial failed during setup.
+Reported workloads left 537 planned requests unsubmitted. Missing reports and
+unsubmitted requests are not counted as successful or failed workload requests.
+
+Preserved the manifest, CSV, host inventory, PNG/SVG figures, all 84 bounded
+diagnostic summaries and full samples for setup failures and observed storage
+faults in [the report directory](experiments/results/2026-12-06-full-rerun/measurements.md).
+Original evidence is under `results/experiment-2907669693`. The run lasted
+07:32:45–07:51:56 UTC. No builds or tests overlapped it; Docker Desktop was
+started afterward. Background host activity was not controlled.
+
+An initial sandboxed attempt (`results/experiment-425483771`) was interrupted
+after file replacement denials, preserving its incomplete manifest and evidence.
+The full rerun used the same binaries with approved execution outside the
+sandbox and also reproduced replacement denials. Its diagnostics retain 30
+member storage faults across 23 trials, including some with no failed requests.
+Six setup errors directly report replacement denial; three report quorum
+failure, and two report readiness/HTTP timeouts. Two quorum-error samples have
+multiple faulted members; the other retains peer read timeouts. No retained
+peer error contains the earlier socket-address allocation message. These samples
+do not establish every failure's cause or exclude errors between observations.
+
+Validation (all shell commands through `rtk proxy`):
+
+- `.tools/go/bin/go.exe build -o bin/ ./cmd/nexusdb ./cmd/nexus-experiment`
+  passed after an approved retry for Go-cache access.
+- `bin/nexus-experiment.exe -node ./bin/nexusdb.exe -output results -repeats 3 -operations 200 -seconds 30`
+  attempted all 84 trials and exited 1 as described above. No native experiment
+  or node processes remained afterward.
+- Evidence checks passed for unique labels, all 84 outcomes and diagnostic
+  member counts, saved-report equality, request accounting, throughput arithmetic,
+  marker verification and replacement-leader successes. Copied manifest/CSV
+  files matched originals byte for byte.
+- `.tools/go/bin/go.exe test -count=1 -p 1 -timeout=420s ./...` passed
+  (runner 4.149 s, lab 43.622 s, Raft 9.568 s).
+- `.tools/go/bin/go.exe vet ./...` passed.
+- `.tools/go/bin/go.exe test -race -p 1 -timeout=420s ./...` failed to build
+  `runtime/cgo`: `cc1.exe: sorry, unimplemented: 64-bit mode not compiled in`.
+- `docker build -f experiments/Dockerfile.plots -t nexusdb-local:plots .`
+  and `docker run --rm -v "${PWD}:/workspace" nexusdb-local:plots experiments/results/2026-12-06-full-rerun/manifest.json`
+  passed, rendering 73 reports with matplotlib 3.9.4. PNG layout was inspected.
+
+- `docker build --no-cache --target race -f deployments/Dockerfile -t nexusdb-local:race .`
+  passed, freshly executing `go test -race -p 1 -timeout=420s ./...` on Linux
+  (runner 12.242 s, lab 43.761 s, Raft 11.550 s). No data race was reported.
+  The Windows-only replacement-handle test ran in the native suite, not Linux.
+- `git diff --check` passed.
+
+The full rerun is now recorded, but Windows replacement availability and release
+qualification remain unresolved. Next: identify the process/filesystem conditions
+behind replacement denials, using controlled handle tracing and an isolated data
+location comparison, then characterize remaining timeout failures. Do not weaken
+the storage-failure participation guard or quorum rules to hide these failures.
+This checkpoint changes evidence and documentation only; milestones 10–12 remain
+incomplete and no production or power-loss guarantee is claimed.

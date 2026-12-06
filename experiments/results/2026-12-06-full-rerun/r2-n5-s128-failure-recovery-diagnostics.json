@@ -1,0 +1,3389 @@
+{
+  "at": "2026-12-06T07:43:33.8160954Z",
+  "members": [
+    {
+      "id": "n1",
+      "view": {
+        "status": {
+          "id": "n1",
+          "role": "follower",
+          "term": 2,
+          "voted_for": "n4",
+          "peer_count": 4,
+          "commit_index": 14,
+          "last_log_index": 16,
+          "last_applied": 14,
+          "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n1\\raft.state.tmp data\\experiments\\trial-592737795\\n1\\raft.state: Access is denied."
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 16,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 15,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 14,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 13,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 12,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 11,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 10,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 9,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 8,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 7,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 6,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 5,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 4,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 3,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 46,
+            "at": "2026-12-06T07:43:33.8128429Z",
+            "type": "storage.failed",
+            "term": 2,
+            "role": "follower",
+            "index": 14
+          },
+          {
+            "sequence": 45,
+            "at": "2026-12-06T07:43:33.7163915Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 44,
+            "at": "2026-12-06T07:43:33.7163915Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14
+          },
+          {
+            "sequence": 43,
+            "at": "2026-12-06T07:43:33.5500641Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 42,
+            "at": "2026-12-06T07:43:33.5500641Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 13
+          },
+          {
+            "sequence": 41,
+            "at": "2026-12-06T07:43:33.1698767Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 40,
+            "at": "2026-12-06T07:43:33.1698767Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 12
+          },
+          {
+            "sequence": 39,
+            "at": "2026-12-06T07:43:33.0764012Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 38,
+            "at": "2026-12-06T07:43:33.0092228Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 11
+          },
+          {
+            "sequence": 37,
+            "at": "2026-12-06T07:43:32.8533203Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 36,
+            "at": "2026-12-06T07:43:32.8533203Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 10
+          },
+          {
+            "sequence": 35,
+            "at": "2026-12-06T07:43:32.7683819Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 34,
+            "at": "2026-12-06T07:43:32.6966551Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9
+          },
+          {
+            "sequence": 33,
+            "at": "2026-12-06T07:43:32.4756109Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 32,
+            "at": "2026-12-06T07:43:32.4756109Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8
+          },
+          {
+            "sequence": 31,
+            "at": "2026-12-06T07:43:32.3165507Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 30,
+            "at": "2026-12-06T07:43:32.31068Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 29,
+            "at": "2026-12-06T07:43:32.31068Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 28,
+            "at": "2026-12-06T07:43:32.1667554Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 27,
+            "at": "2026-12-06T07:43:32.1667554Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6
+          },
+          {
+            "sequence": 26,
+            "at": "2026-12-06T07:43:32.0806942Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 25,
+            "at": "2026-12-06T07:43:32.0806942Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 24,
+            "at": "2026-12-06T07:43:32.0806942Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 23,
+            "at": "2026-12-06T07:43:31.1702441Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 22,
+            "at": "2026-12-06T07:43:31.1702441Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4
+          },
+          {
+            "sequence": 21,
+            "at": "2026-12-06T07:43:30.6283143Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 20,
+            "at": "2026-12-06T07:43:30.6283143Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3
+          },
+          {
+            "sequence": 19,
+            "at": "2026-12-06T07:43:30.4643075Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 18,
+            "at": "2026-12-06T07:43:30.4643075Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2
+          },
+          {
+            "sequence": 17,
+            "at": "2026-12-06T07:43:30.3116616Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 16,
+            "at": "2026-12-06T07:43:30.3116616Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1
+          },
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:43:30.1579823Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:43:30.0781267Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0781267Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:43:30.0781267Z",
+            "type": "vote.granted",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:43:28.1525721Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:43:28.1516332Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:43:28.0232784Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:43:27.9621718Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0781267Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    },
+    {
+      "id": "n2",
+      "view": {
+        "status": {
+          "id": "n2",
+          "role": "follower",
+          "term": 2,
+          "voted_for": "n4",
+          "leader_id": "n4",
+          "peer_count": 4,
+          "commit_index": 15,
+          "last_log_index": 16,
+          "last_applied": 15
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 16,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 15,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 14,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 13,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 12,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 11,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 10,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 9,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 8,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 7,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 6,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 5,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 4,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 3,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 49,
+            "at": "2026-12-06T07:43:33.8155791Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 16,
+            "count": 1
+          },
+          {
+            "sequence": 48,
+            "at": "2026-12-06T07:43:33.8155791Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 15
+          },
+          {
+            "sequence": 47,
+            "at": "2026-12-06T07:43:33.6410805Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 46,
+            "at": "2026-12-06T07:43:33.6331841Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14
+          },
+          {
+            "sequence": 45,
+            "at": "2026-12-06T07:43:33.6331841Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14
+          },
+          {
+            "sequence": 44,
+            "at": "2026-12-06T07:43:33.5524191Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 43,
+            "at": "2026-12-06T07:43:33.5524191Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 13
+          },
+          {
+            "sequence": 42,
+            "at": "2026-12-06T07:43:33.233955Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 41,
+            "at": "2026-12-06T07:43:33.233955Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 12
+          },
+          {
+            "sequence": 40,
+            "at": "2026-12-06T07:43:33.0775087Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 39,
+            "at": "2026-12-06T07:43:33.0057778Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 11
+          },
+          {
+            "sequence": 38,
+            "at": "2026-12-06T07:43:32.9156679Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 37,
+            "at": "2026-12-06T07:43:32.9156679Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 10
+          },
+          {
+            "sequence": 36,
+            "at": "2026-12-06T07:43:32.7689161Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 35,
+            "at": "2026-12-06T07:43:32.6966551Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9
+          },
+          {
+            "sequence": 34,
+            "at": "2026-12-06T07:43:32.4841873Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 33,
+            "at": "2026-12-06T07:43:32.4841873Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8
+          },
+          {
+            "sequence": 32,
+            "at": "2026-12-06T07:43:32.3138967Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 31,
+            "at": "2026-12-06T07:43:32.31068Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 30,
+            "at": "2026-12-06T07:43:32.31068Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 29,
+            "at": "2026-12-06T07:43:32.1615218Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 28,
+            "at": "2026-12-06T07:43:32.156672Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6
+          },
+          {
+            "sequence": 27,
+            "at": "2026-12-06T07:43:31.9227627Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 26,
+            "at": "2026-12-06T07:43:31.9227627Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 25,
+            "at": "2026-12-06T07:43:31.1982356Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 24,
+            "at": "2026-12-06T07:43:31.1982356Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 23,
+            "at": "2026-12-06T07:43:31.1760834Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 22,
+            "at": "2026-12-06T07:43:31.1760834Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4
+          },
+          {
+            "sequence": 21,
+            "at": "2026-12-06T07:43:30.6299201Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 20,
+            "at": "2026-12-06T07:43:30.6299201Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3
+          },
+          {
+            "sequence": 19,
+            "at": "2026-12-06T07:43:30.4637753Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 18,
+            "at": "2026-12-06T07:43:30.4637753Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2
+          },
+          {
+            "sequence": 17,
+            "at": "2026-12-06T07:43:30.311122Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 16,
+            "at": "2026-12-06T07:43:30.311122Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1
+          },
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:43:30.1573943Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:43:30.0759377Z",
+            "type": "vote.granted",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:43:28.1525721Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:43:28.1516332Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:43:28.0232784Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:43:27.9621718Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:43:27.9600338Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:27.9594874Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:27.9594874Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    },
+    {
+      "id": "n3",
+      "view": {
+        "status": {
+          "id": "n3",
+          "role": "follower",
+          "term": 2,
+          "voted_for": "n4",
+          "peer_count": 4,
+          "commit_index": 9,
+          "last_log_index": 9,
+          "last_applied": 9,
+          "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n3\\raft.state.tmp data\\experiments\\trial-592737795\\n3\\raft.state: Access is denied."
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 9,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 8,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 7,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 6,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 5,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 4,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 3,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 34,
+            "at": "2026-12-06T07:43:32.6977034Z",
+            "type": "storage.failed",
+            "term": 2,
+            "role": "follower",
+            "index": 9
+          },
+          {
+            "sequence": 33,
+            "at": "2026-12-06T07:43:32.4785355Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 32,
+            "at": "2026-12-06T07:43:32.4785355Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8
+          },
+          {
+            "sequence": 31,
+            "at": "2026-12-06T07:43:32.3154973Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 30,
+            "at": "2026-12-06T07:43:32.3101402Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 29,
+            "at": "2026-12-06T07:43:32.3101402Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 28,
+            "at": "2026-12-06T07:43:32.1631266Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 27,
+            "at": "2026-12-06T07:43:32.1582909Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6
+          },
+          {
+            "sequence": 26,
+            "at": "2026-12-06T07:43:31.790442Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 25,
+            "at": "2026-12-06T07:43:31.1988064Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 24,
+            "at": "2026-12-06T07:43:31.1988064Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 23,
+            "at": "2026-12-06T07:43:31.1771608Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 22,
+            "at": "2026-12-06T07:43:31.1771608Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4
+          },
+          {
+            "sequence": 21,
+            "at": "2026-12-06T07:43:30.5572979Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 20,
+            "at": "2026-12-06T07:43:30.5572979Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3
+          },
+          {
+            "sequence": 19,
+            "at": "2026-12-06T07:43:30.4626992Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 18,
+            "at": "2026-12-06T07:43:30.4626992Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2
+          },
+          {
+            "sequence": 17,
+            "at": "2026-12-06T07:43:30.311122Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 16,
+            "at": "2026-12-06T07:43:30.311122Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1
+          },
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:43:30.1601358Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:43:30.0775906Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0775906Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:43:30.0775906Z",
+            "type": "vote.granted",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:43:28.1525721Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:43:28.1521414Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:43:28.0222042Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0775906Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:28.0214208Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    },
+    {
+      "id": "n4",
+      "view": {
+        "status": {
+          "id": "n4",
+          "role": "leader",
+          "term": 2,
+          "voted_for": "n4",
+          "leader_id": "n4",
+          "peer_count": 4,
+          "commit_index": 15,
+          "last_log_index": 16,
+          "last_applied": 15
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 16,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 15,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 14,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 13,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 12,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 11,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 10,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 9,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 8,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 7,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 6,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 5,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 4,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 3,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 107,
+            "at": "2026-12-06T07:43:33.8160954Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 16,
+            "count": 1
+          },
+          {
+            "sequence": 106,
+            "at": "2026-12-06T07:43:33.7317409Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 16,
+            "count": 1
+          },
+          {
+            "sequence": 105,
+            "at": "2026-12-06T07:43:33.7256756Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 104,
+            "at": "2026-12-06T07:43:33.7212172Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 15
+          },
+          {
+            "sequence": 103,
+            "at": "2026-12-06T07:43:33.7169219Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 102,
+            "at": "2026-12-06T07:43:33.6421385Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 101,
+            "at": "2026-12-06T07:43:33.6363146Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 100,
+            "at": "2026-12-06T07:43:33.6331841Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 14
+          },
+          {
+            "sequence": 99,
+            "at": "2026-12-06T07:43:33.5617451Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 98,
+            "at": "2026-12-06T07:43:33.5578777Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 14
+          },
+          {
+            "sequence": 97,
+            "at": "2026-12-06T07:43:33.5535207Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 96,
+            "at": "2026-12-06T07:43:33.5500641Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 95,
+            "at": "2026-12-06T07:43:33.2489401Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 94,
+            "at": "2026-12-06T07:43:33.242859Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 93,
+            "at": "2026-12-06T07:43:33.2370573Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 13
+          },
+          {
+            "sequence": 92,
+            "at": "2026-12-06T07:43:33.1719949Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 91,
+            "at": "2026-12-06T07:43:33.1698767Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 90,
+            "at": "2026-12-06T07:43:33.0893743Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 89,
+            "at": "2026-12-06T07:43:33.0859848Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 88,
+            "at": "2026-12-06T07:43:33.082239Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 12
+          },
+          {
+            "sequence": 87,
+            "at": "2026-12-06T07:43:33.0778339Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 86,
+            "at": "2026-12-06T07:43:33.0769319Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 85,
+            "at": "2026-12-06T07:43:33.0103497Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 84,
+            "at": "2026-12-06T07:43:32.9272319Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 83,
+            "at": "2026-12-06T07:43:32.9218499Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 11
+          },
+          {
+            "sequence": 82,
+            "at": "2026-12-06T07:43:32.9161851Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 81,
+            "at": "2026-12-06T07:43:32.8540533Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 80,
+            "at": "2026-12-06T07:43:32.8411087Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 79,
+            "at": "2026-12-06T07:43:32.8378706Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 78,
+            "at": "2026-12-06T07:43:32.7726978Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 10
+          },
+          {
+            "sequence": 77,
+            "at": "2026-12-06T07:43:32.7689161Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 76,
+            "at": "2026-12-06T07:43:32.7683819Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 75,
+            "at": "2026-12-06T07:43:32.7643059Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 74,
+            "at": "2026-12-06T07:43:32.5524678Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 73,
+            "at": "2026-12-06T07:43:32.5520968Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 72,
+            "at": "2026-12-06T07:43:32.4859241Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 9
+          },
+          {
+            "sequence": 71,
+            "at": "2026-12-06T07:43:32.4790414Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 70,
+            "at": "2026-12-06T07:43:32.4756109Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 69,
+            "at": "2026-12-06T07:43:32.3915621Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 68,
+            "at": "2026-12-06T07:43:32.3866512Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 67,
+            "at": "2026-12-06T07:43:32.3866512Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 66,
+            "at": "2026-12-06T07:43:32.3197631Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 8
+          },
+          {
+            "sequence": 65,
+            "at": "2026-12-06T07:43:32.3160243Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 64,
+            "at": "2026-12-06T07:43:32.3138967Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 63,
+            "at": "2026-12-06T07:43:32.2440013Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 62,
+            "at": "2026-12-06T07:43:32.2317672Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 61,
+            "at": "2026-12-06T07:43:32.2317672Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 60,
+            "at": "2026-12-06T07:43:32.1657679Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 7
+          },
+          {
+            "sequence": 59,
+            "at": "2026-12-06T07:43:32.1615218Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 58,
+            "at": "2026-12-06T07:43:32.1600956Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 57,
+            "at": "2026-12-06T07:43:32.1556239Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 6
+          },
+          {
+            "sequence": 56,
+            "at": "2026-12-06T07:43:32.091953Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 55,
+            "at": "2026-12-06T07:43:32.0812832Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 54,
+            "at": "2026-12-06T07:43:32.0789838Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 53,
+            "at": "2026-12-06T07:43:32.0093523Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 6
+          },
+          {
+            "sequence": 52,
+            "at": "2026-12-06T07:43:31.9232902Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 51,
+            "at": "2026-12-06T07:43:31.790442Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 50,
+            "at": "2026-12-06T07:43:31.2022293Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 49,
+            "at": "2026-12-06T07:43:31.1846266Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 48,
+            "at": "2026-12-06T07:43:31.1846266Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 47,
+            "at": "2026-12-06T07:43:31.1782251Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 5
+          },
+          {
+            "sequence": 46,
+            "at": "2026-12-06T07:43:31.1702441Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 45,
+            "at": "2026-12-06T07:43:31.1452352Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 5
+          },
+          {
+            "sequence": 44,
+            "at": "2026-12-06T07:43:30.7193491Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 43,
+            "at": "2026-12-06T07:43:30.7031901Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 42,
+            "at": "2026-12-06T07:43:30.6368216Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 41,
+            "at": "2026-12-06T07:43:30.6368216Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 40,
+            "at": "2026-12-06T07:43:30.6318292Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 4
+          },
+          {
+            "sequence": 39,
+            "at": "2026-12-06T07:43:30.6283143Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 38,
+            "at": "2026-12-06T07:43:30.5572979Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 37,
+            "at": "2026-12-06T07:43:30.4777684Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 36,
+            "at": "2026-12-06T07:43:30.4730078Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 35,
+            "at": "2026-12-06T07:43:30.4730078Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 34,
+            "at": "2026-12-06T07:43:30.4676393Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 3
+          },
+          {
+            "sequence": 33,
+            "at": "2026-12-06T07:43:30.4632072Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 32,
+            "at": "2026-12-06T07:43:30.4632072Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 31,
+            "at": "2026-12-06T07:43:30.3224171Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 30,
+            "at": "2026-12-06T07:43:30.3187234Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 29,
+            "at": "2026-12-06T07:43:30.3187234Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 28,
+            "at": "2026-12-06T07:43:30.3149012Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 2
+          },
+          {
+            "sequence": 27,
+            "at": "2026-12-06T07:43:30.311122Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 26,
+            "at": "2026-12-06T07:43:30.311122Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 25,
+            "at": "2026-12-06T07:43:30.1697245Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 24,
+            "at": "2026-12-06T07:43:30.1654627Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n3",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 23,
+            "at": "2026-12-06T07:43:30.1654627Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n1",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 22,
+            "at": "2026-12-06T07:43:30.1617349Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "leader",
+            "index": 1
+          },
+          {
+            "sequence": 21,
+            "at": "2026-12-06T07:43:30.1579823Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 20,
+            "at": "2026-12-06T07:43:30.1579823Z",
+            "type": "append.ack",
+            "term": 2,
+            "role": "leader",
+            "peer": "n5",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 19,
+            "at": "2026-12-06T07:43:30.1519027Z",
+            "type": "log.appended",
+            "term": 2,
+            "role": "leader",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 18,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "leader",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 17,
+            "at": "2026-12-06T07:43:30.0764759Z",
+            "type": "election.won",
+            "term": 2,
+            "role": "leader",
+            "index": 0,
+            "count": 3,
+            "duration_ns": 74156200
+          },
+          {
+            "sequence": 16,
+            "at": "2026-12-06T07:43:30.0764759Z",
+            "type": "vote.received",
+            "term": 2,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0,
+            "count": 3
+          },
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:43:30.0754089Z",
+            "type": "vote.received",
+            "term": 2,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0,
+            "count": 2
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.sent",
+            "term": 2,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.sent",
+            "term": 2,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.sent",
+            "term": 2,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0023197Z",
+            "type": "vote.request.sent",
+            "term": 2,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:43:30.0023197Z",
+            "type": "election.started",
+            "term": 2,
+            "role": "candidate",
+            "index": 0
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:43:28.1521414Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:43:28.1505633Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:43:28.1505633Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:43:28.1505633Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:43:28.1505633Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:43:28.1499576Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:43:28.1499576Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:43:28.1499576Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n5",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:28.1499576Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 17,
+            "at": "2026-12-06T07:43:30.0764759Z",
+            "type": "election.won",
+            "term": 2,
+            "role": "leader",
+            "index": 0,
+            "count": 3,
+            "duration_ns": 74156200
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:43:30.0023197Z",
+            "type": "election.started",
+            "term": 2,
+            "role": "candidate",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:28.1499576Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": [
+          {
+            "peer": "n1",
+            "method": "AppendEntries",
+            "at": "2026-12-06T07:43:33.8134424Z",
+            "count": 2,
+            "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n1\\raft.state.tmp data\\experiments\\trial-592737795\\n1\\raft.state: Access is denied."
+          },
+          {
+            "peer": "n2",
+            "method": "AppendEntries",
+            "at": "2026-12-06T07:43:31.8025025Z",
+            "count": 1,
+            "error": "read tcp 127.0.0.1:62899-\u003e127.0.0.1:61500: i/o timeout"
+          },
+          {
+            "peer": "n3",
+            "method": "AppendEntries",
+            "at": "2026-12-06T07:43:33.7341492Z",
+            "count": 15,
+            "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n3\\raft.state.tmp data\\experiments\\trial-592737795\\n3\\raft.state: Access is denied."
+          },
+          {
+            "peer": "n5",
+            "method": "AppendEntries",
+            "at": "2026-12-06T07:43:33.8122615Z",
+            "count": 2,
+            "error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n5\\raft.state.tmp data\\experiments\\trial-592737795\\n5\\raft.state: Access is denied."
+          }
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "view": {
+        "status": {
+          "id": "n5",
+          "role": "follower",
+          "term": 2,
+          "voted_for": "n4",
+          "peer_count": 4,
+          "commit_index": 14,
+          "last_log_index": 16,
+          "last_applied": 14,
+          "last_error": "raft: storage failure; restart required: raft: replace state: rename data\\experiments\\trial-592737795\\n5\\raft.state.tmp data\\experiments\\trial-592737795\\n5\\raft.state: Access is denied."
+        },
+        "members": [
+          "n1",
+          "n2",
+          "n3",
+          "n4",
+          "n5"
+        ],
+        "snapshot_index": 0,
+        "entries": [
+          {
+            "index": 16,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 15,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 14,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 13,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 12,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 11,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 10,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 9,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 8,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 7,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 6,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 5,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 4,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 3,
+            "term": 2,
+            "operation": "set",
+            "value_bytes": 64
+          },
+          {
+            "index": 2,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          },
+          {
+            "index": 1,
+            "term": 2,
+            "operation": "noop",
+            "value_bytes": 0
+          }
+        ],
+        "events": [
+          {
+            "sequence": 47,
+            "at": "2026-12-06T07:43:33.8117254Z",
+            "type": "storage.failed",
+            "term": 2,
+            "role": "follower",
+            "index": 14
+          },
+          {
+            "sequence": 46,
+            "at": "2026-12-06T07:43:33.7175128Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 15,
+            "count": 1
+          },
+          {
+            "sequence": 45,
+            "at": "2026-12-06T07:43:33.7175128Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14
+          },
+          {
+            "sequence": 44,
+            "at": "2026-12-06T07:43:33.5578777Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 14,
+            "count": 1
+          },
+          {
+            "sequence": 43,
+            "at": "2026-12-06T07:43:33.5578777Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 13
+          },
+          {
+            "sequence": 42,
+            "at": "2026-12-06T07:43:33.1719949Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 13,
+            "count": 1
+          },
+          {
+            "sequence": 41,
+            "at": "2026-12-06T07:43:33.1719949Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 12
+          },
+          {
+            "sequence": 40,
+            "at": "2026-12-06T07:43:33.0783422Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 12,
+            "count": 1
+          },
+          {
+            "sequence": 39,
+            "at": "2026-12-06T07:43:33.0041706Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 11
+          },
+          {
+            "sequence": 38,
+            "at": "2026-12-06T07:43:32.9223794Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 11,
+            "count": 1
+          },
+          {
+            "sequence": 37,
+            "at": "2026-12-06T07:43:32.9223794Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 10
+          },
+          {
+            "sequence": 36,
+            "at": "2026-12-06T07:43:32.7699958Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 10,
+            "count": 1
+          },
+          {
+            "sequence": 35,
+            "at": "2026-12-06T07:43:32.7604683Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9
+          },
+          {
+            "sequence": 34,
+            "at": "2026-12-06T07:43:32.4836324Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 9,
+            "count": 1
+          },
+          {
+            "sequence": 33,
+            "at": "2026-12-06T07:43:32.4836324Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8
+          },
+          {
+            "sequence": 32,
+            "at": "2026-12-06T07:43:32.3170911Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 8,
+            "count": 1
+          },
+          {
+            "sequence": 31,
+            "at": "2026-12-06T07:43:32.3122864Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7
+          },
+          {
+            "sequence": 30,
+            "at": "2026-12-06T07:43:32.1593653Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 7,
+            "count": 1
+          },
+          {
+            "sequence": 29,
+            "at": "2026-12-06T07:43:32.154231Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6
+          },
+          {
+            "sequence": 28,
+            "at": "2026-12-06T07:43:32.154231Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6
+          },
+          {
+            "sequence": 27,
+            "at": "2026-12-06T07:43:32.0140636Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 26,
+            "at": "2026-12-06T07:43:32.0140636Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 6,
+            "count": 1
+          },
+          {
+            "sequence": 25,
+            "at": "2026-12-06T07:43:32.0140636Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 24,
+            "at": "2026-12-06T07:43:31.1445792Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5
+          },
+          {
+            "sequence": 23,
+            "at": "2026-12-06T07:43:30.7187918Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 5,
+            "count": 1
+          },
+          {
+            "sequence": 22,
+            "at": "2026-12-06T07:43:30.7187918Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4
+          },
+          {
+            "sequence": 21,
+            "at": "2026-12-06T07:43:30.6277928Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 4,
+            "count": 1
+          },
+          {
+            "sequence": 20,
+            "at": "2026-12-06T07:43:30.6277928Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3
+          },
+          {
+            "sequence": 19,
+            "at": "2026-12-06T07:43:30.4626992Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 3,
+            "count": 1
+          },
+          {
+            "sequence": 18,
+            "at": "2026-12-06T07:43:30.4626992Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2
+          },
+          {
+            "sequence": 17,
+            "at": "2026-12-06T07:43:30.312766Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 2,
+            "count": 1
+          },
+          {
+            "sequence": 16,
+            "at": "2026-12-06T07:43:30.312766Z",
+            "type": "commit.advanced",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1
+          },
+          {
+            "sequence": 15,
+            "at": "2026-12-06T07:43:30.1573943Z",
+            "type": "append.received",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 1,
+            "count": 1
+          },
+          {
+            "sequence": 14,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "heartbeat",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 12,
+            "at": "2026-12-06T07:43:30.0748691Z",
+            "type": "vote.granted",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 10,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 9,
+            "at": "2026-12-06T07:43:28.1516332Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 8,
+            "at": "2026-12-06T07:43:28.1486968Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 7,
+            "at": "2026-12-06T07:43:28.1486968Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n3",
+            "index": 0
+          },
+          {
+            "sequence": 6,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 5,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n1",
+            "index": 0
+          },
+          {
+            "sequence": 4,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 3,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "vote.request.sent",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 2,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "vote.request.received",
+            "term": 1,
+            "role": "candidate",
+            "peer": "n2",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "elections": [
+          {
+            "sequence": 13,
+            "at": "2026-12-06T07:43:30.0770153Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "peer": "n4",
+            "index": 0
+          },
+          {
+            "sequence": 11,
+            "at": "2026-12-06T07:43:30.0028492Z",
+            "type": "state.follower",
+            "term": 2,
+            "role": "follower",
+            "index": 0
+          },
+          {
+            "sequence": 1,
+            "at": "2026-12-06T07:43:28.1479595Z",
+            "type": "election.started",
+            "term": 1,
+            "role": "candidate",
+            "index": 0
+          }
+        ],
+        "peer_failures": null
+      }
+    }
+  ],
+  "error": "seed workload: HTTP 503: raft: command was not committed by a majority"
+}
