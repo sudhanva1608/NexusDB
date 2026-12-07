@@ -908,3 +908,101 @@ location comparison, then characterize remaining timeout failures. Do not weaken
 the storage-failure participation guard or quorum rules to hide these failures.
 This checkpoint changes evidence and documentation only; milestones 10–12 remain
 incomplete and no production or power-loss guarantee is claimed.
+
+## 2026-12-07 — Election timer reset and Windows data location
+
+Fixed an election timing bug. A ready timeout could win the election loop's
+select even when an AppendEntries heartbeat or a granted vote had queued a
+reset. The timeout handler now checks for the reset under the node mutex before
+changing the term or persisting a self-vote. The regression test delivers a
+same-term heartbeat immediately before dispatching the timeout and checks the
+leader identity, in-memory term, and persisted term and vote.
+
+Before testing the change, compared `./data/location-check` under the OneDrive
+workspace with a fresh directory under the Windows sandbox's local temp root.
+Both runs used the same binaries from clean revision `078e92b` and ran
+sequentially, workspace first. The command was
+`bin/nexus-experiment.exe -node ./bin/nexusdb.exe -output ./results -data <directory> -nodes 5 -repeats 1 -operations 200 -seconds 30`.
+
+| Data location | Reports | Requests | Ordinary failures | Injected-crash failures | Members with retained replacement denials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| OneDrive workspace | 10/10 | 2,000 | 4 | 8 | 2 |
+| Local temp | 10/10 | 2,000 | 0 | 8 | 0 |
+
+Each run verified its two crash recovery markers. The workspace run retained
+`raft.state` replacement denials in the snapshot-disabled concurrent trial and
+the snapshot-enabled read-heavy trial. The local originals are
+`results/experiment-2770801731` and `results/experiment-3911461290`, respectively.
+This single sequential comparison does not identify the process holding a file,
+isolate all differences between the directories, or measure the timer fix.
+
+Validation (commands invoked through `rtk proxy`):
+
+- `.tools/go/bin/go.exe test -overlay=<baseline-overlay> -run '^TestElectionTimeoutHonorsPendingHeartbeat$' -count=1 ./internal/raft`
+  failed as expected with the pre-fix `node.go` from `078e92b`. The follower
+  became a candidate in term 3 despite the pending term-2 heartbeat reset.
+- `.tools/go/bin/go.exe test -run '^Test(ElectionTimeoutHonorsPendingHeartbeat|ConcurrentRegisterHistoryAcrossLeaderRestart|QuorumCommitCatchupPersistenceAndConcurrentCommands)$' -count=10 -timeout=180s ./internal/raft`
+  passed (39.439 s).
+- `.tools/go/bin/go.exe test -count=1 -p 1 -timeout=420s ./...` passed
+  on Windows (runner 4.835 s, lab 49.941 s, Raft 10.687 s).
+- `.tools/go/bin/go.exe vet ./...` passed.
+- `.tools/go/bin/go.exe test -race -p 1 -timeout=420s ./...` failed to build
+  `runtime/cgo` on Windows. The local MinGW GCC executable could not launch
+  because Windows reported `Illegal System DLL Relocation`.
+- `docker build --target race -f deployments/Dockerfile -t nexusdb-local:race .`
+  ran `go test -race -p 1 -timeout=420s ./...` on Linux. The Raft package passed
+  (10.717 s). The full run failed in `TestFiveNodeReleaseWorkload/0` with seven
+  failed requests out of 200 and retained peer RPC timeouts. No data race was
+  reported. The release workload builds its node processes without `-race`.
+- In a container built with `docker build --target source -f deployments/Dockerfile -t nexusdb-local:source .`,
+  `go test -race -count=1 -timeout=240s -run '^TestFiveNodeReleaseWorkload$/^0$' ./internal/lab`
+  passed in isolation with the patch (24.935 s) and again after restoring the
+  baseline `node.go` inside the disposable container (16.865 s). The isolated
+  runs did not reproduce the full-suite failure or establish its cause.
+
+Windows replacement availability and release qualification remain open. Next,
+repeat the directory comparison in reversed order and trace the failed rename
+operations to identify their owners. Qualify sustained availability separately
+on the target Linux filesystem, including the five-node workload that timed out
+in the full race suite.
+
+## 2026-12-07 — Reversed Windows comparison and benchmark failure counts
+
+Repeated the same five-node comparison with the Windows local temp directory
+first and the OneDrive workspace second. Both runs used the same clean `078e92b`
+node binary as the preceding comparison. The command was
+`bin/nexus-experiment.exe -node ./bin/nexusdb.exe -output ./results -data <directory> -nodes 5 -repeats 1 -operations 200 -seconds 30`.
+
+| Data location | Reports | Reported requests | Ordinary failures in reports | Injected-crash failures in reports | Members with retained replacement denials |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Local temp | 10/10 | 2,000 | 0 | 8 | 0 |
+| OneDrive workspace | 9/10 | 1,800 | 0 | 4 | 7 |
+
+Both runs retained diagnostics for all ten trials. The local temp run verified
+two crash recovery markers. The workspace verified one marker. Its other crash
+trial timed out waiting for the restarted member to catch up, so it has no report.
+That trial also retained a `raft.state` replacement denial on the member. The
+local originals are `results/experiment-3743464932` and
+`results/experiment-2086488110`, respectively. The reversed order reproduced the
+location difference without identifying what held the files. Windows denied the
+bounded `logman` kernel file-event session with and without sandbox escalation
+and reported that it required an administrator. No trace was captured.
+
+Benchmark JSON now includes `failure_counts` when requests fail, with counts by
+HTTP status and separate categories for timeouts, cancellation, transport and
+other errors. Linux release workload failures print the same breakdown. The
+benchmark still retains the total and last error and uses the same timeouts,
+request handling and recovery criteria.
+
+Validation (commands invoked through `rtk proxy`):
+
+- `.tools/go/bin/go.exe test -count=10 -run '^TestBenchmarkCountsRequestFailures$' ./internal/lab`
+  passed (1.283 s), with two HTTP 503 responses and one timeout per repetition.
+- `.tools/go/bin/go.exe test -count=1 -p 1 -timeout=420s ./...` passed on Windows
+  (runner 5.141 s, lab 49.611 s, Raft 10.906 s).
+- `.tools/go/bin/go.exe vet ./...` and `git diff --check` passed.
+- `docker build --target source -f deployments/Dockerfile -t nexusdb-local:source .`
+  and `docker run --rm -v /tmp nexusdb-local:source go test -race -count=1 -p 1 -timeout=420s ./...`
+  passed on Linux, including the five-node release workload (lab 49.390 s,
+  Raft 18.043 s). This run used an anonymous Docker-managed volume for `/tmp`.
+  The earlier Linux timeout did not recur in this run. Its cause remains open.

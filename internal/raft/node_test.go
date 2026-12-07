@@ -129,6 +129,24 @@ func TestAppendEntriesRepairsConflictingUncommittedSuffix(t *testing.T) {
 	}
 }
 
+func TestElectionTimeoutHonorsPendingHeartbeat(t *testing.T) {
+	n := faultTestNode(t, true)
+	reply, err := n.appendEntriesHandler(AppendEntriesRequest{Term: 2, LeaderID: "n2"})
+	if err != nil || !reply.Success {
+		t.Fatalf("heartbeat = %+v, %v", reply, err)
+	}
+
+	// Simulate the timer case being selected while the reset is also pending.
+	n.startElection()
+	if status := n.Status(); status.Term != 2 || status.Role != Follower || status.LeaderID != "n2" {
+		t.Fatalf("stale timeout changed leadership: %+v", status)
+	}
+	state, err := loadState(n.cfg.DataDir)
+	if err != nil || state.CurrentTerm != 2 || state.VotedFor != "" {
+		t.Fatalf("stale timeout changed durable vote: %+v, %v", state, err)
+	}
+}
+
 func TestSingleNodeElectsItselfAndPersistsTerm(t *testing.T) {
 	dir := t.TempDir()
 	address := freeAddress(t)

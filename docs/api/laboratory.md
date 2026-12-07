@@ -30,7 +30,13 @@ Read-heavy requires at least 50% reads and write-heavy at most 50%.
 Failure recovery requires at least three members.
 
 Successful scenarios and benchmarks are saved as unique JSON files in the
-configured trials directory and returned in the response. No endpoint accepts
-a filesystem path, external node address, executable or shell command. The
-controller is for trusted local development, not a remote administrative API.
+configured trials directory and returned in the response. When workload requests
+fail, benchmark JSON includes `failure_counts`. Keys include HTTP status codes
+such as `http_503`, plus `timeout`, `transport`, `canceled`, and `other`. The counts
+sum to `failures`, and `last_error` retains the message for the last failure in
+workload order.
+
+No endpoint accepts a filesystem path, external node address, executable or
+shell command. The controller is for trusted local development, not a remote
+administrative API.
 See [the laboratory guide](../learning/laboratories.md) for measurement limits.

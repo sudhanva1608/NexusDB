@@ -49,7 +49,7 @@ func TestFiveNodeReleaseWorkload(t *testing.T) {
 			// instrumented and container-overlay filesystems to finish the budget.
 			r, err := c.Benchmark(ctx, Workload{Kind: "concurrent", Clients: 4, Operations: 200, ReadPercent: 50, PayloadBytes: 64, Seconds: 120})
 			if err != nil || r.Completed != 200 || r.Failures != 0 {
-				t.Fatalf("workload: completed=%d failures=%d last=%s err=%v", r.Completed, r.Failures, r.LastError, err)
+				t.Fatalf("workload: completed=%d failures=%d failure_counts=%v last=%s err=%v", r.Completed, r.Failures, r.FailureCounts, r.LastError, err)
 			}
 			raw := releaseDiagnostics(c, ctx)
 			t.Logf("post-workload diagnostics: %s", raw)

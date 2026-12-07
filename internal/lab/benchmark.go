@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"net"
+	"net/url"
 	"sort"
 	"strings"
 	"sync"
@@ -30,23 +32,42 @@ type Distribution struct {
 	P99    float64 `json:"p99_ms"`
 }
 type Benchmark struct {
-	ID            string            `json:"id"`
-	At            time.Time         `json:"at"`
-	Workload      Workload          `json:"workload"`
-	ClusterSize   int               `json:"cluster_size"`
-	SnapshotEvery int               `json:"snapshot_every"`
-	Elapsed       float64           `json:"elapsed_seconds"`
-	Completed     int               `json:"completed"`
-	Failures      int               `json:"failures"`
-	ReplacementSuccesses int       `json:"replacement_leader_successes"`
-	SuccessRate   float64           `json:"successful_ops_per_second"`
-	Reads         Distribution      `json:"read_latency"`
-	Writes        Distribution      `json:"write_latency"`
-	Latency       Distribution      `json:"latency"`
-	LastError     string            `json:"last_error,omitempty"`
-	Recovery      *Scenario         `json:"recovery,omitempty"`
-	Before        *raft.Performance `json:"before,omitempty"`
-	After         *raft.Performance `json:"after,omitempty"`
+	ID                   string            `json:"id"`
+	At                   time.Time         `json:"at"`
+	Workload             Workload          `json:"workload"`
+	ClusterSize          int               `json:"cluster_size"`
+	SnapshotEvery        int               `json:"snapshot_every"`
+	Elapsed              float64           `json:"elapsed_seconds"`
+	Completed            int               `json:"completed"`
+	Failures             int               `json:"failures"`
+	FailureCounts        map[string]int    `json:"failure_counts,omitempty"`
+	ReplacementSuccesses int               `json:"replacement_leader_successes"`
+	SuccessRate          float64           `json:"successful_ops_per_second"`
+	Reads                Distribution      `json:"read_latency"`
+	Writes               Distribution      `json:"write_latency"`
+	Latency              Distribution      `json:"latency"`
+	LastError            string            `json:"last_error,omitempty"`
+	Recovery             *Scenario         `json:"recovery,omitempty"`
+	Before               *raft.Performance `json:"before,omitempty"`
+	After                *raft.Performance `json:"after,omitempty"`
+}
+
+func benchmarkFailureKind(err error) string {
+	var response *responseError
+	var network net.Error
+	var request *url.Error
+	switch {
+	case errors.As(err, &response):
+		return fmt.Sprintf("http_%d", response.statusCode)
+	case errors.Is(err, context.Canceled):
+		return "canceled"
+	case errors.Is(err, context.DeadlineExceeded), errors.As(err, &network) && network.Timeout():
+		return "timeout"
+	case errors.As(err, &request):
+		return "transport"
+	default:
+		return "other"
+	}
 }
 
 func distribution(values []float64) Distribution {
@@ -112,9 +133,9 @@ func (c *Cluster) Benchmark(ctx context.Context, w Workload) (Benchmark, error) 
 	leader.Store(target)
 	var next atomic.Int64
 	type observation struct {
-		read bool
-		ms   float64
-		err  error
+		read        bool
+		ms          float64
+		err         error
 		replacement bool
 	}
 	entries := make([]observation, w.Operations)
@@ -165,7 +186,9 @@ func (c *Cluster) Benchmark(ctx context.Context, w Workload) (Benchmark, error) 
 					discovery, cancel := context.WithDeadline(ctx, deadline)
 					state, discoveryErr := c.await(discovery, func(state State) bool { return state.leader() != "" })
 					cancel()
-					if discoveryErr != nil { return }
+					if discoveryErr != nil {
+						return
+					}
 					if node := state.leader(); node != "" {
 						leader.Store(node)
 					}
@@ -195,11 +218,17 @@ func (c *Cluster) Benchmark(ctx context.Context, w Workload) (Benchmark, error) 
 	for _, e := range entries[:report.Completed] {
 		if e.err != nil {
 			report.Failures++
+			if report.FailureCounts == nil {
+				report.FailureCounts = make(map[string]int)
+			}
+			report.FailureCounts[benchmarkFailureKind(e.err)]++
 			report.LastError = e.err.Error()
 			continue
 		}
 		all = append(all, e.ms)
-		if e.replacement { report.ReplacementSuccesses++ }
+		if e.replacement {
+			report.ReplacementSuccesses++
+		}
 		if e.read {
 			reads = append(reads, e.ms)
 		} else {

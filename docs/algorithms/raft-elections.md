@@ -11,12 +11,13 @@ an external Raft library.
 
 ## Election and log freshness
 
-Election timeouts are randomized within a configured range. At timeout, a node
-increments and persists its term and self-vote before requesting votes. Each
-request includes the candidate's last log index and term. Voters persist a
-granted vote and reject candidates whose logs are less up to date. A node
-becomes leader only after a majority of the static configured membership votes
-for it. A higher term causes immediate stepdown.
+Election timeouts are randomized within a configured range. If a heartbeat or
+granted vote has already requested a timer reset, the node discards the expired
+timeout. Otherwise, it increments and persists its term and self-vote before
+requesting votes. Each request includes the candidate's last log index and term.
+Voters persist a granted vote and reject candidates whose logs are less up to
+date. A node becomes leader only after a majority of the static configured
+membership votes for it. A higher term causes immediate stepdown.
 
 ## Replication and commitment
 

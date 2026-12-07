@@ -36,7 +36,14 @@ The last checkpoint is replaced through a synced temporary file. A checkpoint
 write failure stops the runner; inspect any separately saved trial JSON too.
 At normal completion, `summary.csv` contains comparable metrics. The output
 directory has a random unique suffix; prior run directories and individual trial
-files are never overwritten. Trial databases remain under `data/experiments`.
+files are never overwritten. Trial databases default to `data/experiments`.
+On Windows, use `-data <directory>` to put trial databases outside any
+sync-managed workspace. The two location comparisons are recorded in
+[DEVELOPMENT.md](../DEVELOPMENT.md).
+
+Use the trial JSON or manifest to inspect `failure_counts`, which breaks
+reported workload failures down by HTTP status, timeout, cancellation,
+transport error, or other error.
 An interrupted or failed trial is not a zero-throughput success; inspect the
 manifest errors and process logs. The runner exits unsuccessfully if any trial
 cannot produce its report.

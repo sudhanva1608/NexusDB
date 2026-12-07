@@ -231,6 +231,16 @@ func (c *Cluster) State(ctx context.Context) State {
 	sort.Slice(rows, func(i, j int) bool { return rows[i].ID < rows[j].ID })
 	return State{Members: rows, At: time.Now().UTC()}
 }
+
+type responseError struct {
+	statusCode int
+	message    string
+}
+
+func (e *responseError) Error() string {
+	return fmt.Sprintf("HTTP %d: %s", e.statusCode, e.message)
+}
+
 func (c *Cluster) request(ctx context.Context, id, method, path string, body io.Reader, out any) error {
 	m := c.members[id]
 	if m == nil {
@@ -251,7 +261,7 @@ func (c *Cluster) request(ctx context.Context, id, method, path string, body io.
 	if resp.StatusCode != 200 {
 		var e struct{ Error string }
 		json.NewDecoder(io.LimitReader(resp.Body, 4096)).Decode(&e)
-		return fmt.Errorf("HTTP %d: %s", resp.StatusCode, e.Error)
+		return &responseError{statusCode: resp.StatusCode, message: e.Error}
 	}
 	return json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(out)
 }

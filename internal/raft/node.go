@@ -532,17 +532,10 @@ func (n *Node) electionLoop() {
 		timer := time.NewTimer(n.randomElectionTimeout())
 		select {
 		case <-n.stop:
-			if !timer.Stop() {
-				<-timer.C
-			}
+			timer.Stop()
 			return
 		case <-n.resetElection:
-			if !timer.Stop() {
-				select {
-				case <-timer.C:
-				default:
-				}
-			}
+			timer.Stop()
 		case <-timer.C:
 			n.startElection()
 		}
@@ -573,6 +566,14 @@ func (n *Node) startElection() {
 	if n.diskFault != nil || n.stopped || n.role == Leader {
 		n.mu.Unlock()
 		return
+	}
+	// A heartbeat or granted vote can reset the election while its timer is
+	// ready or while the election loop is waiting for the node lock.
+	select {
+	case <-n.resetElection:
+		n.mu.Unlock()
+		return
+	default:
 	}
 	if n.state.CurrentTerm == ^uint64(0) {
 		n.lastError = "raft: term counter overflow"
